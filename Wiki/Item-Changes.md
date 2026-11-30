@@ -121,6 +121,18 @@
 
 **?[[Sword of Lifestealing]]** - Damage and temp hp on crit increased from 10 to 15
 
+**?[[The Amulet of Lost Voices]]** - Also grants the ?[[Toll the Dead]] cantrip.
+
+**?[[Nature's Snare]]** - Fly Trap passive now applies to spell damage too, and properly synergizes with effects like ?[[Sharpened Snare Cuirass]]
+
+**?[[Poisoner's Robe]]** - Now applies to all Poison damage dealt, not just from spells
+
+**?[[Derivation Cloak]]** - Healing increased from 1d4 to 1d6, and also now correctly applies to the Poisoned condition from ?[[Basic Poison]]
+
+**?[[Poisoner's Ring]]** - Added a new toggled passive to replace it's default ?[[Virulent Venom]] with an alternate passive effect: "{{getf .loca "h912e07feg4677g4e75g8872g03c6c4b01589" }}"
+
+**?[[Staff of Crones]]** - Now grants ?[[Arcane Enchantment +1]], and has a new toggled passive to replace its default ?[[Ray of Sickness]] with a "Rays of Sickness" cantrip (1d8 damage, 1/2/3 targets)
+
 ## ?[[Phalar Aluve]]
 
 - Added new "Screech" option

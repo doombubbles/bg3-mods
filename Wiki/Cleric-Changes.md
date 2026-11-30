@@ -1,6 +1,7 @@
 # Cleric Changes
 
 - Blessed Strikes - Divine Strike can now also be applied when you deal damage with a Cantrip
+- Fixed Melee Divine Strikes (and Death Domain's Ranged Divine Strike) not counting as their special Damage Type for effects that check a spell's Damage Type
 <!-- - ~~Harness Divine Power - Spend Channel Divinity to recharge a Spell Slot (up to half of your highest known Spell Slot level rounded up)~~ -->
 
 ## War Domain

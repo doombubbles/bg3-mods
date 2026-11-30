@@ -23,8 +23,8 @@
   },
   "files.associations": {
     "*.txt": "bg3",
-    "*.tmpl": "bg3",
-    "*.lsf.tmpl": "xml",
+    "*.tpl": "bg3",
+    "*.lsf.tpl": "xml",
     "*.khn": "lua"
   },
   "editor.tabSize": 2,

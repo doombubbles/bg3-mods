@@ -92,4 +92,25 @@
 
 	<content contentuid="ha4a8e75fgbee5g4304g90b8g37d6ce838fb5" version="1">You gain a [1] bonus to attack and damage rolls against monstrosity type foes.</content>
 
+	<content contentuid="hd246d110g9d10g424fg9019g87769e373793" version="1">Attach Mage Hand</content>
+	<content contentuid="hab17d458g46d2g48e3g947eg9897654db026" version="1">Attach this Mage Hand to the summoner's hand, allowing them to cast &lt;LSTag Type="Spell" Tooltip="Throw_Throw_MageHand_Custom"&gt;Throw with Mage Hand&lt;/LSTag&gt; once per turn.</content>
+
+	<content contentuid="h8e1e268dg851cg4a6eg8c1cgb914c1648aed" version="1">Throwing With Mage Hand</content>
+	<content contentuid="hee8d5ef6ge20ag43d6gbe42gd43b88b868f5" version="1">Able to cast &lt;LSTag Type="Spell" Tooltip="Throw_Throw_MageHand_Custom"&gt;Throw with Mage Hand&lt;/LSTag&gt; once per turn.</content>
+
+	<content contentuid="h4c5ef175g9b1bg4a02ga82bg67b156d8d879" version="1">Throw with Mage Hand</content>
+	<content contentuid="h91b90c30g8617g4d2fga385ge018d3aa10a1" version="1">Throw an item from the world or your inventory onto the ground.</content>
+	<content contentuid="hc066b2aeg6c0bg4368g840bg9f4639b6d327" version="1">Weight calculations use Mage Hand's Strength score of 10.</content>
+
+	<content contentuid="h9a75c662g7f58g4ec6ga9deg478cf7700886" version="1">Whenever you deal damage with this staff or a spell, there is a chance to &lt;LSTag Type="Status" Tooltip="ENSNARING_STRIKE"&gt;Ensnare&lt;/LSTag&gt; the target if it is not a plant or a beast.</content>
+
+	<content contentuid="h1ad531fag98c3g4935gac95g871f7cc9619d" version="1">When the wearer deals Poison damage, it deals an additional [1].</content>
+
+	<content contentuid="h1f17e8a0g7a5bg4db7ga192g86c586eeeb85" version="1">When you &lt;LSTag Type="Status" Tooltip="POISONED"&gt;Poison&lt;/LSTag&gt; a foe, heal yourself for [1].</content>
+	
+	<content contentuid="h23fb2f2dg84f8g47f0g98abgb36dc144455e" version="1">Toggling is disabled while the spell is on cooldown.</content>
+	<content contentuid="h2b168f26g20e8g4f1agbe8agabbe2ff43fd7" version="2">Choose one of two benefits.&lt;br&gt;Toggled Off: You can cast &lt;LSTag Type="Spell" Tooltip="Target_MAG_Poison_PoisonLethality"&gt;Virulent Venom&lt;/LSTag&gt; once per &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.&lt;br&gt;Toggled On: You have &lt;LSTag Tooltip="Advantage"&gt;Advantage&lt;/LSTag&gt; on abilities that deal Poison damage, and you ignore &lt;LSTag Tooltip="Resistant"&gt;Resistance&lt;/LSTag&gt; to Poison damage. After casting Virulent Venom, you can't toggle this on until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+	<content contentuid="h94d65cf3gea6ag4fa6g890cg766de758fcda" version="1">Choose one of two benefits.&lt;br&gt;Toggled Off: You can cast &lt;LSTag Type="Spell" Tooltip="Projectile_HAG_RayOfSickness_Staff"&gt;Ray of Sickness&lt;/LSTag&gt; once per &lt;LSTag Tooltip="ShortRest"&gt;Short Rest&lt;/LSTag&gt;.&lt;br&gt;Toggled On: You can cast &lt;LSTag Type="Spell" Tooltip="Projectile_HAG_RayOfSickness_Staff_Cantrip"&gt;Rays of Sickness&lt;/LSTag&gt; at will.</content>
+	<content contentuid="h3c5c290fgc0aag4673g9be6ga6034e74c1a1" version="1">Rays of Sickness</content>
+
 </contentList>

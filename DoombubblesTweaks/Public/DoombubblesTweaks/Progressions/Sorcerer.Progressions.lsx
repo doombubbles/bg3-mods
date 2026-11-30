@@ -57,8 +57,8 @@
         <node id="Progression">
           <attribute id="Level" type="uint8" value="2"/>
           <attribute id="Name" type="LSString" value="StandardMagic"/>
-          <attribute id="PassivesAdded" type="LSString" value="StandardMagic"/>
-          <attribute id="PassivesRemoved" type="LSString" value="ImprovedStandardMagic"/>
+          <attribute id="PassivesAdded" type="LSString" value="ImprovedStandardMagic"/>
+          <attribute id="PassivesRemoved" type="LSString" value="StandardMagic"/>
           <attribute id="ProgressionType" type="uint8" value="1"/>
           <attribute id="Selectors" type="LSString" value="SelectSpells(6cded67f-eeac-43ae-8ab9-eb22b1c77d0b,1,0,StandardMagicSpells)"/>
           <attribute id="TableUUID" type="guid" value="57cf978f-f40f-43ac-8313-c5632c4af334"/>

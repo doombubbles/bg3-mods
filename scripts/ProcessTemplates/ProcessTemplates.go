@@ -23,6 +23,8 @@ import (
 
 var json = jsoniter.ConfigCompatibleWithStandardLibrary
 
+const sharedTemplateExtension = ".tpl"
+
 var nonTemplateExtensions = []string{
 	".dds",
 	".png",
@@ -113,6 +115,13 @@ func main() {
 	// Apply sprig after custom functions so they don't override yours
 	tmpl.Funcs(sprig.FuncMap()).Funcs(funcMap)
 
+	// Defines in .tpl files must be parsed up front so they are visible to every
+	// file, not just ones that filepath.Walk happens to reach later.
+	err = parseSharedTemplates(src, tmpl)
+	if err != nil {
+		log.Fatalf("error parsing shared templates: %v", err)
+	}
+
 	// Walk through and process all files
 	err = filepath.Walk(src, func(path string, info os.FileInfo, err error) error {
 		return processFile(path, info, err, values, tmpl)
@@ -127,6 +136,40 @@ func main() {
 			log.Fatalf("error processing wiki links: %v", err)
 		}
 	}
+}
+
+func parseSharedTemplates(root string, tmpl *template.Template) error {
+	return filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		if info.IsDir() || filepath.Ext(path) != sharedTemplateExtension {
+			return nil
+		}
+		content, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if _, err := tmpl.Parse(stripLineComments(string(content))); err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+		return nil
+	})
+}
+
+func stripLineComments(content string) string {
+	var builder strings.Builder
+	scanner := bufio.NewScanner(strings.NewReader(content))
+	for scanner.Scan() {
+		line := scanner.Text()
+		if !strings.HasPrefix(line, "//") {
+			builder.WriteString(line + "\n")
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Println("Error reading string:", err)
+	}
+	return builder.String()
 }
 
 func cleanBuildDirectory(path string, preserveStatic bool) error {
@@ -324,8 +367,18 @@ func replacePlaceholdersAndTags(text string) string {
 	return strings.TrimSpace(text)
 }
 
-func include(tmpl *template.Template) func(name string, data interface{}) (string, error) {
-	return func(name string, data interface{}) (string, error) {
+// include passes a single argument through unchanged; multiple arguments arrive
+// as a list so shared templates can take positional parameters via `index . N`.
+func include(tmpl *template.Template) func(name string, args ...interface{}) (string, error) {
+	return func(name string, args ...interface{}) (string, error) {
+		var data interface{}
+		switch len(args) {
+		case 0:
+		case 1:
+			data = args[0]
+		default:
+			data = args
+		}
 		buf := new(bytes.Buffer)
 		err := tmpl.ExecuteTemplate(buf, name, data)
 		if err != nil {
@@ -414,6 +467,9 @@ func processFile(path string, info os.FileInfo, err error, values Values, tmpl *
 	if strings.HasPrefix(filepath.Base(path), ".") {
 		return nil // Skip hidden files
 	}
+	if filepath.Ext(path) == sharedTemplateExtension {
+		return nil // Parsed up front by parseSharedTemplates; never part of the build.
+	}
 
 	// Create the output directory structure
 	outputPath := destination
@@ -453,18 +509,7 @@ func processFile(path string, info os.FileInfo, err error, values Values, tmpl *
 		return err
 	}
 
-	var builder strings.Builder
-	scanner := bufio.NewScanner(strings.NewReader(string(content)))
-	for scanner.Scan() {
-		line := scanner.Text()
-		if !strings.HasPrefix(line, "//") {
-			builder.WriteString(line + "\n")
-		}
-	}
-	if err := scanner.Err(); err != nil {
-		fmt.Println("Error reading string:", err)
-	}
-	text := builder.String()
+	text := stripLineComments(string(content))
 
 	// Parse and execute template
 

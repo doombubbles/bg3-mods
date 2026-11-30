@@ -207,7 +207,7 @@ function parseStatsEntries(text) {
 }
 
 // src/features/gameData/declarationIndex.ts
-var SOURCE_FILES_PATTERN = "{**/*.txt,**/*.tmpl,**/*.loca.xml,**/RootTemplates/**/*.lsf.lsx,**/ClassDescriptions/*ClassDescriptions.lsx}";
+var SOURCE_FILES_PATTERN = "{**/*.txt,**/*.tpl,**/*.loca.xml,**/RootTemplates/**/*.lsf.lsx,**/ClassDescriptions/*ClassDescriptions.lsx}";
 var SOURCE_FILES_EXCLUDE_PATTERN = "**/{.git,build,bin,node_modules,output,temp,Wiki}/**";
 var EXCLUDED_PATH_SEGMENTS = /* @__PURE__ */ new Set([
   ".git",
@@ -279,7 +279,7 @@ function isSourceFile(vscodeApi, uri) {
   const relativePath = vscodeApi.workspace.asRelativePath(uri, false).replaceAll("\\", "/");
   const lowerPath = relativePath.toLowerCase();
   const segments = lowerPath.split("/");
-  const isSupportedFile = lowerPath.endsWith(".txt") || lowerPath.endsWith(".tmpl") || lowerPath.endsWith(".loca.xml") || lowerPath.endsWith(".lsf.lsx") && segments.includes("roottemplates") || lowerPath.endsWith("classdescriptions.lsx") && segments.includes("classdescriptions");
+  const isSupportedFile = lowerPath.endsWith(".txt") || lowerPath.endsWith(".tpl") || lowerPath.endsWith(".loca.xml") || lowerPath.endsWith(".lsf.lsx") && segments.includes("roottemplates") || lowerPath.endsWith("classdescriptions.lsx") && segments.includes("classdescriptions");
   return isSupportedFile && !segments.some((segment) => EXCLUDED_PATH_SEGMENTS.has(segment));
 }
 function symbolKindForType(vscodeApi, type) {
@@ -470,7 +470,7 @@ ${declaration.hoverText}` : identifierText;
 var DOCUMENT_SYMBOL_SELECTOR = [
   { scheme: "file", language: "bg3" },
   { scheme: "file", pattern: "**/*.txt" },
-  { scheme: "file", pattern: "**/*.tmpl" },
+  { scheme: "file", pattern: "**/*.tpl" },
   { scheme: "file", pattern: "**/*.loca.xml" },
   {
     scheme: "file",
@@ -483,7 +483,7 @@ var DOCUMENT_SYMBOL_SELECTOR = [
 ];
 var DEFINITION_SELECTOR = [
   { scheme: "file", pattern: "**/*.txt" },
-  { scheme: "file", pattern: "**/*.tmpl" },
+  { scheme: "file", pattern: "**/*.tpl" },
   { scheme: "file", pattern: "**/*.lsx" },
   { scheme: "file", pattern: "**/*.loca.xml" },
   { scheme: "file", pattern: "**/*.khn" },
@@ -507,7 +507,7 @@ function definitionLinksFor(originSelectionRange, locations) {
 }
 function supportsDefinitionLinks(uri) {
   const path = (uri.path || uri.fsPath || uri.toString()).toLowerCase();
-  return path.endsWith(".txt") || path.endsWith(".tmpl") || path.endsWith(".lsx") || path.endsWith(".loca.xml") || path.endsWith(".khn") || path.endsWith(".md");
+  return path.endsWith(".txt") || path.endsWith(".tpl") || path.endsWith(".lsx") || path.endsWith(".loca.xml") || path.endsWith(".khn") || path.endsWith(".md");
 }
 function clickableDecorationRanges(vscodeApi, document, declarationIndex) {
   if (!supportsDefinitionLinks(document.uri)) {
@@ -560,7 +560,7 @@ function provideDocumentSymbols(vscodeApi, document, token) {
 
 // src/features/gameData/references.ts
 var import_node_buffer2 = require("node:buffer");
-var REFERENCE_FILES_PATTERN = "{**/*.txt,**/*.tmpl,**/*.lsx,**/*.loca.xml,**/*.khn,**/*.md}";
+var REFERENCE_FILES_PATTERN = "{**/*.txt,**/*.tpl,**/*.lsx,**/*.loca.xml,**/*.khn,**/*.md}";
 var REFERENCE_FILES_EXCLUDE_PATTERN = "**/{.git,build,bin,node_modules,output,temp}/**";
 var IDENTIFIER_EDGE_CHARACTER = /[A-Za-z0-9_-]/;
 function locationKey(location) {
@@ -1056,7 +1056,7 @@ function valuePreview(node) {
 // src/features/templateValues/completions.ts
 var TEMPLATE_VALUE_SELECTOR = [
   { scheme: "file", pattern: "**/*.txt" },
-  { scheme: "file", pattern: "**/*.tmpl" },
+  { scheme: "file", pattern: "**/*.tpl" },
   { scheme: "file", pattern: "**/*.lsx" },
   { scheme: "file", pattern: "**/*.loca.xml" },
   { scheme: "file", pattern: "**/*.khn" },

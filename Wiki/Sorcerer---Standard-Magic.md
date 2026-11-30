@@ -86,6 +86,16 @@ Choose from the following spells as you gain Sorcerer levels. Saving Throws agai
 - Lasts until the start of your next turn
 - {{ get .loca "h75dacf68gdf75g498fg8e8dge0e9085685cf" | include "wikify" }}
 
+![[Game/ControllerUIIcons/skills_png/Action_WildMagic_Heal.png]]
+
+### Standard Magic: Heal
+
+- Available at Level 3
+- Costs 1 [[Bonus Action]] and 2 [[Sorcery Points]]
+- Self, 5-turn duration
+- {{ getf .loca "h4c615cbbgd2f2g4784g8a24g248015aa3bb9" "3m" "1d4 hit points" | include "wikify" }}
+- Nearby living, non-hostile creatures gain an In Range indicator that disappears when they leave the aura or the spell ends.
+
 ![[Game/ControllerUIIcons/skills_png/Action_WildMagic_Burning.png]]
 
 ### Standard Magic: Burning
@@ -150,15 +160,6 @@ Choose from the following spells as you gain Sorcerer levels. Saving Throws agai
 #### Reduce
 
 {{ getf .loca "hff4eb999gf26eg445ag9492g1811bcee6bf4" "1d4" | include "wikify" }}
-
-![[Game/ControllerUIIcons/skills_png/Action_WildMagic_Heal.png]]
-
-### Standard Magic: Heal
-
-- Available at Level 5
-- Costs 1 [[Bonus Action]] and 3 [[Sorcery Points]]
-- Self, 5-turn duration
-- {{ getf .loca "h4c615cbbgd2f2g4784g8a24g248015aa3bb9" "3m" "1d4 hit points" | include "wikify" }}
 
 ![[Game/ControllerUIIcons/skills_png/Action_WildMagic_Enchant.png]]
 

@@ -8,7 +8,7 @@ import {
 export const DOCUMENT_SYMBOL_SELECTOR = [
   { scheme: "file", language: "bg3" },
   { scheme: "file", pattern: "**/*.txt" },
-  { scheme: "file", pattern: "**/*.tmpl" },
+  { scheme: "file", pattern: "**/*.tpl" },
   { scheme: "file", pattern: "**/*.loca.xml" },
   {
     scheme: "file",
@@ -22,7 +22,7 @@ export const DOCUMENT_SYMBOL_SELECTOR = [
 
 export const DEFINITION_SELECTOR = [
   { scheme: "file", pattern: "**/*.txt" },
-  { scheme: "file", pattern: "**/*.tmpl" },
+  { scheme: "file", pattern: "**/*.tpl" },
   { scheme: "file", pattern: "**/*.lsx" },
   { scheme: "file", pattern: "**/*.loca.xml" },
   { scheme: "file", pattern: "**/*.khn" },
@@ -55,7 +55,7 @@ export function supportsDefinitionLinks(uri: vscode.Uri): boolean {
   const path = (uri.path || uri.fsPath || uri.toString()).toLowerCase();
   return (
     path.endsWith(".txt") ||
-    path.endsWith(".tmpl") ||
+    path.endsWith(".tpl") ||
     path.endsWith(".lsx") ||
     path.endsWith(".loca.xml") ||
     path.endsWith(".khn") ||

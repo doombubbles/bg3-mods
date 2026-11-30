@@ -8,7 +8,7 @@ import {
 import { supportsDefinitionLinks } from "./navigation";
 
 const REFERENCE_FILES_PATTERN =
-  "{**/*.txt,**/*.tmpl,**/*.lsx,**/*.loca.xml,**/*.khn,**/*.md}";
+  "{**/*.txt,**/*.tpl,**/*.lsx,**/*.loca.xml,**/*.khn,**/*.md}";
 const REFERENCE_FILES_EXCLUDE_PATTERN =
   "**/{.git,build,bin,node_modules,output,temp}/**";
 const IDENTIFIER_EDGE_CHARACTER = /[A-Za-z0-9_-]/;

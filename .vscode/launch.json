@@ -8,7 +8,7 @@
             "map": {
                 "*.py": "Python: Current File",
                 "*.go": "Go: Launch File",
-                "*.tmpl": "Go: Launch Main File",
+                "*.tpl": "Go: Launch Main File",
                 "*.yaml": "Go: Launch Main File",
                 "*.bat": "Node: Run File",
                 "*.txt": "Node: Process Hot Reload",

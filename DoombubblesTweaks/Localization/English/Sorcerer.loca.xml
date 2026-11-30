@@ -104,6 +104,8 @@
 	<content contentuid="hfae244b6g5f25g47d4gb080gae0caa64c823" version="1">Standard Magic: Heal</content>
 	<content contentuid="h4c615cbbgd2f2g4784g8a24g248015aa3bb9" version="1">Gain a healing aura. When you cast a non-cantrip spell, heal all non-hostile creatures within [1] for [2] per &lt;LSTag Tooltip="SpellSlot"&gt;spell level&lt;/LSTag&gt;.</content>
 	<content contentuid="h325993d6geb4eg4d8dgb79ag07f3f89401e6" version="1">Casting non-cantrip spells will heal all non-hostile creatures within [1] for [2] per &lt;LSTag Tooltip="SpellSlot"&gt;spell level&lt;/LSTag&gt;.</content>
+	<content contentuid="h474ef626gcb8bg43d4gba40g0a64435e7789" version="1">Standard Magic: Heal (In Range)</content>
+	<content contentuid="hc54ac164g9b94g43d1g8eccgcd0eec4c30ea" version="1">Within [1] of a creature with &lt;LSTag Type="Status" Tooltip="STANDARD_MAGIC_HEAL"&gt;Standard Magic: Heal&lt;/LSTag&gt; and eligible for its healing.</content>
 
 	<content contentuid="h58e9915ege16cg49d0g9569gd2ec8a31feba" version="1">Standard Magic: Summon Mephit</content>
 	<content contentuid="h9655ed84g3e01g4e07gb3a4g0d41cbc5dee5" version="1">Summon a Mud or Magma Mephit to fight alongside you.</content>

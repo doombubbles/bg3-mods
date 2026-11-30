@@ -235,3 +235,8 @@ function HasSpellSlotAmounts(level1, level2, level3, level4, level5, level6, ent
 
   return ConditionResult(true)
 end
+
+
+function CanThrowWeight_MageHandCustom()
+    return ConditionResult(20 >= (GetLiftingWeight(context.Target, not IsInInventory(context.Target)) / 1000),{ConditionError("CanThrowWeight_False")})
+end

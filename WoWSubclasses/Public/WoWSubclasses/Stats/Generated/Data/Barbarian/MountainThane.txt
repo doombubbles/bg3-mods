@@ -124,7 +124,7 @@ data "Icon" "Action_Warrior_ThunderClap"
 data "StackId" "THUNDER_BLAST"
 data "Boosts" "UnlockSpellVariant(ThunderClapSpellCheck(),ModifyIconGlow(),ModifyTooltipDescription(),ModifyUseCosts(Replace,Warrior_ThunderClap,0,0,Warrior_ThunderClap))"
 data "RemoveEvents" "OnSpellCast;OnStatusRemoved"
-data "RemoveConditions" "ThunderClapSpellCheck() or StatusId('RAGE_AVATAR')"
+data "RemoveConditions" "(IsStatusEvent(StatusEvent.OnSpellCast) and ThunderClapSpellCheck()) or (IsStatusEvent(StatusEvent.OnStatusRemoved) and StatusId('RAGE_AVATAR'))"
 data "StatusGroups" "SG_RemoveOnRespec"
 
 new entry "StormSurge"

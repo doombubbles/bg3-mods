@@ -352,3 +352,33 @@ func TestPaladinDieHelper(t *testing.T) {
 		})
 	}
 }
+
+func TestSharedTemplatesAreVisibleToEarlierFilesAndTakePositionalArgs(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{
+		filepath.Join(dir, "A", "Uses.txt"):   `{{ include "Pair" "x" "y" }}|{{ include "Single" "z" }}`,
+		filepath.Join(dir, "Z", "Shared.tpl"): `{{ define "Pair" }}{{ index . 0 }}-{{ index . 1 }}{{ end }}{{ define "Single" }}{{ . }}{{ end }}`,
+	}
+	for path, content := range files {
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	tmpl := template.New("template")
+	tmpl.Funcs(template.FuncMap{"include": include(tmpl)})
+	if err := parseSharedTemplates(dir, tmpl); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tmpl.Parse(files[filepath.Join(dir, "A", "Uses.txt")]); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := tmpl.Execute(&out, nil); err != nil {
+		t.Fatal(err)
+	}
+	requireEqual(t, out.String(), "x-y|z")
+}

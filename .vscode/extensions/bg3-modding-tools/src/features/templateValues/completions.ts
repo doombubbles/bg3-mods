@@ -8,7 +8,7 @@ import { TemplateValueIndex } from "./valueIndex";
 
 export const TEMPLATE_VALUE_SELECTOR = [
   { scheme: "file", pattern: "**/*.txt" },
-  { scheme: "file", pattern: "**/*.tmpl" },
+  { scheme: "file", pattern: "**/*.tpl" },
   { scheme: "file", pattern: "**/*.lsx" },
   { scheme: "file", pattern: "**/*.loca.xml" },
   { scheme: "file", pattern: "**/*.khn" },

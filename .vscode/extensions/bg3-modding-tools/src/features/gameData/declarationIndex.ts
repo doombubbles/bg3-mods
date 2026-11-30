@@ -9,7 +9,7 @@ import { parseStatsEntries } from "./parsers/stats";
 import type { ParsedDeclaration } from "./types";
 
 export const SOURCE_FILES_PATTERN =
-  "{**/*.txt,**/*.tmpl,**/*.loca.xml,**/RootTemplates/**/*.lsf.lsx,**/ClassDescriptions/*ClassDescriptions.lsx}";
+  "{**/*.txt,**/*.tpl,**/*.loca.xml,**/RootTemplates/**/*.lsf.lsx,**/ClassDescriptions/*ClassDescriptions.lsx}";
 const SOURCE_FILES_EXCLUDE_PATTERN =
   "**/{.git,build,bin,node_modules,output,temp,Wiki}/**";
 const EXCLUDED_PATH_SEGMENTS = new Set([
@@ -135,7 +135,7 @@ export function isSourceFile(
   const segments = lowerPath.split("/");
   const isSupportedFile =
     lowerPath.endsWith(".txt") ||
-    lowerPath.endsWith(".tmpl") ||
+    lowerPath.endsWith(".tpl") ||
     lowerPath.endsWith(".loca.xml") ||
     (lowerPath.endsWith(".lsf.lsx") &&
       segments.includes("roottemplates")) ||
