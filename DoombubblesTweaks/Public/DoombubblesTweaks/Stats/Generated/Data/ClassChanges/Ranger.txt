@@ -17,7 +17,7 @@ type "StatusData"
 data "StatusType" "EFFECT"
 using "_PASSIVES"
 data "DisplayName" "hec3e702ege82bg4096gb1f0g71c07209f8da"
-data "OnApplyRoll" "not SavingThrow(Ability.Dexterity, SourceSpellDC(), false, HasPassive('FavoredEnemy_BountyHunter', context.Source))"
+data "OnApplyRoll" "not SavingThrow(Ability.Dexterity, SourceSpellDC(), false, HasPassive('FavoredEnemy_BountyHunter', context.Source) or HasPassive('MAG_ZhentCave_Gloves_Passive', context.Source))"
 data "OnApplySuccess" "DealDamage({{$lvl}}d10,Piercing,Magical);"
 data "OnApplyFail" "DealDamage({{$lvl}}d10/2,Piercing,Magical)"
 

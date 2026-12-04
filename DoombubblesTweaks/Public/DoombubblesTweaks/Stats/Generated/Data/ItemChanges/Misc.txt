@@ -717,3 +717,99 @@ data "TooltipDamageList" "DealDamage(1d8,Poison)"
 data "SpellSuccess" "IF(not SavingThrow(Ability.Constitution, SourceSpellDC(),AdvantageOnPoisoned())):ApplyStatus(POISONED,100,2);DealDamage(1d8,Poison,Magical)"
 data "AmountOfTargets" "LevelMapValue(EldritchBlast)"
 data "CastTargetHitDelay" "100"
+
+
+new entry "PLA_ZhentCave_Gloves"
+type "Armor"
+using "PLA_ZhentCave_Gloves"
+data "PassivesOnEquip" "MAG_ZhentCave_Gloves_Passive"
+
+new entry "MAG_ZhentCave_Gloves_Passive"
+type "PassiveData"
+data "DisplayName" "hec91f533gc73ag485agbbe6g391451ea4987"
+data "Description" "h21f8fbf7gd289g44e7g9b07g27837387d8a5"
+data "Icon" "Spell_Conjuration_HailOfThorns"
+data "Properties" "Highlighted"
+data "Boosts" "UnlockSpellVariant(SpellId('Projectile_HailOfThorns') | IsSpellChildOrVariantFromContext('Projectile_HailOfThorns'),ModifyUseCosts(Replace,BonusActionPoint,0,0,BonusActionPoint))"
+
+
+new entry "HAG_EyeballNecklace"
+type "Armor"
+using "HAG_EyeballNecklace"
+data "PassivesOnEquip" "MAG_HAG_EyeballNecklace_Passive"
+
+new entry "MAG_HAG_EyeballNecklace_Passive"
+type "PassiveData"
+data "DisplayName" "he1d09e62g28b8g48b2gbaf7g30c150787aa6"
+data "Description" "hc25a3935g998fg470fg9fbfg12848a5cab90"
+data "Icon" "Spell_Abjuration_ProtectionFromEvilAndGood"
+data "Properties" "Highlighted"
+data "StatsFunctorContext" "OnStatusApply"
+data "Conditions" "StatusId('PROTECTION_FROM_EVIL_AND_GOOD')"
+data "StatsFunctors" "ApplyStatus(MAG_HAG_EYEBALL_NECKLACE_WARD,100,-1)"
+
+new entry "MAG_HAG_EYEBALL_NECKLACE_WARD"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" "he1d09e62g28b8g48b2gbaf7g30c150787aa6"
+data "Description" "h45a25cd3ga5bcg4f67g8fd4g56182eae19af"
+data "Icon" "Spell_Abjuration_ProtectionFromEvilAndGood"
+data "StackId" "MAG_HAG_EYEBALL_NECKLACE_WARD"
+data "Boosts" "StatusImmunity(SG_Blinded);StatusImmunity(SURPRISED);StatusImmunity(SG_Sleeping)"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog"
+data "RemoveEvents" "OnStatusRemoved"
+data "RemoveConditions" "not HasStatus('PROTECTION_FROM_EVIL_AND_GOOD')"
+
+
+new entry "ARM_CircletOfBlasting"
+type "Armor"
+using "ARM_CircletOfBlasting"
+data "PassivesOnEquip" "MAG_CircletOfBlasting_Passive"
+
+new entry "MAG_CircletOfBlasting_Passive"
+type "PassiveData"
+data "DisplayName" "h04f00b11g70f6g4ab0g8d70gf1e31e96749c"
+data "Description" "he87c7e2cgdf15g4b55gb0c6g5177c04d9a19"
+data "Icon" "Spell_Evocation_ScorchingRay"
+data "Properties" "Highlighted"
+data "Boosts" "UnlockSpellVariant(SpellId('Projectile_ScorchingRay') | IsSpellChildOrVariantFromContext('Projectile_ScorchingRay') | SpellId('Projectile_ScorchingRay_CircletOfBlasting') | SpellId('Projectile_ScorchingRay_Monk'),ModifyNumberOfTargets(AdditiveBase,1,true),ModifyTooltipDescription())"
+
+
+new entry "MAG_BasicEnchanted_Quarterstaff"
+type "Weapon"
+using "MAG_BasicEnchanted_Quarterstaff"
+data "PassivesOnEquip" "MAG_ArcaneEnchantment_Lesser_Passive;MAG_BasicEnchanted_Quarterstaff_Passive"
+
+new entry "MAG_BasicEnchanted_Quarterstaff_Passive"
+type "PassiveData"
+data "DisplayName" "h081f7762gdc52g4a2fgb2ddg73e85160c813"
+data "Description" "h242e8c1dgc4ebg42b1gb947g750bced4a613"
+data "Icon" "Spell_Evocation_MelfsAcidArrow"
+data "Properties" "Highlighted"
+
+{{ range $lvl := list 2 3 4 5 6 }}
+{{- $_LVL := (gt $lvl 2) | ternary (print "_" $lvl) "" }}
+{{- $extraCredit := "HasPassive('MAG_BasicEnchanted_Quarterstaff_Passive',context.Source)" }}
+new entry "Projectile_AcidArrow{{$_LVL}}"
+type "SpellData"
+data "SpellType" "Projectile"
+using "Projectile_AcidArrow{{$_LVL}}"
+data "SpellSuccess" "IF(not {{$extraCredit}}):ApplyStatus(ACID_ARROW{{$_LVL}},100,1);IF({{$extraCredit}}):ApplyStatus(ACID_ARROW{{$_LVL}},100,2);DealDamage({{add $lvl 2}}d4,Acid,Magical)"
+data "SpellFail" "DealDamage(({{add $lvl 2}}d4)/2,Acid,Magical);IF({{$extraCredit}}):ApplyStatus(ACID_ARROW{{$_LVL}},100,1)"
+{{ end }}
+
+
+new entry "DEN_HarpyMeal_NestRing"
+type "Armor"
+using "DEN_HarpyMeal_NestRing"
+data "PassivesOnEquip" "MAG_DEN_HarpyMeal_NestRing_Passive"
+
+new entry "MAG_DEN_HarpyMeal_NestRing_Passive"
+type "PassiveData"
+data "DisplayName" "hcf2973f2g24feg4270gb630g3074722eb9a4"
+data "Description" "h041f8be9gab40g411cga7d8g45d48b57271d"
+data "Icon" "Spell_Necromancy_FalseLife"
+data "Properties" "Highlighted"
+data "StatsFunctorContext" "OnCast"
+data "Conditions" "SpellId('Zone_ColorSpray') or SpellId('Zone_DEN_ColorSpray_HarpyMeal_NestRing'){{ range $lvl := list 2 3 4 5 6 }} or SpellId('Zone_ColorSpray_{{$lvl}}'){{ end }}"
+data "StatsFunctors" "IF(SpellId('Zone_ColorSpray') or SpellId('Zone_DEN_ColorSpray_HarpyMeal_NestRing')):ApplyStatus(SELF,FALSE_LIFE,100,-1){{ range $lvl := list 2 3 4 5 6 }};IF(SpellId('Zone_ColorSpray_{{$lvl}}')):ApplyStatus(SELF,FALSE_LIFE_{{$lvl}},100,-1){{ end }}"

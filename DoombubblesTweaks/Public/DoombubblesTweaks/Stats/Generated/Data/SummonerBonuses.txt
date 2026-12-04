@@ -1,0 +1,44 @@
+// Damage dealt by a summon (or its aura statuses) doesn't get the summoner's own damage boosts.
+// These copy them, keyed off the summoner's passives/statuses and stats; give a summon DBT_SUMMONER_BONUSES to grant them all.
+{{- $affinityNames := dict "Acid" "hc14c7064gd139g44bbgaef6g174ad1a83e30" "Cold" "h2c0e2f3bg31deg4cffg8703g6cd90ce47de1" "Fire" "h249e93e4g907fg410cg83ddgdb9e20201e51" "Lightning" "hc7746429g35b5g480bg957fgd041a77ac48a" "Poison" "h76fd5715g1cf0g4aa4g892cgfc751babbb75" "Force" "h6cb66037g350dg411agab0bgf9fab1338dd6" "Radiant" "h2860ce5dgfbbfg4244g998eg6ce924688d04" "Thunder" "h2efa997ag8226g4e9bgb338g3c32d7f843e8" "Psychic" "h4cedbaacgd7d5g4029ga04fg8236dc129d10" "Necrotic" "h43b3bd6bgb34dg4ef6gbfb9g5121bfbab3ed" }}
+{{- $passives := list "DBT_SummonerBonus_Radiant_DamageBonusOnIlluminatedTarget" }}
+{{ range $type := keys $affinityNames | sortAlpha }}
+{{- $passives = concat $passives (list (print "DBT_SummonerBonus_ElementalAdept_" $type) (print "DBT_SummonerBonus_ElementalAffinity_" $type) (print "DBT_SummonerBonus_ElementalAffinity_" $type "_Magician")) }}
+new entry "DBT_SummonerBonus_ElementalAdept_{{$type}}"
+type "PassiveData"
+using "ElementalAdept_{{$type}}"
+data "Properties" "IsHidden"
+data "Boosts" "IF(HasPassive('ElementalAdept_{{$type}}', GetSummoner(context.Source)) and HasDamageDoneForType(DamageType.{{$type}}) and not Self()):DamageBonus(1, {{$type}});IF(HasPassive('ElementalAdept_{{$type}}', GetSummoner(context.Source)) and not Self()):IgnoreResistance({{$type}},Resistant)"
+
+new entry "DBT_SummonerBonus_ElementalAffinity_{{$type}}"
+type "PassiveData"
+data "DisplayName" "{{ get $affinityNames $type }}"
+data "Properties" "IsHidden"
+data "Boosts" "IF(HasStatus('ELEMENTALAFFINITY_{{upper $type}}_EXTRA_DAMAGE_TECHNICAL', GetSummoner(context.Source)) and not Self() and IsDamageType{{$type}}()):DamageBonus(max(0, Owner.CharismaModifier), {{$type}})"
+
+new entry "DBT_SummonerBonus_ElementalAffinity_{{$type}}_Magician"
+type "PassiveData"
+using "DBT_SummonerBonus_ElementalAffinity_{{$type}}"
+data "Boosts" "IF(HasStatus('ELEMENTALAFFINITY_{{upper $type}}_EXTRA_DAMAGE_TECHNICAL_MAGICIAN', GetSummoner(context.Source)) and not Self() and IsDamageType{{$type}}()):DamageBonus(max(0, Owner.{{$.Values.MagicianCastingAbility}}Modifier), {{$type}})"
+{{ end }}
+
+new entry "DBT_SummonerBonus_Radiant_DamageBonusOnIlluminatedTarget"
+type "PassiveData"
+using "MAG_Radiant_DamageBonusOnIlluminatedTarget_Ring_Passive"
+data "Properties" "IsHidden"
+data "Boosts" "IF(HasPassive('MAG_Radiant_DamageBonusOnIlluminatedTarget_Ring_Passive', GetSummoner(context.Source)) and not Self() and HasObscuredState(ObscuredState.Clear, context.Target)):DamageBonus(2, Radiant)"
+
+// Not part of DBT_SUMMONER_BONUSES: the base version needs IsSpell() and the Evocation school, which summon damage never satisfies,
+// so this applies to all of the summon's damage. Only grant it separately to summons from Evocation spells.
+new entry "DBT_SummonerBonus_EmpoweredEvocation"
+type "PassiveData"
+using "EmpoweredEvocation"
+data "Properties" "IsHidden"
+data "Boosts" "IF(HasPassive('EmpoweredEvocation', GetSummoner(context.Source)) and not Self()):DamageBonus(max(0, Owner.IntelligenceModifier))"
+
+new entry "DBT_SUMMONER_BONUSES"
+type "StatusData"
+data "StatusType" "BOOST"
+data "StackId" "DBT_SUMMONER_BONUSES"
+data "Passives" "{{ join ";" $passives }}"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting;ApplyToDead"

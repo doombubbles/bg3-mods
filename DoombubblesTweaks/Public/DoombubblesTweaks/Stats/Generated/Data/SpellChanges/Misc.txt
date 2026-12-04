@@ -72,3 +72,10 @@ data "StatusType" "BOOST"
 using "ALCH_ELIXIR_BARKSKIN"
 data "Description" "h6e39528cgfaf6g478cg9d83g05e788751ff9"
 data "DescriptionParams" "17"
+
+
+new entry "PROTECTION_FROM_EVIL_AND_GOOD"
+type "StatusData"
+data "StatusType" "BOOST"
+using "PROTECTION_FROM_EVIL_AND_GOOD"
+data "Boosts" "IF(Tagged('ABERRATION', context.Source) or Tagged('CELESTIAL', context.Source) or Tagged('ELEMENTAL', context.Source) or Tagged('FEY', context.Source) or Tagged('FIEND', context.Source) or Tagged('UNDEAD', context.Source)):Disadvantage(AttackTarget);StatusImmunity(SG_Possessed);StatusImmunity(SG_Frightened);StatusImmunity(SG_Charmed)"

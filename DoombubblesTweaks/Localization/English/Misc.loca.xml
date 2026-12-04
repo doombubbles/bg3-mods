@@ -18,7 +18,6 @@
 	<content contentuid="h47f20a7dg9a7cg4f50g925ag8f8c318f13fa" version="1">Singing Sword: Shouting</content>
 	<content contentuid="hdfc77377g2c4fg45f1ga445gba2924e226f1" version="1">When you heal a creature, it receives [1] turns of &lt;LSTag Type="Status" Tooltip="MAG_HARPERS_SINGING_SWORD_BLESS"&gt;Singing Sword: Song&lt;/LSTag&gt;.</content>
 
-
 	<content contentuid="h9419d463g2e05g466ag869cg013805c8db7b" version="1">Can't wield anything in off hand.</content>
 	<content contentuid="h53c4373ag638eg4788ga8d4gfde048471dbe" version="1">Target must have something in off hand.</content>
 
@@ -107,10 +106,26 @@
 	<content contentuid="h1ad531fag98c3g4935gac95g871f7cc9619d" version="1">When the wearer deals Poison damage, it deals an additional [1].</content>
 
 	<content contentuid="h1f17e8a0g7a5bg4db7ga192g86c586eeeb85" version="1">When you &lt;LSTag Type="Status" Tooltip="POISONED"&gt;Poison&lt;/LSTag&gt; a foe, heal yourself for [1].</content>
-	
+
 	<content contentuid="h23fb2f2dg84f8g47f0g98abgb36dc144455e" version="1">Toggling is disabled while the spell is on cooldown.</content>
 	<content contentuid="h2b168f26g20e8g4f1agbe8agabbe2ff43fd7" version="2">Choose one of two benefits.&lt;br&gt;Toggled Off: You can cast &lt;LSTag Type="Spell" Tooltip="Target_MAG_Poison_PoisonLethality"&gt;Virulent Venom&lt;/LSTag&gt; once per &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.&lt;br&gt;Toggled On: You have &lt;LSTag Tooltip="Advantage"&gt;Advantage&lt;/LSTag&gt; on abilities that deal Poison damage, and you ignore &lt;LSTag Tooltip="Resistant"&gt;Resistance&lt;/LSTag&gt; to Poison damage. After casting Virulent Venom, you can't toggle this on until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
 	<content contentuid="h94d65cf3gea6ag4fa6g890cg766de758fcda" version="1">Choose one of two benefits.&lt;br&gt;Toggled Off: You can cast &lt;LSTag Type="Spell" Tooltip="Projectile_HAG_RayOfSickness_Staff"&gt;Ray of Sickness&lt;/LSTag&gt; once per &lt;LSTag Tooltip="ShortRest"&gt;Short Rest&lt;/LSTag&gt;.&lt;br&gt;Toggled On: You can cast &lt;LSTag Type="Spell" Tooltip="Projectile_HAG_RayOfSickness_Staff_Cantrip"&gt;Rays of Sickness&lt;/LSTag&gt; at will.</content>
 	<content contentuid="h3c5c290fgc0aag4673g9be6ga6034e74c1a1" version="1">Rays of Sickness</content>
+
+	<content contentuid="hec91f533gc73ag485agbbe6g391451ea4987" version="1">Gale of Thorns</content>
+	<content contentuid="h21f8fbf7gd289g44e7g9b07g27837387d8a5" version="1">&lt;LSTag Type="Spell" Tooltip="Projectile_HailOfThorns"&gt;Hail of Thorns&lt;/LSTag&gt; no longer costs a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt;, and enemies have &lt;LSTag Tooltip="Disadvantage"&gt;Disadvantage&lt;/LSTag&gt; on its &lt;LSTag Tooltip="SavingThrows"&gt;Saving Throw&lt;/LSTag&gt;.</content>
+
+	<content contentuid="he1d09e62g28b8g48b2gbaf7g30c150787aa6" version="1">Ever-Seeing Ward</content>
+	<content contentuid="hc25a3935g998fg470fg9fbfg12848a5cab90" version="1">Creatures you protect with &lt;LSTag Type="Spell" Tooltip="Target_ProtectionFromEvilAndGood"&gt;Protection from Evil and Good&lt;/LSTag&gt; are also &lt;LSTag Tooltip="Immune"&gt;Immune&lt;/LSTag&gt; to &lt;LSTag Type="Status" Tooltip="BLINDED"&gt;Blinded&lt;/LSTag&gt;, &lt;LSTag Type="Status" Tooltip="SURPRISED"&gt;Surprised&lt;/LSTag&gt;, and &lt;LSTag Type="Status" Tooltip="SLEEPING"&gt;Sleeping&lt;/LSTag&gt; for its duration.</content>
+	<content contentuid="h45a25cd3ga5bcg4f67g8fd4g56182eae19af" version="1">&lt;LSTag Tooltip="Immune"&gt;Immune&lt;/LSTag&gt; to &lt;LSTag Type="Status" Tooltip="BLINDED"&gt;Blinded&lt;/LSTag&gt;, &lt;LSTag Type="Status" Tooltip="SURPRISED"&gt;Surprised&lt;/LSTag&gt;, and &lt;LSTag Type="Status" Tooltip="SLEEPING"&gt;Sleeping&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h04f00b11g70f6g4ab0g8d70gf1e31e96749c" version="1">Blasting Rays</content>
+	<content contentuid="he87c7e2cgdf15g4b55gb0c6g5177c04d9a19" version="1">Shoot an additional ray whenever you cast &lt;LSTag Type="Spell" Tooltip="Projectile_ScorchingRay"&gt;Scorching Ray&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h081f7762gdc52g4a2fgb2ddg73e85160c813" version="1">Melf's Extra Credit</content>
+	<content contentuid="h242e8c1dgc4ebg42b1gb947g750bced4a613" version="1">&lt;LSTag Type="Spell" Tooltip="Projectile_AcidArrow"&gt;Melf's Acid Arrow&lt;/LSTag&gt; applies its delayed damage for 2 turns on a hit, or 1 on a miss.</content>
+
+	<content contentuid="hcf2973f2g24feg4270gb630g3074722eb9a4" version="1">Prismatic Barrier</content>
+	<content contentuid="h041f8be9gab40g411cga7d8g45d48b57271d" version="1">When you cast &lt;LSTag Type="Spell" Tooltip="Zone_ColorSpray"&gt;Colour Spray&lt;/LSTag&gt;, you also cast &lt;LSTag Type="Spell" Tooltip="Shout_FalseLife"&gt;False Life&lt;/LSTag&gt; on yourself at the same spell level.</content>
 
 </contentList>

@@ -133,6 +133,18 @@
 
 **?[[Staff of Crones]]** - Now grants ?[[Arcane Enchantment +1]], and has a new toggled passive to replace its default ?[[Ray of Sickness]] with a "Rays of Sickness" cantrip (1d8 damage, 1/2/3 targets)
 
+**?[[Gloves of Hail of Thorns]]** - Also makes ?[[Hail of Thorns]] no longer cost a Bonus Action, and enemies have Disadvantage on its Saving Throw
+
+**?[[The Ever-Seeing Eye]]** - Creatures you protect with ?[[Protection from Evil and Good]] are also Immune to Blinded, Surprised, and Sleeping for its duration
+
+**?[[Circlet of Blasting]]** - Also makes ?[[Scorching Ray]] shoot an additional ray
+
+**?[[Melf's First Staff]]** - Also makes ?[[Melf's Acid Arrow]] apply its delayed damage for 2 turns on a hit, or 1 on a miss
+
+**?[[Ring of Colour Spray]]** - Also casts ?[[False Life]] of the same spell level whenever you cast ?[[Colour Spray]]
+
+**?[[Komira's Locket]]** - Its ?[[Dancing Lights]] now makes creatures nearby take 1d4/2d4/3d4 Radiant damage (CON save) each turn like ?[[Moonbeam]]
+
 ## ?[[Phalar Aluve]]
 
 - Added new "Screech" option

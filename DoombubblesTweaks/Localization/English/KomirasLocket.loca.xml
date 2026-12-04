@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+
+	<content contentuid="he4260971g7d29g4402g8700gcf98457823dd" version="1">Arabella's Dancing Lights</content>
+	<content contentuid="h4d06cdb1gae98g419dg9cb7gc96306509fcf" version="2">Summon floating lights that illuminate a [2] radius. Each creature within [3] of them must succeed a Constitution &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or take [1] when they appear, and again whenever it enters the area or starts its turn there.</content>
+	<content contentuid="hc7110a36gb44bg45a7gbfcfg730ebda9dec7" version="1">When this creature enters the area or starts its turn there, it must succeed a Constitution &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or take [1].</content>
+
+</contentList>
