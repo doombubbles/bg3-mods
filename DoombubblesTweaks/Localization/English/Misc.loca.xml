@@ -128,4 +128,11 @@
 	<content contentuid="hcf2973f2g24feg4270gb630g3074722eb9a4" version="1">Prismatic Barrier</content>
 	<content contentuid="h041f8be9gab40g411cga7d8g45d48b57271d" version="1">When you cast &lt;LSTag Type="Spell" Tooltip="Zone_ColorSpray"&gt;Colour Spray&lt;/LSTag&gt;, you also cast &lt;LSTag Type="Spell" Tooltip="Shout_FalseLife"&gt;False Life&lt;/LSTag&gt; on yourself at the same spell level.</content>
 
+	<content contentuid="h53dad336g5b32g4b28gb91egdbe03fee8fc4" version="1">Pack Bond</content>
+	<content contentuid="hda569a1bg60f4g4df8g9c06g3766e47748e5" version="2">While you are within [1] of a friendly beast, you get a [2] bonus to &lt;LSTag Tooltip="AttackRoll"&gt;Attack Rolls&lt;/LSTag&gt;. If you control the beast, it receives the bonus as well.</content>
+	<content contentuid="h3e1d5889g97bbg4f5cgbb73g33685483f725" version="1">Pack Bond</content>
+	<content contentuid="h6702ef47g6c27g4e93ga1c1g536f655dc32c" version="1">Gains a [1] bonus to &lt;LSTag Tooltip="AttackRoll"&gt;Attack Rolls&lt;/LSTag&gt;.</content>
+
+	<content contentuid="ha17270aegea06g4438gb838g3054435c9e27" version="1">When you hit a target with a Smite, you gain &lt;LSTag Tooltip="TemporaryHitPoints"&gt;temporary hit points&lt;/LSTag&gt; equal to your Charisma &lt;LSTag Tooltip="AbilityModifier"&gt;Modifier&lt;/LSTag&gt;.</content>
+
 </contentList>
