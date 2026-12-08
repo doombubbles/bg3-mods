@@ -72,6 +72,8 @@
 
 **?[[Blooded Greataxe]]** - Damage bonus is now 1d6
 
+**?[[Xyanyde]]** - Faerie Fire on miss is no longer once per Short Rest, and the wielder can now cast ?[[Soul Branding]]
+
 <!-- **Blooded Greataxe, Helmet of Grit, Cap of Wrath** - Trigger based on being less than full health, not less than 50% -->
 
 **?[[Hunter's Dagger]]** - The duration of ?[[Ruptured]] can now be stacked past 3. Rupture changed to deal damage equal to its remaining duration rather than 1d4
@@ -79,6 +81,10 @@
 **?[[Monster Slayer's Glaive]]** - Bonus increased from 1d4 to 1d6, and description clarified to explain it affects both attack and damage rolls.
 
 **?[[Beastmaster's Chain]]** - Also gives you +1d4 to Attack Rolls while within 9m of a friendly beast, and beasts you control (summoned or Dominated) get the bonus too. Its ?[[Animal Friendship]] is now also once per Short Rest
+
+**?[[Linebreaker Boots]]** - Now work for any movement speed buffing status being applied and not just Dash
+
+**?[[Faithbreaker]]** - Deals +1d4 Force damage if the wielder bears the ?[[Absolute's Brand]]
 
 ### Underdark
 

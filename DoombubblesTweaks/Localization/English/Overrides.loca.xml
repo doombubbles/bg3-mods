@@ -58,6 +58,10 @@
 
   <content contentuid="hc7bde4eag6795g4341ga64dg5621a9638b5e" version="1">In combat, when the wearer receives a status that increases their &lt;LSTag Tooltip="MovementSpeed"&gt;Movement Speed&lt;/LSTag&gt;, they also gain [1] &lt;LSTag Type="Status" Tooltip="MAG_CHARGED_LIGHTNING"&gt;Lightning Charges&lt;/LSTag&gt;.</content>
 
+  <content contentuid="hc9f7754fg5710g4034ga2f8g86ab198f32a4" version="1">In combat, when the wearer receives a status that increases their &lt;LSTag Tooltip="MovementSpeed"&gt;Movement Speed&lt;/LSTag&gt;, they also gain &lt;LSTag Type="Status" Tooltip="MAG_VIOLENCE"&gt;Wrath&lt;/LSTag&gt; for [1] turns.</content>
+
+  <content contentuid="h62d1053cg704eg4bd2ga7c5g2d471b663cb4" version="1">You can encase a target in &lt;LSTag Type="Status" Tooltip="FAERIE_FIRE"&gt;Faerie Fire&lt;/LSTag&gt; for [1] turns if you miss an attack against it.</content>
+
   <content contentuid="h357d8227g6579g4a4aga425gf16bc5d3e63d" version="1">You regain a Level 1 &lt;LSTag Tooltip="SpellSlot"&gt;spell slot&lt;/LSTag&gt; when you land a &lt;LSTag Tooltip="CriticalHit"&gt;Critical Hit&lt;/LSTag&gt; against an enemy with the Spellthief.</content>
 
   <content contentuid="ha1d1c82eg520bg4ff0ga3a3g720268205656" version="1">Your next Lightning spell or cantrip deals additional Lightning damage equal to twice your remaining &lt;LSTag Type="Status" Tooltip="MAG_CHARGED_LIGHTNING"&gt;Lightning Charges&lt;/LSTag&gt;. &lt;br&gt;&lt;br&gt;On hit, all of your Lightning Charges are consumed.</content>

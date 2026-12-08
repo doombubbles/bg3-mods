@@ -223,14 +223,23 @@ data "Description" "hc7bde4eag6795g4341ga64dg5621a9638b5e"
 data "StatsFunctorContext" "OnCast;OnStatusApplied"
 data "Conditions" "Combat() and ((context.HasContextFlag(StatsFunctorContext.OnCast) and SpellCategoryIs(SpellCategory.Dash)) or (context.HasContextFlag(StatsFunctorContext.OnStatusApplied) and IsMovementSpeedStatus()))"
 
+new entry "MAG_Violence_ViolenceOnDash_Passive"
+type "PassiveData"
+using "MAG_Violence_ViolenceOnDash_Passive"
+data "Properties" "OncePerAttack"
+data "Description" "hc9f7754fg5710g4034ga2f8g86ab198f32a4"
+data "DescriptionParams" "3"
+data "StatsFunctorContext" "OnCast;OnStatusApplied"
+data "Conditions" "Combat() and ((context.HasContextFlag(StatsFunctorContext.OnCast) and SpellCategoryIs(SpellCategory.Dash)) or (context.HasContextFlag(StatsFunctorContext.OnStatusApplied) and IsMovementSpeedStatus()))"
+
 // Combat-start Momentum may apply before Combat() becomes true.
 // Keep this shared do-once marker unconditional: both Momentum hats rely on it.
-// Only the additional Lightning Charge functors should require Speedy Lightfeet.
+// Only the additional Lightning Charge / Wrath functors should require their boots.
 new entry "MAG_MOBILITY_ONCOMBATSTART_DOONCE_TECHNICAL"
 type "StatusData"
 data "StatusType" "BOOST"
 using "MAG_MOBILITY_ONCOMBATSTART_DOONCE_TECHNICAL"
-data "OnApplyFunctors" "IF(HasPassive('MAG_ChargedLightning_Dash_Boots_Passive',context.Target) and not HasStatus('MAG_CHARGED_LIGHTNING',context.Target)):ApplyStatus(MAG_CHARGED_LIGHTNING,100,4);IF(HasPassive('MAG_ChargedLightning_Dash_Boots_Passive',context.Target)):ApplyStatus(MAG_CHARGED_LIGHTNING_DURATION_TECHNICAL,100,1)"
+data "OnApplyFunctors" "IF(HasPassive('MAG_ChargedLightning_Dash_Boots_Passive',context.Target) and not HasStatus('MAG_CHARGED_LIGHTNING',context.Target)):ApplyStatus(MAG_CHARGED_LIGHTNING,100,4);IF(HasPassive('MAG_ChargedLightning_Dash_Boots_Passive',context.Target)):ApplyStatus(MAG_CHARGED_LIGHTNING_DURATION_TECHNICAL,100,1);IF(HasPassive('MAG_Violence_ViolenceOnDash_Passive',context.Target) and not HasStatus('MAG_VIOLENCE',context.Target)):ApplyStatus(MAG_VIOLENCE,100,3);IF(HasPassive('MAG_Violence_ViolenceOnDash_Passive',context.Target)):ApplyStatus(MAG_VIOLENCE_DURATION_TECHNICAL,100,1)"
 
 
 // So rare that having the restriction doesn't really feel necessary
@@ -887,3 +896,21 @@ data "Description" "ha17270aegea06g4438gb838g3054435c9e27"
 data "StatsFunctorContext" "OnDamage;OnStatusApply"
 data "Conditions" "(context.HasContextFlag(StatsFunctorContext.OnDamage) and (IsSmiteSpells() or SpellId('Target_Smite_Lunar') or IsSpellChildOrVariantFromContext('Target_Smite_Lunar') or SpellId('Target_Smite_Branding_Unarmed_ZarielTiefling'){{ range $smite := list "Divine" "Searing" "Wrathful" "Thunderous" "Branding" "Blinding" "Banishing" }} or SpellId('Target_Smite_{{$smite}}_Unarmed') or IsSpellChildOrVariantFromContext('Target_Smite_{{$smite}}_Unarmed'){{ end }})) or (context.HasContextFlag(StatsFunctorContext.OnStatusApply) and StatusId('INTERRUPT_SMITE_DIVINE_VFX'))"
 data "StatsFunctors" "ApplyStatus(SELF, MAG_PALADIN_TEMP_HP, 100, -1)"
+
+
+new entry "GOB_GoblinKing_Warhammer"
+type "Weapon"
+using "GOB_GoblinKing_Warhammer"
+data "DefaultBoosts" "WeaponEnchantment(1);WeaponProperty(Magical);IF(Tagged('BRANDED')):WeaponDamage(1d4, Psychic)"
+
+
+new entry "GOB_DrowCommander_Mace"
+type "Weapon"
+using "GOB_DrowCommander_Mace"
+data "Boosts" "UnlockSpell(Target_GOB_DrowCommander_Buff)"
+
+new entry "GOB_DrowCommander_Mace_Passive"
+type "PassiveData"
+using "GOB_DrowCommander_Mace_Passive"
+data "Description" "h62d1053cg704eg4bd2ga7c5g2d471b663cb4"
+data "Properties" ""
