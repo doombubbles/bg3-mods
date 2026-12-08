@@ -1,0 +1,239 @@
+# Only apply the forms' Armour Class while the Druid isn't wearing armour.
+UnarmoredOnly: true
+# Wild Aspects last until dismissed and block spellcasting; with the Wild Aspect passive toggled on they last this many turns and allow it.
+Duration: 10
+
+Forms:
+  # Str/Dex/Con/Armor come from each form's base-game Wildshape Character stats; Armor is the base AC before the Dex modifier.
+  # Description is the form's own tooltip text on both its spell and status; the shared stats go in the spell's ExtraDescription.
+  # Optional per form:
+  #   DescriptionParams                params for Description
+  #   WildShapeSpell                   base Wild Shape spell to inherit from, if not Shout_WildShape_<Form>
+  #   WildShapeCost                    Wild Shape charges to spend (default 1)
+  #   WeaponOrUnarmed                  spells with an _Unarmed twin; only the one matching your main hand is unlocked
+  #   Boosts, Passives, OnApplyFunctors, OnRemoveFunctors   appended to the shared status fields
+  #   Spell, Status                    maps of extra data fields for the spell/status entries
+  Badger:
+    Name: hc41a5af5g844dg4bbdgb445ged6d832a9462
+    Description: h1af1f502g05fdg4813g9a43g5402b7172aff
+    Icon: Skill_Druid_WildShape_GiantBadger
+    Str: 14
+    Dex: 10
+    Con: 15
+    Armor: 10
+    Boosts: StatusImmunity(SG_Poisoned);StatusImmunity(SG_Frightened);StatusImmunity(SG_Charmed);Resistance(Bludgeoning,Resistant);Resistance(Piercing,Resistant);Resistance(Slashing,Resistant)
+  Bear_Polar:
+    Name: h39e65c83g2509g4484ga882ga162317e2c85
+    Description: h45c172bdg3d5cg43d6ga2c9gbc69254fde59
+    Icon: Skill_Druid_WildShape_PolarBear
+    Str: 19
+    Dex: 10
+    Con: 16
+    Armor: 12
+    Boosts: UnlockSpell(Shout_WildAspect_GoadingRoar,,,,Wisdom);Advantage(Ability,Strength)
+  Cat:
+    Name: h6d51834dg184bg40e6g89b0g1fbaa23324fb
+    Description: h008d27a1g51f4g4d83gbc9fge359ded4a7da
+    Icon: Skill_Druid_WildShape_Cat
+    Str: 6
+    Dex: 15
+    Con: 10
+    Armor: 10
+    Passives: FelineFall;MAG_BarbMonk_Dexterity_Passive
+  DeepRothe:
+    Name: hffcc7380gd003g4c54g9804gc4c4d588b538
+    Description: h47077c83g215dg4109ga492g54d7fd6413f0
+    Icon: Skill_Druid_WildShape_DeepRothe
+    Str: 18
+    Dex: 10
+    Con: 14
+    Armor: 10
+    Boosts: UnlockSpell(Rush_WildAspect_BullRush)
+    Passives: MAG_BarbMonk_Strength_Passive
+  Raven:
+    Name: h7660ceaeg5919g4239gb9abgfe703087ec74
+    Description: hd083c9e5gbfa5g4185g9cb9gcfcbf9a8f2a8
+    Icon: Skill_Druid_WildShape_Raven
+    Str: 6
+    Dex: 14
+    Con: 8
+    Armor: 14
+    Boosts: UnlockSpell(Projectile_WildAspect_Fly)
+    WeaponOrUnarmed: [Target_WildAspect_RendVision]
+  Spider:
+    Name: hed54640ag9512g4f45g8ecdgad636ee3094f
+    Description: hb3cd9a20gb1b3g4f71g9ec6g8e1428b63321
+    Icon: Skill_Druid_WildShape_GiantSpider
+    Str: 14
+    Dex: 16
+    Con: 12
+    Armor: 11
+    Boosts: UnlockSpell(Target_WildAspect_Web,,,,Wisdom)
+    Passives: SpiderWalk
+  Wolf_Dire:
+    Name: hbe24124ag8f70g45b2gbbccg71eb01e8dbb2
+    Description: hbeb71effgb8f6g4f14gaf4bgf4635cb1c7f9
+    Icon: Skill_Druid_WildShape_DireWolf
+    Str: 17
+    Dex: 15
+    Con: 15
+    Armor: 12
+    Boosts: UnlockSpell(Shout_WildAspect_IncitingHowl)
+    Passives: PackTactics
+  Dilophosaurus:
+    Name: h3cd1dbd0g3168g4d6dg855egd7787ecaaf40
+    Description: h91c03cd1g019bg470cgb9a1g2d52cc86fa0c
+    Icon: Action_WildShape_Dilophosaurus
+    Str: 19
+    Dex: 13
+    Con: 17
+    Armor: 13
+    Boosts: UnlockSpell(Projectile_WildAspect_CorrosiveSpit,,,,Wisdom);UnlockSpell(Projectile_WildAspect_Pounce,,,,Wisdom)
+  Myrmidon_Air:
+    Name: h932fb9f0ga8b8g4374g8d21g364f959fd214
+    Description: h78d901e3g1a24g4e4eg819cge3b5a40b1965
+    WildShapeCost: 2
+    Icon: Action_ElementalWildShape_Myrmidon_Air
+    Str: 18
+    Dex: 14
+    Con: 14
+    Armor: 16
+    Boosts: UnlockSpell(Target_WildAspect_ElementalWarp);UnlockSpell(Target_WildAspect_ElectrifiedFlail,,,,Wisdom);UnlockSpell(Shout_WildAspect_Invisibility_Air);UnlockSpell(Target_WildAspect_RagingVortex,,,,Wisdom);Proficiency(Flails)
+    Status:
+      # Air Myrmidon Wild Shape's visual
+      StatusEffect: 02c32086-53fc-415f-81fe-000324c17f8a
+  Myrmidon_Earth:
+    Name: h95cd5093g30f9g497egb6f5g9464473758c9
+    Description: h97f4e138gf013g4812g86d0gf6bb91657a82
+    WildShapeCost: 2
+    Icon: Action_ElementalWildShape_Myrmidon_Earth
+    Str: 18
+    Dex: 10
+    Con: 17
+    Armor: 18
+    Boosts: UnlockSpell(Target_WildAspect_ElementalWarp);UnlockSpell(Target_WildAspect_GroundedThunderStrike,,,,Wisdom);UnlockSpell(Shout_WildAspect_MuckToMetal);UnlockSpell(Shout_WildAspect_SludgySling,,,,Wisdom)
+    Status:
+      # Barkskin's; the Earth Myrmidon visual only attaches to its tail
+      StatusEffect: e5fc8f24-6939-4a5d-b627-27cf45040265
+  Myrmidon_Fire:
+    Name: he95006efg64ccg4d83gad46gfe56ac23013c
+    Description: h7b3f65c1gd67dg4ce1ga3e1g5df583dba06f
+    WildShapeCost: 2
+    Icon: Action_ElementalWildShape_Myrmidon_Fire
+    Str: 13
+    Dex: 18
+    Con: 15
+    Armor: 14
+    Boosts: UnlockSpell(Target_WildAspect_ElementalWarp);UnlockSpell(Target_WildAspect_ScorchingStrike,,,,Wisdom);UnlockSpell(Zone_WildAspect_CinderousSwipe);UnlockSpell(Shout_WildAspect_Immolation);Proficiency(Scimitars)
+    Status:
+      # Fire Myrmidon Wild Shape's visual
+      StatusEffect: 0c68361f-5f2a-4325-b273-e15784fb0bbb
+  Myrmidon_Water:
+    Name: h970febc0g2f80g4ba8g98aag29f380f3bdb4
+    Description: h62fdb3e4gf17dg4f2fg83d6g212ea291b9e8
+    WildShapeCost: 2
+    Icon: Action_ElementalWildShape_Myrmidon_Water
+    Str: 18
+    Dex: 14
+    Con: 16
+    Armor: 16
+    Boosts: UnlockSpell(Target_WildAspect_ElementalWarp);UnlockSpell(Target_WildAspect_HiemalStrike,,,,Wisdom);UnlockSpell(Projectile_WildAspect_ExplosiveIcicle,,,,Wisdom);UnlockSpell(Shout_WildAspect_HealingVapours);Proficiency(Tridents);Proficiency(Spears)
+    Status:
+      # Water Myrmidon Wild Shape's visual
+      StatusEffect: 715c7070-5394-4ef2-9732-ee2796deada0
+  Owlbear:
+    Name: h379001d2geb7fg4815gb174g3dad17a44387
+    Description: h4a5e36b9g8c92g44b6ga2e7gcb5d0b37d56e
+    Icon: Skill_Druid_WildShape_Owlbear
+    Str: 20
+    Dex: 12
+    Con: 17
+    Armor: 14
+    Boosts: UnlockSpell(Shout_WildAspect_Rupture,,,,Wisdom);UnlockSpell(Projectile_WildAspect_CrushingFlight,,,,Wisdom)
+  Panther:
+    Name: h33f2c3a3g4a1ag46a7ga3fcgd9e376d6605f
+    Description: h021d5c8cge171g4553gba3ag0e733382d334
+    WildShapeSpell: Shout_Wildshape_Panther
+    Icon: Action_WildShape_Panther
+    Str: 14
+    Dex: 15
+    Con: 10
+    Armor: 12
+    Boosts: UnlockSpell(Shout_WildAspect_Prowl,,,,Wisdom);UnlockSpell(Projectile_WildAspect_Pounce,,,,Wisdom)
+    WeaponOrUnarmed: [Target_WildAspect_JugularStrike]
+  SaberTooth_Tiger:
+    Name: h0bb655afg9d5dg4b4cg9fdegfa7e6d712d4a
+    Description: h1459959bgf248g4a7aga99eg5c8f4a1f1429
+    WildShapeSpell: Shout_Wildshape_SaberTooth_Tiger
+    Icon: Action_WildShape_SaberTooth
+    Str: 18
+    Dex: 13
+    Con: 15
+    Armor: 12
+    WeaponOrUnarmed: [Target_WildAspect_JugularStrike]
+    OnApplyFunctors: ApplyStatus(SELF,WILD_ASPECT_ANIMALISTIC_VITALITY,100,-1)
+    OnRemoveFunctors: RemoveStatus(WILD_ASPECT_ANIMALISTIC_VITALITY)
+
+# Mirrors the base-game Wild Shape spell lists: each grant is a hidden passive unlocking the Wild Aspect versions of
+# its forms (and the Wild Aspect container), added by the listed Circle progressions so the level up screen stays clean.
+Grants:
+  WildShape:
+    Container: true
+    Forms: [Badger, Spider, Wolf_Dire, Cat]
+    Progressions: [CircleOfTheLand_2, CircleOfTheSpores_2, CircleOfStars_2]
+  WildShapeCombat:
+    Container: true
+    Forms: [Badger, Spider, Wolf_Dire, Cat]
+    Progressions: [CircleOfTheMoon_2]
+  WildShapeBear:
+    Forms: [Bear_Polar]
+    Progressions: [CircleOfTheMoon_2]
+  WildShapeImprovement:
+    Forms: [DeepRothe]
+    Progressions: [CircleOfTheLand_4, CircleOfTheSpores_4, CircleOfStars_4]
+  WildShapeCombatImprovement:
+    Forms: [DeepRothe, Raven]
+    Progressions: [CircleOfTheMoon_4]
+  WildShape6:
+    Forms: [Panther, Owlbear]
+    Progressions: [CircleOfTheLand_6, CircleOfTheSpores_6, CircleOfStars_6]
+  WildShape10:
+    Forms: [Dilophosaurus]
+    Progressions: [CircleOfTheLand_10, CircleOfTheSpores_10, CircleOfStars_10]
+  WildShapeCombat6:
+    Forms: [Panther, Owlbear]
+    Progressions: [CircleOfTheMoon_6]
+  WildShapeCombat8:
+    Forms: [SaberTooth_Tiger]
+    Progressions: [CircleOfTheMoon_8]
+  WildShapeCombat10:
+    Forms: [Dilophosaurus]
+    Progressions: [CircleOfTheMoon_10]
+  ElementalWildShape:
+    Forms: [Myrmidon_Air, Myrmidon_Earth, Myrmidon_Fire, Myrmidon_Water]
+    Progressions: [CircleOfTheMoon_10]
+
+# Circle progression tables, and a fixed UUID for each additive Circle/level progression entry.
+Circles:
+  CircleOfTheLand: ba1f14d6-d40b-47ce-b071-91b491d87b27
+  CircleOfTheMoon: ede8583c-434b-4fb2-87a8-af8e0e239d62
+  CircleOfTheSpores: 288c9d1e-ab18-46dd-8fa3-d4fcfa44147a
+  CircleOfStars: bc4a7a99-bd26-4307-a0b9-8c183f34c55d
+ProgressionUUIDs:
+  CircleOfStars_10: 94ae4ce9-6337-4cf1-8c9d-ec0e46360b47
+  CircleOfStars_2: 9393fa25-ad32-43d2-8687-fe969b00b388
+  CircleOfStars_4: 05fc1d36-6ae8-4c87-a36b-8770f53f492f
+  CircleOfStars_6: 3ae6152a-a45f-4814-8547-eaba70348aa5
+  CircleOfTheLand_10: 98f4bf6d-e453-47d9-b76b-21d4d1a949d4
+  CircleOfTheLand_2: 5711642a-0e22-42d9-b3d2-4bb320827d72
+  CircleOfTheLand_4: b266b0d6-a7c0-4aa0-b53b-bd3c0d824be1
+  CircleOfTheLand_6: 9ce2d8cb-d582-4306-8a0c-201408ea9be1
+  CircleOfTheMoon_10: bc1c49e2-9630-450c-bad7-a79032282366
+  CircleOfTheMoon_2: 6f3f7590-0948-4177-aa9b-e02cab63bc5f
+  CircleOfTheMoon_4: 95d3d059-64ca-4a8d-a51a-fdbedc952a3d
+  CircleOfTheMoon_6: 2201e67e-c0b3-43f1-b5e4-96687e151881
+  CircleOfTheMoon_8: e08c7b2a-b8b5-46da-baba-a104dafd8f31
+  CircleOfTheSpores_10: 8fb8aefd-52ba-4293-bbe9-4c2f3a4d39dc
+  CircleOfTheSpores_2: 50c9f5e8-9f9b-4f72-9919-6d92c4687306
+  CircleOfTheSpores_4: 7e9e12aa-1453-4350-805e-e8bca63d6c60
+  CircleOfTheSpores_6: b793e42a-1333-478b-90ad-3b3db331d0d0

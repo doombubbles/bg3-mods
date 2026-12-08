@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="0" revision="9" build="330"/>
+  <region id="Progressions">
+    <node id="root">
+      <children>
+
+        <!-- Wild Aspect toggle passive -->
+
+        <node id="Progression">
+          <attribute id="Level" type="uint8" value="2"/>
+          <attribute id="Name" type="LSString" value="Druid"/>
+          <attribute id="PassivesAdded" type="LSString" value="WildAspect_Commitment"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="TableUUID" type="guid" value="6e7b7bad-e122-4679-8b3c-8f8987a9d466"/>
+          <attribute id="UUID" type="guid" value="11be442c-91ca-4645-9a2c-166c259f6fa0"/>
+        </node>
+
+        <!-- Wild Aspect forms, learned alongside each Circle's Wild Shape forms -->
+{{- $wa := $.Druid.WildAspect }}
+{{- range $key, $uuid := $wa.ProgressionUUIDs }}
+{{- $parts := splitList "_" $key }}
+{{- $passives := list }}
+{{- range $id, $g := $wa.Grants }}{{ if has $key $g.Progressions }}{{ $passives = append $passives (print "WildAspect_Learn_" $id) }}{{ end }}{{ end }}
+
+        <node id="Progression">
+          <attribute id="Level" type="uint8" value="{{ index $parts 1 }}"/>
+          <attribute id="Name" type="LSString" value="{{ index $parts 0 }}"/>
+          <attribute id="PassivesAdded" type="LSString" value="{{ join ";" $passives }}"/>
+          <attribute id="ProgressionType" type="uint8" value="1"/>
+          <attribute id="TableUUID" type="guid" value="{{ get $wa.Circles (index $parts 0) }}"/>
+          <attribute id="UUID" type="guid" value="{{ $uuid }}"/>
+        </node>
+{{- end }}
+      </children>
+    </node>
+  </region>
+</save>

@@ -114,6 +114,14 @@ function IsUnarmedWildshape()
       ~(Tagged('MYRMIDON_AIR', context.Source) | Tagged('MYRMIDON_FIRE', context.Source) | Tagged('MYRMIDON_WATER', context.Source))
 end
 
+-- Wild Strike's beast-shape requirement (non-Starry, per GustavX), widened to include an active Wild Aspect
+function CanWildStrike(entity)
+  local entity = entity or context.Target
+  return (HasStatus('SG_Polymorph_BeastShape', entity) &
+      ~HasAnyStatus({'WILDSHAPE_STARRY_ARCHER_PLAYER', 'WILDSHAPE_STARRY_CHALICE_PLAYER', 'WILDSHAPE_STARRY_DRAGON_PLAYER'}, {}, {}, entity)) |
+      HasStatus('WILD_ASPECT_ACTIVE', entity)
+end
+
 function IsKillingBlow()
   return HasDamageEffectFlag(DamageFlags.KillingBlow) |
       (~HasStatus('WILDSHAPE_TECHNICAL', context.Target) & HasHPLessThan(1))

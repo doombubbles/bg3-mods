@@ -73,6 +73,8 @@
 - [[Barbarian | Barbarian-Changes]]
 - [[Bard | Bard-Changes]]
 - [[Cleric | Cleric-Changes]]
+- [[Druid | Druid-Changes]]
+  - [[Wild Aspect | Druid---Wild-Aspect]]
 - [[Fighter | Fighter-Changes]]
 - [[Monk | Monk-Changes]]
 - [[Paladin | Paladin-Changes]]

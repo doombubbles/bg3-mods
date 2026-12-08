@@ -19,4 +19,9 @@
 	<content contentuid="h2df4ab06g9fe5g4438g9e3eg97d0a72ee2b4" version="1">Bring forth [1] Hellsboar(s) from the twisting nether to fight for you.</content>
 	<content contentuid="hd985cb1cgbee0g483cg9614gf28a1ab242be" version="1">Bring forth [1] Merregon(s) from the twisting nether to fight for you.</content>
 	<content contentuid="hdbdbbf01g5661g4285gbe87ge356adb7018a" version="1">Bring forth [1] Cambion(s) from the twisting nether to fight for you.</content>
+
+	<content contentuid="h377320adg5b73g403fgad31g3cf06c8810fc" version="1">Grasp of Hadar</content>
+	<content contentuid="hb028d267g29c4g4ab8gba32g89b37a1171cf" version="1">When you hit a creature with &lt;LSTag Type="Spell" Tooltip="Projectile_EldritchBlast"&gt;Eldritch Blast&lt;/LSTag&gt;, you can pull the creature up to [1] towards you.</content>
+	<content contentuid="h3a31a921g28efg4d08gb9d3gee7297c69b8f" version="1">Lance of Lethargy</content>
+	<content contentuid="he6aada9ag7026g434agad7dga55ee5957581" version="1">When you hit a creature with &lt;LSTag Type="Spell" Tooltip="Projectile_EldritchBlast"&gt;Eldritch Blast&lt;/LSTag&gt; it reduces the target's &lt;LSTag Tooltip="MovementSpeed"&gt;movement speed&lt;/LSTag&gt; by [1].</content>
 </contentList>
