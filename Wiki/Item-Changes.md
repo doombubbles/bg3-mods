@@ -56,7 +56,15 @@
 
 **?[[The Ever-Seeing Eye]]** - Creatures you protect with ?[[Protection from Evil and Good]] are also Immune to Blinded, Surprised, and Sleeping for its duration
 
+### The Risen Road
+
+**?[[Shattered Flail]]** - Its healing now triggers other items that react to healing, such as ?[[The Whispering Promise]]
+
+**?[[Reason's Grasp]]** - Now triggers whenever any Rage effect ends, not just when using ?[[End Rage]], and the temporary hit points no longer disappear at the end of combat
+
 ### Zhentarim Hideout
+
+**?[[Rupturing Blade]]** - Also grants a Searing Blood passive: weapon attacks deal an extra 1d6 Fire damage, but you take 1d6 Slashing damage whenever you hit
 
 **?[[Gloves of Hail of Thorns]]** - Also makes ?[[Hail of Thorns]] no longer cost a Bonus Action, and enemies have Disadvantage on its Saving Throw
 
@@ -68,7 +76,7 @@
 
 ### Shattered Sanctum
 
-**?[[Gold Wyrmling Staff]]** - Provided ?[[Firebolt]] is now a once per combat bonus action
+**?[[Gold Wyrmling Staff]]** - Provided ?[[Firebolt]] is now a once per short rest bonus action
 
 **?[[Blooded Greataxe]]** - Damage bonus is now 1d6
 
@@ -91,7 +99,7 @@
 **?[[Mourning Frost]]**
  - DC for Chilled debuff is now your spell save DC instead of flat 12
  - Cold damage buff is 1d4 instead of 1
- - Provided Ray of Frost is now a once per combat bonus action
+ - Provided Ray of Frost is now a once per short rest bonus action
 
 **?[[The Spectator Eyes]]** - Spells cooldown is now once per combat
 
@@ -109,6 +117,8 @@
 ### Arcane Tower
 
 **?[[Club of Hill Giant Strength]]** - Now properly sets Strength to 21 instead of 19
+
+**?[[Staff of Arcane Blessing]]** - Now applies to other sources of ?[[Bless]] as well, such as ?[[The Whispering Promise]]
 
 ### Selûnite Outpost
 
@@ -221,6 +231,8 @@
 **?[[Quickspell Gloves]]** - Effect now usable once per combat instead of Short Rest
 
 **?[[Robe of the Weave]]** - Now has the more powerful ?[[Arcane Enchantment +2]], heals 1d6 per spell level, and also grants the ?[[Spell Resistance]] passive
+
+**?[[Foebreaker]]** - {{ get .loca "hff098a36gb8e6g4d93gbd55g856a51aff71c" | include "wikify" }}
 
 ### Ramazith's Tower
 

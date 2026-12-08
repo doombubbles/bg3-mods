@@ -16,7 +16,9 @@ PowerShell setup:
 $U = Join-Path $PWD 'bin\bg3-modders-multitool\UnpackedData'
 ```
 
-Important: `bin/` is ignored by Git, so Ripgrep respects the ignore rule and silently skips `UnpackedData` unless `--no-ignore` is supplied.
+Important: `bin/bg3-modders-multitool/.gitignore` ignores everything except the tool binaries, so Ripgrep respects that rule and silently skips `UnpackedData` unless `--no-ignore` is supplied.
+
+`UnpackedData` is very large. Plain `grep -r`, `find`, and `du` do not honor ignore files, so running them from the repository root or `bin/` walks the entire tree and takes many minutes. Use `rg`, and with `--no-ignore` scope the search to the narrowest subtree and a `-g` glob.
 
 ```powershell
 # Correct

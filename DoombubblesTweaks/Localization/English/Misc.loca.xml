@@ -116,7 +116,7 @@
 	<content contentuid="h21f8fbf7gd289g44e7g9b07g27837387d8a5" version="1">&lt;LSTag Type="Spell" Tooltip="Projectile_HailOfThorns"&gt;Hail of Thorns&lt;/LSTag&gt; no longer costs a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt;, and enemies have &lt;LSTag Tooltip="Disadvantage"&gt;Disadvantage&lt;/LSTag&gt; on its &lt;LSTag Tooltip="SavingThrows"&gt;Saving Throw&lt;/LSTag&gt;.</content>
 
 	<content contentuid="he1d09e62g28b8g48b2gbaf7g30c150787aa6" version="1">Ever-Seeing Ward</content>
-	<content contentuid="hc25a3935g998fg470fg9fbfg12848a5cab90" version="1">Creatures you protect with &lt;LSTag Type="Spell" Tooltip="Target_ProtectionFromEvilAndGood"&gt;Protection from Evil and Good&lt;/LSTag&gt; are also &lt;LSTag Tooltip="Immune"&gt;Immune&lt;/LSTag&gt; to &lt;LSTag Type="Status" Tooltip="BLINDED"&gt;Blinded&lt;/LSTag&gt;, &lt;LSTag Type="Status" Tooltip="SURPRISED"&gt;Surprised&lt;/LSTag&gt;, and &lt;LSTag Type="Status" Tooltip="SLEEPING"&gt;Sleeping&lt;/LSTag&gt; for its duration.</content>
+	<content contentuid="hc25a3935g998fg470fg9fbfg12848a5cab90" version="1">Creatures you protect with &lt;LSTag Type="Spell" Tooltip="Target_ProtectionFromEvilAndGood"&gt;Protection from Evil and Good&lt;/LSTag&gt; are also &lt;LSTag Tooltip="Immune"&gt;Immune&lt;/LSTag&gt; to &lt;LSTag Type="Status" Tooltip="BLINDED"&gt;Blinded&lt;/LSTag&gt;, &lt;LSTag Type="Status" Tooltip="SURPRISED"&gt;Surprised&lt;/LSTag&gt;, &lt;LSTag Type="Status" Tooltip="SLEEPING"&gt;Sleeping&lt;/LSTag&gt;, and &lt;LSTag Type="Status" Tooltip="MADNESS"&gt;Madness&lt;/LSTag&gt; for its duration.</content>
 	<content contentuid="h45a25cd3ga5bcg4f67g8fd4g56182eae19af" version="1">&lt;LSTag Tooltip="Immune"&gt;Immune&lt;/LSTag&gt; to &lt;LSTag Type="Status" Tooltip="BLINDED"&gt;Blinded&lt;/LSTag&gt;, &lt;LSTag Type="Status" Tooltip="SURPRISED"&gt;Surprised&lt;/LSTag&gt;, and &lt;LSTag Type="Status" Tooltip="SLEEPING"&gt;Sleeping&lt;/LSTag&gt;.</content>
 
 	<content contentuid="h04f00b11g70f6g4ab0g8d70gf1e31e96749c" version="1">Blasting Rays</content>
@@ -134,5 +134,15 @@
 	<content contentuid="h6702ef47g6c27g4e93ga1c1g536f655dc32c" version="1">Gains a [1] bonus to &lt;LSTag Tooltip="AttackRoll"&gt;Attack Rolls&lt;/LSTag&gt;.</content>
 
 	<content contentuid="ha17270aegea06g4438gb838g3054435c9e27" version="1">When you hit a target with a Smite, you gain &lt;LSTag Tooltip="TemporaryHitPoints"&gt;temporary hit points&lt;/LSTag&gt; equal to your Charisma &lt;LSTag Tooltip="AbilityModifier"&gt;Modifier&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h042632e6g97e0g4cb6gae82ge5fe6d6fd8bf" version="1">The Destroyer</content>
+	<content contentuid="hff098a36gb8e6g4d93gbd55g856a51aff71c" version="1">This weapon deals extra damage based on the size of the creature being attacked. 1d4 for Tiny, 1d6 for Small, 1d8 for Medium, 1d10 for Large, and 1d12 for Huge.</content>
+
+	<content contentuid="h16b3fd7cgcf0eg40c3gb3bbg1c6d81054215" version="1">Whenever your Rage ends, you gain [1] &lt;LSTag Tooltip="TemporaryHitPoints"&gt;temporary hit points&lt;/LSTag&gt;.</content>
+
+	<content contentuid="he6a24499gff31g42f0g8ea6g08dd2babf066" version="1">Searing Blood</content>
+	<content contentuid="h1982a5c7g2ef1g432bga4dcg7128efd073d9" version="1">Your weapon attacks deal an additional [1], but whenever you hit, you take [2].</content>
+
+	<content contentuid="h5b0e8d2ag3f6cg4a1eg9d7bg2c4f81a6e953" version="1">Hitting an enemy with this weapon heals the wielder for [1] - but they can go &lt;LSTag Type="Status" Tooltip="MADNESS"&gt;Mad&lt;/LSTag&gt; if they don't continue hitting an enemy each turn.</content>
 
 </contentList>
