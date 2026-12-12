@@ -108,7 +108,7 @@
 	<content contentuid="h1f17e8a0g7a5bg4db7ga192g86c586eeeb85" version="1">When you &lt;LSTag Type="Status" Tooltip="POISONED"&gt;Poison&lt;/LSTag&gt; a foe, heal yourself for [1].</content>
 
 	<content contentuid="h23fb2f2dg84f8g47f0g98abgb36dc144455e" version="1">Toggling is disabled while the spell is on cooldown.</content>
-	<content contentuid="h2b168f26g20e8g4f1agbe8agabbe2ff43fd7" version="2">Choose one of two benefits.&lt;br&gt;Toggled Off: You can cast &lt;LSTag Type="Spell" Tooltip="Target_MAG_Poison_PoisonLethality"&gt;Virulent Venom&lt;/LSTag&gt; once per &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.&lt;br&gt;Toggled On: You have &lt;LSTag Tooltip="Advantage"&gt;Advantage&lt;/LSTag&gt; on abilities that deal Poison damage, and you ignore &lt;LSTag Tooltip="Resistant"&gt;Resistance&lt;/LSTag&gt; to Poison damage. After casting Virulent Venom, you can't toggle this on until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+	<content contentuid="h2b168f26g20e8g4f1agbe8agabbe2ff43fd7" version="3">Choose one of two benefits.&lt;br&gt;Toggled Off: You can cast &lt;LSTag Type="Spell" Tooltip="Target_MAG_Poison_PoisonLethality"&gt;Virulent Venom&lt;/LSTag&gt; once per &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.&lt;br&gt;Toggled On: Creatures have &lt;LSTag Tooltip="Disadvantage"&gt;Disadvantage&lt;/LSTag&gt; on &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt; when resisting your attacks and spells that inflict &lt;LSTag Type="Status" Tooltip="POISONED"&gt;Poisoned&lt;/LSTag&gt;, and you ignore &lt;LSTag Tooltip="Resistant"&gt;Resistance&lt;/LSTag&gt; to Poison damage. After casting Virulent Venom, you can't toggle this on until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
 	<content contentuid="h94d65cf3gea6ag4fa6g890cg766de758fcda" version="1">Choose one of two benefits.&lt;br&gt;Toggled Off: You can cast &lt;LSTag Type="Spell" Tooltip="Projectile_HAG_RayOfSickness_Staff"&gt;Ray of Sickness&lt;/LSTag&gt; once per &lt;LSTag Tooltip="ShortRest"&gt;Short Rest&lt;/LSTag&gt;.&lt;br&gt;Toggled On: You can cast &lt;LSTag Type="Spell" Tooltip="Projectile_HAG_RayOfSickness_Staff_Cantrip"&gt;Rays of Sickness&lt;/LSTag&gt; at will.</content>
 	<content contentuid="h3c5c290fgc0aag4673g9be6ga6034e74c1a1" version="1">Rays of Sickness</content>
 
@@ -144,5 +144,6 @@
 	<content contentuid="h1982a5c7g2ef1g432bga4dcg7128efd073d9" version="1">Your weapon attacks deal an additional [1], but whenever you hit, you take [2].</content>
 
 	<content contentuid="h5b0e8d2ag3f6cg4a1eg9d7bg2c4f81a6e953" version="1">Hitting an enemy with this weapon heals the wielder for [1] - but they can go &lt;LSTag Type="Status" Tooltip="MADNESS"&gt;Mad&lt;/LSTag&gt; if they don't continue hitting an enemy each turn.</content>
+	<content contentuid="ha0ca0c5ag110fg485aga26cg377a85965643" version="1">Poisoned Disadvantage</content>
 
 </contentList>

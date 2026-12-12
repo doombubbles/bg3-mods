@@ -248,3 +248,10 @@ end
 function CanThrowWeight_MageHandCustom()
     return ConditionResult(20 >= (GetLiftingWeight(context.Target, not IsInInventory(context.Target)) / 1000),{ConditionError("CanThrowWeight_False")})
 end
+
+function DisadvantageOnPoisoned(source, target)
+    source = source or context.Source
+    target = target or context.Target
+
+    return Tagged('POISONED_DISADV', target) | HasStatus('MAG_POISON_POISONLETHALITY_TOGGLE', source)
+end

@@ -52,7 +52,7 @@
 
 ### Ancient Abode
 
-**?[[Staff of Crones]]** - Now grants ?[[Arcane Enchantment +1]], and has a new toggled passive to replace its default ?[[Ray of Sickness]] with a "Rays of Sickness" cantrip (1d8 damage, 1/2/3 targets)
+**?[[Staff of Crones]]** - Now grants ?[[Arcane Enchantment +1]], and has a new toggled passive to replace its default ?[[Ray of Sickness]] with a "Rays of Sickness" cantrip (1d8 damage, 1/2/3 targets, Poison DC is set to only 10)
 
 **?[[The Ever-Seeing Eye]]** - Creatures you protect with ?[[Protection from Evil and Good]] are also Immune to Blinded, Surprised, and Sleeping for its duration
 
@@ -180,7 +180,7 @@
 
 **?[[Derivation Cloak]]** - Healing increased from 1d4 to 1d6, and also now correctly applies to the Poisoned condition from ?[[Basic Poison]]
 
-**?[[Poisoner's Ring]]** - Added a new toggled passive to replace it's default ?[[Virulent Venom]] with an alternate passive effect: Advantage on Attack Rolls for abilities that deal Poison damage, and ignoring Poison Resistance
+**?[[Poisoner's Ring]]** - Added a new toggled passive to replace it's default ?[[Virulent Venom]] with an alternate passive effect: Disadvantage on Saving Throws against your effects that inflict Poisoned, and ignoring Poison Resistance
 
 ### Gauntlet of Shar
 

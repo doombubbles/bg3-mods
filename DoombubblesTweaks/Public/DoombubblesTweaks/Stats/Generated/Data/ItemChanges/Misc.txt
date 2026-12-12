@@ -703,7 +703,7 @@ data "DisplayName" "h43c192f8gd5fdg46a6g8b5bg41a910c23be3"
 data "Description" "h2b168f26g20e8g4f1agbe8agabbe2ff43fd7"
 data "Icon" "Action_MagicItem_PoisonLethality"
 data "Properties" "Highlighted;IsToggled"
-data "Boosts" "IF(SpellDamageTypeIs(DamageType.Poison)):Advantage(AttackRoll);IgnoreResistance(Poison, Resistant)"
+data "Boosts" "IgnoreResistance(Poison, Resistant)"
 {{- include "SpellPassiveToggle" "MAG_Poison_PoisonLethality_Toggle" "Target_MAG_Poison_PoisonLethality" }}
 
 
@@ -730,7 +730,7 @@ data "DisplayName" "h3c5c290fgc0aag4673g9be6ga6034e74c1a1"
 data "Cooldown" ""
 data "Level" "0"
 data "TooltipDamageList" "DealDamage(1d8,Poison)"
-data "SpellSuccess" "IF(not SavingThrow(Ability.Constitution, SourceSpellDC(),AdvantageOnPoisoned())):ApplyStatus(POISONED,100,2);DealDamage(1d8,Poison,Magical)"
+data "SpellSuccess" "IF(not SavingThrow(Ability.Constitution,10,AdvantageOnPoisoned(),DisadvantageOnPoisoned())):ApplyStatus(POISONED,100,2);DealDamage(1d8,Poison,Magical)"
 data "AmountOfTargets" "LevelMapValue(EldritchBlast)"
 data "CastTargetHitDelay" "100"
 
