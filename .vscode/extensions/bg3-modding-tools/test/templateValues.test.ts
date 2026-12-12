@@ -100,12 +100,14 @@ test("completion context recognizes only open root-value actions", () => {
   assert.deepEqual(
     templateValueCompletionContext("value {{ $.Values.Com"),
     {
+      variable: "$",
       parentPath: ["Values"],
       partial: "Com",
       replaceStart: 18
     }
   );
   assert.deepEqual(templateValueCompletionContext("{{ $."), {
+    variable: "$",
     parentPath: [],
     partial: "",
     replaceStart: 5

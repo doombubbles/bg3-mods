@@ -1,7 +1,10 @@
 import type * as vscode from "vscode";
 import {
+  KeyRange,
+  parseValueYaml,
   ValueNode,
   ValueSourceFile,
+  valuePathPrefix,
   valueTreeFromYamlFiles
 } from "./model";
 
@@ -25,7 +28,7 @@ function directoryName(path: string): string {
   return separator < 0 ? "" : path.slice(0, separator);
 }
 
-function isWithin(path: string, directory: string): boolean {
+export function isWithin(path: string, directory: string): boolean {
   return directory === "" || path === directory || path.startsWith(`${directory}/`);
 }
 
@@ -45,8 +48,13 @@ function projectRootFor(
   return markerRoots[0];
 }
 
+export interface YamlKeyAtPosition extends KeyRange {
+  path: string[];
+}
+
 export class TemplateValueIndex {
   private readonly files = new Map<string, IndexedYamlFile>();
+  private readonly trees = new Map<string, ValueNode>();
   readonly ready: Promise<void>;
 
   constructor(private readonly vscodeApi: typeof vscode) {
@@ -67,6 +75,10 @@ export class TemplateValueIndex {
   }
 
   setText(uri: vscode.Uri, text: string): void {
+    if (this.files.get(uri.toString())?.text === text) {
+      return;
+    }
+    this.trees.clear();
     this.files.set(uri.toString(), {
       uri,
       relativePath: normalizedRelativePath(this.vscodeApi, uri),
@@ -76,18 +88,63 @@ export class TemplateValueIndex {
 
   removeUri(uri: vscode.Uri): void {
     this.files.delete(uri.toString());
+    this.trees.clear();
+  }
+
+  projectRootFor(uri: vscode.Uri): string | undefined {
+    return projectRootFor(
+      normalizedRelativePath(this.vscodeApi, uri),
+      [...this.files.values()]
+    );
+  }
+
+  uriFor(relativePath: string): vscode.Uri | undefined {
+    for (const file of this.files.values()) {
+      if (file.relativePath === relativePath) {
+        return file.uri;
+      }
+    }
+    return undefined;
+  }
+
+  keyAt(
+    uri: vscode.Uri,
+    line: number,
+    character: number
+  ): YamlKeyAtPosition | undefined {
+    const file = this.files.get(uri.toString());
+    const prefix = file && valuePathPrefix(file.relativePath);
+    const parsed = prefix && parseValueYaml(file.text);
+    if (!parsed) {
+      return undefined;
+    }
+    for (const [pathKey, range] of parsed.keys) {
+      if (
+        range.line === line &&
+        range.start <= character &&
+        character <= range.end
+      ) {
+        return { ...range, path: [...prefix, ...pathKey.split("\u0000")] };
+      }
+    }
+    return undefined;
   }
 
   treeFor(documentUri: vscode.Uri): ValueNode | undefined {
-    const documentPath = normalizedRelativePath(this.vscodeApi, documentUri);
-    const files = [...this.files.values()];
-    const projectRoot = projectRootFor(documentPath, files);
+    const projectRoot = this.projectRootFor(documentUri);
     if (projectRoot === undefined) {
       return undefined;
     }
 
-    return valueTreeFromYamlFiles(
-      files.filter((file) => isWithin(file.relativePath, projectRoot))
-    );
+    let tree = this.trees.get(projectRoot);
+    if (!tree) {
+      tree = valueTreeFromYamlFiles(
+        [...this.files.values()].filter((file) =>
+          isWithin(file.relativePath, projectRoot)
+        )
+      );
+      this.trees.set(projectRoot, tree);
+    }
+    return tree;
   }
 }

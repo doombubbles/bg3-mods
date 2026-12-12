@@ -57,6 +57,23 @@ and `Wiki/` are excluded from definition lookup.
   projects out of the completion list.
 - Refreshes suggestions when YAML value files are edited, created, changed,
   or deleted.
+- Completes after template variables bound to values, such as `$sc.` after
+  `$sc := $.Spellcrafter` or `$b.` inside `range $b := $.Spellcrafter.Bases`.
+
+## Template-value navigation
+
+- Ctrl+click (or `F12`) on a YAML key to peek every template usage of it in
+  the same mod; `Shift+F12` lists the same usages.
+- Ctrl+click a value path in a template (`$.Spellcrafter.Selectors`,
+  `$sc.Selectors`, `(index (rootValues) "Spellcrafter").Bases`) to jump to the
+  YAML key that defines it, and hover it to preview the value.
+- Follows variables through `:=`/`=` assignments, `range`/`with`/`if` scopes,
+  and `define` boundaries. A `range` element variable matches any child key,
+  so `$info.Mana` inside `range $name, $info := $.SpiritualWeapons` refers to
+  every `SpiritualWeapons.*.Mana`.
+- Implicit dot context (`{{ range $.X }}{{ .Name }}`) and values passed into
+  `define` templates through `include` are not resolved, and keys inside YAML
+  sequence items are not indexed.
 
 ## Development structure
 

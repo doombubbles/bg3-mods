@@ -32,7 +32,10 @@ test("template-value registration serves completions and refreshes YAML", async 
     ) {
       provider = registeredProvider;
       return disposable();
-    }
+    },
+    registerDefinitionProvider: disposable,
+    registerHoverProvider: disposable,
+    registerReferenceProvider: disposable
   };
   vscodeMock.workspace.createFileSystemWatcher = () => ({
     ...disposable(),

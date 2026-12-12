@@ -1,9 +1,11 @@
 import type * as vscode from "vscode";
 import {
   templateValueCompletionContext,
-  valueNodeAtPath,
+  ValueNode,
+  valueNodesAtPath,
   valuePreview
 } from "./model";
+import { analyzeTemplate } from "./templateRefs";
 import { TemplateValueIndex } from "./valueIndex";
 
 export const TEMPLATE_VALUE_SELECTOR = [
@@ -22,17 +24,32 @@ export function provideTemplateValueCompletions(
   position: vscode.Position
 ): vscode.CompletionItem[] | undefined {
   const cursorOffset = document.offsetAt(position);
-  const context = templateValueCompletionContext(
-    document.getText().slice(0, cursorOffset)
-  );
+  const textBeforeCursor = document.getText().slice(0, cursorOffset);
+  const context = templateValueCompletionContext(textBeforeCursor);
   if (!context) {
     return undefined;
   }
 
-  const root = index.treeFor(document.uri);
-  const parent = root && valueNodeAtPath(root, context.parentPath);
-  if (!parent) {
+  const base =
+    context.variable === "$"
+      ? []
+      : analyzeTemplate(textBeforeCursor).variables.get(context.variable);
+  const root = base && index.treeFor(document.uri);
+  if (!root) {
     return undefined;
+  }
+  const parents = valueNodesAtPath(root, [...base!, ...context.parentPath]);
+  if (parents.length === 0) {
+    return undefined;
+  }
+
+  const children = new Map<string, ValueNode>();
+  for (const parent of parents) {
+    for (const [name, node] of parent.children) {
+      if (!children.has(name)) {
+        children.set(name, node);
+      }
+    }
   }
 
   const replaceRange = new vscodeApi.Range(
@@ -40,7 +57,7 @@ export function provideTemplateValueCompletions(
     position
   );
 
-  return [...parent.children.entries()]
+  return [...children.entries()]
     .filter(([name]) =>
       name.toLowerCase().startsWith(context.partial.toLowerCase())
     )

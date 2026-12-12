@@ -3,23 +3,51 @@ export interface ValueSourceFile {
   text: string;
 }
 
+export interface KeyRange {
+  line: number;
+  start: number;
+  end: number;
+}
+
+export interface ValueLocation extends KeyRange {
+  relativePath: string;
+}
+
 export interface ValueNode {
   children: Map<string, ValueNode>;
+  locations: ValueLocation[];
   source?: string;
   value?: unknown;
 }
 
 export interface ValueCompletionContext {
+  variable: string;
   parentPath: string[];
   partial: string;
   replaceStart: number;
 }
 
+/** Matches any child key when used as a path segment. */
+export const WILDCARD = "*";
+
 export function createValueNode(): ValueNode {
-  return { children: new Map() };
+  return { children: new Map(), locations: [] };
 }
 
 type ParsedMapping = Record<string, unknown>;
+
+export interface ParsedYaml {
+  root: ParsedMapping;
+  keys: Map<string, KeyRange>;
+}
+
+export function yamlPathKey(path: readonly string[]): string {
+  return path.join("\u0000");
+}
+
+function isMapping(value: unknown): value is ParsedMapping {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
 
 function mappingColon(line: string): number {
   let quote = "";
@@ -101,18 +129,24 @@ function scalarValue(source: string): unknown {
   return unquote(value);
 }
 
-export function parseCompletionYaml(
-  text: string
-): ParsedMapping | undefined {
+export function parseValueYaml(text: string): ParsedYaml | undefined {
   const root: ParsedMapping = {};
+  const keys = new Map<string, KeyRange>();
+  const anchors = new Map<string, unknown>();
   const stack: Array<{
     indent: number;
     mapping: ParsedMapping;
-  }> = [{ indent: -1, mapping: root }];
+    path: string[];
+  }> = [{ indent: -1, mapping: root, path: [] }];
   let ignoredSequenceIndent: number | undefined;
   let ignoredBlockIndent: number | undefined;
+  let lastKey:
+    | { mapping: ParsedMapping; key: string; indent: number }
+    | undefined;
+  const lines = text.split(/\r?\n/);
 
-  for (const rawLine of text.split(/\r?\n/)) {
+  for (let lineNumber = 0; lineNumber < lines.length; lineNumber += 1) {
+    const rawLine = lines[lineNumber]!;
     if (/^\s*$/.test(rawLine) || /^\s*#/.test(rawLine)) {
       continue;
     }
@@ -152,6 +186,18 @@ export function parseCompletionYaml(
     }
     if (line.startsWith("-")) {
       ignoredSequenceIndent = indent;
+      const owner = lastKey && lastKey.mapping[lastKey.key];
+      if (
+        lastKey &&
+        indent >= lastKey.indent &&
+        (Array.isArray(owner) ||
+          (isMapping(owner) && Object.keys(owner).length === 0))
+      ) {
+        const item = line.slice(1).trim();
+        const items: unknown[] = Array.isArray(owner) ? owner : [];
+        items.push(mappingColon(item) >= 0 ? {} : scalarValue(item));
+        lastKey.mapping[lastKey.key] = items;
+      }
       continue;
     }
 
@@ -159,11 +205,12 @@ export function parseCompletionYaml(
     if (colon < 0) {
       continue;
     }
-    const key = unquote(line.slice(0, colon).trim());
+    const keyText = line.slice(0, colon).trimEnd();
+    const key = unquote(keyText.trim());
     if (!key || key === "?") {
       continue;
     }
-    const rawValue = withoutComment(line.slice(colon + 1)).trim();
+    let rawValue = withoutComment(line.slice(colon + 1)).trim();
     const openingFlows = (rawValue.match(/[\[{]/g) ?? []).length;
     const closingFlows = (rawValue.match(/[\]}]/g) ?? []).length;
     if (openingFlows !== closingFlows) {
@@ -176,46 +223,105 @@ export function parseCompletionYaml(
     ) {
       stack.pop();
     }
-    const parent = stack[stack.length - 1]!.mapping;
-    const value = scalarValue(rawValue);
+    const { mapping: parent, path: parentPath } = stack[stack.length - 1]!;
+
+    const anchor = rawValue.match(/^&(\S+)\s*/);
+    if (anchor) {
+      rawValue = rawValue.slice(anchor[0].length);
+    }
+    const alias = rawValue.match(/^\*(\S+)$/);
+    const value = alias
+      ? anchors.get(alias[1]!) ?? null
+      : scalarValue(rawValue);
+    if (anchor) {
+      anchors.set(anchor[1]!, value);
+    }
+
+    if (key === "<<") {
+      if (isMapping(value)) {
+        for (const [mergedKey, mergedValue] of Object.entries(value)) {
+          if (!(mergedKey in parent)) {
+            parent[mergedKey] = mergedValue;
+          }
+        }
+      }
+      continue;
+    }
+
+    const path = [...parentPath, key];
     parent[key] = value;
+    lastKey = { mapping: parent, key, indent };
+    keys.set(yamlPathKey(path), {
+      line: lineNumber,
+      start: indent,
+      end: indent + keyText.length
+    });
 
     if (/^[>|][+-]?$/.test(rawValue)) {
       ignoredBlockIndent = indent;
       continue;
     }
-    if (
-      value &&
-      typeof value === "object" &&
-      !Array.isArray(value)
-    ) {
-      stack.push({
-        indent,
-        mapping: value as ParsedMapping
-      });
+    if (!alias && isMapping(value)) {
+      stack.push({ indent, mapping: value, path });
     }
   }
 
-  return root;
+  return { root, keys };
 }
 
-function populateNode(
+export function parseCompletionYaml(
+  text: string
+): ParsedMapping | undefined {
+  return parseValueYaml(text)?.root;
+}
+
+/** ProcessTemplates nests each file's values under its dot-separated filename. */
+export function valuePathPrefix(relativePath: string): string[] | undefined {
+  const filename = relativePath.replaceAll("\\", "/").split("/").at(-1);
+  if (!filename?.toLowerCase().endsWith(".yaml")) {
+    return undefined;
+  }
+  const parts = filename
+    .slice(0, -".yaml".length)
+    .split(".")
+    .filter(Boolean);
+  return parts.length > 0 ? parts : undefined;
+}
+
+function resetNode(node: ValueNode): void {
+  node.children.clear();
+  node.locations = [];
+}
+
+// Mirrors ProcessTemplates' mergeValues: mappings merge key by key, anything else replaces.
+function mergeIntoNode(
   node: ValueNode,
   value: unknown,
-  source: string
+  source: string,
+  keys: ReadonlyMap<string, KeyRange>,
+  path: string[]
 ): void {
-  node.children.clear();
+  if (!(isMapping(node.value) && isMapping(value))) {
+    resetNode(node);
+  }
   node.source = source;
   node.value = value;
 
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return;
+  const keyRange = keys.get(yamlPathKey(path));
+  if (keyRange && path.length > 0) {
+    node.locations.push({ relativePath: source, ...keyRange });
   }
 
+  if (!isMapping(value)) {
+    return;
+  }
   for (const [key, childValue] of Object.entries(value)) {
-    const child = createValueNode();
-    populateNode(child, childValue, source);
-    node.children.set(key, child);
+    let child = node.children.get(key);
+    if (!child) {
+      child = createValueNode();
+      node.children.set(key, child);
+    }
+    mergeIntoNode(child, childValue, source, keys, [...path, key]);
   }
 }
 
@@ -223,39 +329,50 @@ export function valueTreeFromYamlFiles(
   files: readonly ValueSourceFile[]
 ): ValueNode {
   const root = createValueNode();
+  root.value = {};
 
   for (const file of [...files].sort((a, b) =>
     a.relativePath.localeCompare(b.relativePath)
   )) {
-    const filename = file.relativePath.replaceAll("\\", "/").split("/").at(-1);
-    if (!filename?.toLowerCase().endsWith(".yaml")) {
+    const parts = valuePathPrefix(file.relativePath);
+    if (!parts) {
       continue;
     }
 
-    const parsed = parseCompletionYaml(file.text);
+    const parsed = parseValueYaml(file.text);
     if (!parsed) {
       continue;
     }
 
-    const parts = filename
-      .slice(0, -".yaml".length)
-      .split(".")
-      .filter(Boolean);
-    if (parts.length === 0) {
-      continue;
-    }
-
+    const fileLocation: ValueLocation = {
+      relativePath: file.relativePath,
+      line: 0,
+      start: 0,
+      end: 0
+    };
     let current = root;
-    for (const part of parts) {
+    for (const part of parts.slice(0, -1)) {
       let child = current.children.get(part);
       if (!child) {
         child = createValueNode();
         current.children.set(part, child);
       }
+      if (!isMapping(child.value)) {
+        resetNode(child);
+        child.value = {};
+      }
+      child.locations.push(fileLocation);
       current = child;
     }
 
-    populateNode(current, parsed, file.relativePath);
+    const last = parts.at(-1)!;
+    let target = current.children.get(last);
+    if (!target) {
+      target = createValueNode();
+      current.children.set(last, target);
+    }
+    mergeIntoNode(target, parsed.root, file.relativePath, parsed.keys, []);
+    target.locations.push(fileLocation);
   }
 
   return root;
@@ -276,6 +393,39 @@ export function valueNodeAtPath(
   return current;
 }
 
+/** Like valueNodeAtPath, but expands WILDCARD segments to every child. */
+export function valueNodesAtPath(
+  root: ValueNode,
+  path: readonly string[]
+): ValueNode[] {
+  let current = [root];
+  for (const segment of path) {
+    current = current.flatMap((node) => {
+      if (segment === WILDCARD) {
+        return [...node.children.values()];
+      }
+      const child = node.children.get(segment);
+      return child ? [child] : [];
+    });
+  }
+  return current;
+}
+
+export function valuePathsOverlap(
+  left: readonly string[],
+  right: readonly string[]
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every(
+      (segment, index) =>
+        segment === right[index] ||
+        segment === WILDCARD ||
+        right[index] === WILDCARD
+    )
+  );
+}
+
 export function templateValueCompletionContext(
   textBeforeCursor: string
 ): ValueCompletionContext | undefined {
@@ -286,15 +436,17 @@ export function templateValueCompletionContext(
   }
 
   const actionText = textBeforeCursor.slice(opening + 2);
-  const match = actionText.match(/\$\.([A-Za-z0-9_.-]*)$/);
+  const match = actionText.match(
+    /(?<![A-Za-z0-9_$])(\$[A-Za-z0-9_]*)\.([A-Za-z0-9_.-]*)$/
+  );
   if (!match) {
     return undefined;
   }
 
-  const valuePath = match[1];
-  const segments = valuePath.split(".");
+  const segments = match[2]!.split(".");
   const partial = segments.pop() ?? "";
   return {
+    variable: match[1]!,
     parentPath: segments.filter(Boolean),
     partial,
     replaceStart: textBeforeCursor.length - partial.length
@@ -310,6 +462,11 @@ export function valuePreview(node: ValueNode): string {
   }
   if (node.value === undefined) {
     return "";
+  }
+  if (Array.isArray(node.value)) {
+    return node.value.some((item) => item && typeof item === "object")
+      ? `${node.value.length} item${node.value.length === 1 ? "" : "s"}`
+      : `[${node.value.join(", ")}]`;
   }
   return JSON.stringify(node.value);
 }

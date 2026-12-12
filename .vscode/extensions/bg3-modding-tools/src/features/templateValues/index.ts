@@ -3,6 +3,7 @@ import {
   provideTemplateValueCompletions,
   TEMPLATE_VALUE_SELECTOR
 } from "./completions";
+import { TemplateValueNavigator, YAML_SELECTOR } from "./navigation";
 import {
   TemplateValueIndex,
   YAML_FILES_PATTERN
@@ -13,6 +14,7 @@ export function registerTemplateValueFeatures(
   context: vscode.ExtensionContext
 ): void {
   const index = new TemplateValueIndex(vscodeApi);
+  const navigator = new TemplateValueNavigator(vscodeApi, index);
   const watcher = vscodeApi.workspace.createFileSystemWatcher(
     YAML_FILES_PATTERN
   );
@@ -41,6 +43,52 @@ export function registerTemplateValueFeatures(
       },
       "."
     ),
+    vscodeApi.languages.registerDefinitionProvider(TEMPLATE_VALUE_SELECTOR, {
+      async provideDefinition(document, position, token) {
+        await index.ready;
+        return token.isCancellationRequested
+          ? undefined
+          : navigator.provideTemplateDefinition(document, position);
+      }
+    }),
+    vscodeApi.languages.registerHoverProvider(TEMPLATE_VALUE_SELECTOR, {
+      async provideHover(document, position, token) {
+        await index.ready;
+        return token.isCancellationRequested
+          ? undefined
+          : navigator.provideTemplateHover(document, position);
+      }
+    }),
+    vscodeApi.languages.registerReferenceProvider(TEMPLATE_VALUE_SELECTOR, {
+      async provideReferences(document, position, referenceContext, token) {
+        await index.ready;
+        return navigator.provideTemplateReferences(
+          document,
+          position,
+          referenceContext.includeDeclaration,
+          token
+        );
+      }
+    }),
+    vscodeApi.languages.registerDefinitionProvider(YAML_SELECTOR, {
+      async provideDefinition(document, position, token) {
+        await index.ready;
+        return token.isCancellationRequested
+          ? undefined
+          : navigator.provideYamlDefinition(document, position);
+      }
+    }),
+    vscodeApi.languages.registerReferenceProvider(YAML_SELECTOR, {
+      async provideReferences(document, position, referenceContext, token) {
+        await index.ready;
+        return navigator.provideYamlReferences(
+          document,
+          position,
+          referenceContext.includeDeclaration,
+          token
+        );
+      }
+    }),
     vscodeApi.workspace.onDidChangeTextDocument((event) => {
       if (event.document.uri.path.toLowerCase().endsWith(".yaml")) {
         index.setText(event.document.uri, event.document.getText());
