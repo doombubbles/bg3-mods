@@ -208,6 +208,7 @@ function ArcanaCheck(...)
   return result
 end
 
+-- Keep identical in WoWSubclasses and Spellcrafting
 function IsCantrip()
   return HasCantripSpellLevel() &
       HasSpellFlag(SpellFlags.Spell) &
@@ -215,7 +216,8 @@ function IsCantrip()
       ~HasUseCosts('KiPoint') &
       ~HasUseCosts('WarlockSpellSlot') &
       ~HasUseCosts('NaturalRecoveryPoint') &
-      ~HasUseCosts('WildShape')
+      ~HasUseCosts('WildShape') &
+      ~HasUseCosts('Mana', true)
 end
 
 function IsClericCantrip()

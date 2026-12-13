@@ -82,10 +82,9 @@
 ![[images/ControllerIcons/skills_png/Action_DeathKnight_DeathGrip.png]]
 
 ### Death Grip
-- Costs 1 [[Action]], 1 [[Any Rune]]
+- Costs 1 [[Bonus Action]], 1 [[Any Rune]]
 - [[STR]] [[Saving Throw]], 12m range
 - {{ getf .loca "h724b80b8gb3aeg46adgbbe6g586eacb355fa" "2m" | include "wikify" }}
-- **DC:** [[STR]]/[[INT]]
 
 
 ![[images/ControllerIcons/skills_png/Action_DeathKnight_SacrificialPact.png]]

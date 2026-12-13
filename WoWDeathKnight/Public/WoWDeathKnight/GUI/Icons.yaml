@@ -1,5 +1,5 @@
 IconSize: 64
-TotalSize: 2048
+TotalSize: 512
 Icons:
   - Action_DeathKnight_ChainsOfIce
   - Action_DeathKnight_Frostscythe
@@ -30,7 +30,7 @@ Icons:
   - Action_DeathKnight_AntiMagicShell
   - Action_DeathKnight_MindFreeze
   - Action_DeathKnight_AntiMagicZone
-  - Action_DeathKnight_SacrificialPact
+  - Action_DeathKnight_DeathPact
   - Action_DeathKnight_RaiseAlly
   - Action_DeathKnight_HeartStrike
   - Action_DeathKnight_BloodBoil
