@@ -6,6 +6,10 @@
 
 ## Act 1
 
+### Dank Crypt
+
+**?[[The Amulet of Lost Voices]]** - Also grants the ?[[Toll the Dead]] cantrip.
+
 ### Druid Grove
 
 **?[[Training Shield]]** - Can be used without Shield Proficiency
@@ -26,9 +30,9 @@
 
 **?[[Komira's Locket]]** - Its ?[[Dancing Lights]] now makes creatures nearby take 1d4/2d4/3d4 Radiant damage (CON save) each turn like ?[[Moonbeam]]
 
-### Dank Crypt
+### Forest
 
-**?[[The Amulet of Lost Voices]]** - Also grants the ?[[Toll the Dead]] cantrip.
+**?[[Fleetfingers]]** - Now works for any movement speed increasing status, and any jump spell, and you can stack up multiple uses of it in combat.
 
 ### Secluded Cove
 
@@ -60,11 +64,13 @@
 
 **?[[Shattered Flail]]** - Its healing now triggers other items that react to healing, such as ?[[The Whispering Promise]]
 
-**?[[Reason's Grasp]]** - Now triggers whenever any Rage effect ends, not just when using ?[[End Rage]], and the temporary hit points no longer disappear at the end of combat
+**?[[Reason's Grasp]]** - Now gives the temp hp whenever Rage ends early during combat, not just when using ?[[End Rage]], and if it ended from being downed you'll regain 1 HP.
 
 ### Zhentarim Hideout
 
-**?[[Rupturing Blade]]** - Also grants a Searing Blood passive: weapon attacks deal an extra 1d6 Fire damage, but you take 1d6 Slashing damage whenever you hit
+**?[[Rupturing Blade]]** - Special weapon action is now Once per Combat
+
+<!-- **?[[Rupturing Blade]]** - Also grants a Searing Blood passive: weapon attacks deal an extra 1d6 Fire damage, but you take 1d6 Slashing damage whenever you hit -->
 
 **?[[Gloves of Hail of Thorns]]** - Also makes ?[[Hail of Thorns]] no longer cost a Bonus Action, and enemies have Disadvantage on its Saving Throw
 
@@ -94,6 +100,8 @@
 
 **?[[Faithbreaker]]** - Deals +1d4 Force damage if the wielder bears the ?[[Absolute's Brand]]
 
+**?[[Amulet of Selûne's Chosen]]** - Unique spell is now a bonus action and restores 2d8, and has a new passive that makes creatures you heal gain Resistance to Necrotic Damage and Advantage on Wisdom Saving Throws and Perception Checks for 2 turns.
+
 ### Underdark
 
 **?[[Mourning Frost]]**
@@ -114,18 +122,6 @@
   - Lasts until Long Rest, or switching to a different melody
   - Whenever you heal a creature, give it 2 turns of Singing
 
-### Arcane Tower
-
-**?[[Club of Hill Giant Strength]]** - Now properly sets Strength to 21 instead of 19
-
-**?[[Staff of Arcane Blessing]]** - Now applies to other sources of ?[[Bless]] as well, such as ?[[The Whispering Promise]]
-
-### Selûnite Outpost
-
-**?[[The Blast Pendant]]** - ?[[Lightning Blast]] cooldown is now once per combat, and deals damage for 2x the duration
-
-**?[[Helmet of Smiting]]** - Now triggers whenever you hit with any Smite (including Divine Smite), and its temporary hit points no longer expire after 2 turns
-
 ### Myconid Colony
 
 **?[[Ring of Mind-Shielding]]** - Has a new effect that gives Advantage on Intelligence saving throws
@@ -133,6 +129,36 @@
 **?[[Circlet of Blasting]]** - Also makes ?[[Scorching Ray]] shoot an additional ray
 
 **?[[Melf's First Staff]]** - Also makes ?[[Melf's Acid Arrow]] apply its delayed damage for 2 turns on a hit, or 1 on a miss
+
+**?[[The Lifebringer]]** - Temp HP no longer goes away when you lose Lightning Charges. Now also makes healing a creature grant them 3 Lightning Charges.
+
+**?[[Sunwalker's Gift]]** - Also grants the wearer +1 to Saving Throws while they're brightly illuminated.
+
+**?[[Herbalist's Gloves]]** - Now applies a full ?[[Protection from Poison]] on heal. Also grants a once per long rest Plant Growth cast, and ?[[Land's Stride: Plants]]
+
+**?[[Ring of Jumping]]** - The Enhance Leap spell granted now costs a Reaction instead of a Bonus Action and can be used once per combat instead of per short rest.
+
+**?[[Corrosive Flail]]** - Special weapon action is now Once per Combat
+
+
+
+### Arcane Tower
+
+**?[[Skybreaker]]** - The Searing Smite cast it gives no longer mistakenly still costs a spell slot, and now can be used once per combat
+
+**?[[Mage's Friend]]** - Also gives +1 to Spell Save DC and spell attack rolls if you are proficient in Arcana
+
+**?[[Club of Hill Giant Strength]]** - Now properly sets Strength to 21 instead of 19
+
+**?[[Guiding Light]]** - Now gives a cast of Guiding Bolt once per short rest, and the "Guided Bolt" toggled passive (you have advantage on Guiding Bolt attack rollls, but Guiding Bolt no longer gives advantage on the next attack against the target)
+
+**?[[Staff of Arcane Blessing]]** - Now affects other sources of applying ?[[Bless]] as well, such as ?[[The Whispering Promise]]
+
+### Selûnite Outpost
+f
+**?[[The Blast Pendant]]** - ?[[Lightning Blast]] cooldown is now once per combat, and deals damage for 2x the duration
+
+**?[[Helmet of Smiting]]** - Now triggers whenever you hit with any Smite (including Divine Smite), and its temporary hit points no longer expire after 2 turns
 
 ### The Festering Cove
 
@@ -176,11 +202,15 @@
 
 **?[[Sword of Lifestealing]]** - Damage and temp hp on crit increased from 10 to 15
 
+**?[[Cindersnap Gloves]]** - Now just gives the ?[[Protection from Missiles]] effect permanently
+
 ### Moonrise Towers
 
 **?[[Derivation Cloak]]** - Healing increased from 1d4 to 1d6, and also now correctly applies to the Poisoned condition from ?[[Basic Poison]]
 
 **?[[Poisoner's Ring]]** - Added a new toggled passive to replace it's default ?[[Virulent Venom]] with an alternate passive effect: Disadvantage on Saving Throws against your effects that inflict Poisoned, and ignoring Poison Resistance
+
+**?[[Robe of Exquisite Focus]]** - Now also makes you have advantage on attack rolls against creatures when you're concentrating on a spell effect on them.
 
 ### Gauntlet of Shar
 
@@ -215,6 +245,8 @@
 <!-- **?[[Tenacity]]** - Now actually counts as the weapon itself doing damage for purposes of other synergies -->
 
 ### Lower City
+
+**?[[Abdel's Trusted Shield]]** - Now just gives the ?[[Protection from Missiles]] effect permanently
 
 **?[[Handmaiden's Mace]]** - Strength increased to 20, and gives you access to a 1d8 version of ?[[Shadow Ambush]]
 

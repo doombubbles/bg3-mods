@@ -279,6 +279,25 @@
             </node>
           </children>
         </node>
+
+        
+				<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="False" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h625a4ce5g3c1fg484agb603g5278df38cf55" version="1" />
+					<attribute id="Hostile" type="bool" value="True" />
+					<attribute id="Icon" type="FixedString" value="Item_BASE_DEC_Training_Dummy" />
+					<attribute id="IgnoreGenerics" type="bool" value="True" />
+					<attribute id="IsPublicDomain" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="MapKey" type="FixedString" value="7247886b-1a8b-4a4f-bf1b-2a01f4a09e5b" />
+					<attribute id="Name" type="LSString" value="BASE_DEC_Training_Dummy" />
+					<attribute id="ParentTemplateId" type="FixedString" value="115d2399-a009-4a63-82d0-f6c9ef6afdb0" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="34602429-85e5-0489-590c-a706b0ef64ec" />
+					<attribute id="Stats" type="FixedString" value="OBJ_TargetDummy" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="692df88c-d904-17da-2d71-60d3cbb0acc7" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115203108241709" />
+				</node>
         
 
       </children>

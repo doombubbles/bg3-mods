@@ -57,6 +57,8 @@
 
   <content contentuid="hd38b7b73g2c15g4079ga6bcg90ef3627efd4" version="1">Ravager</content>
   <content contentuid="h7109dcd0g0762g4af8gbcc1g83c98040035b" version="1">Throw whirling weapons that slash anyone inside the area for [1] turns, leaving them &lt;LSTag Type="Status" Tooltip="BLEEDING"&gt;Bleeding&lt;/LSTag&gt; while they remain inside.</content>
+  <content contentuid="h6a1aa165gf77bg45beg99b1g852a40a584bb" version="1">End Ravager</content>
+  <content contentuid="haf048b3bgf2eag4528g98b9g2e5c14eaceaa" version="1">Recall your &lt;LSTag Type="Spell" Tooltip="Target_Ravager_Warrior"&gt;Ravager&lt;/LSTag&gt;, ending it early.</content>
   <content contentuid="h394271c6gf0ecg49dag82d2g9e385208e485" version="1">Demoralizing Shout</content>
   <content contentuid="hbdb66d64ga59dg423agab75ga84639ccd1b3" version="1">Let out a demoralizing shout. Nearby enemies that fail a Charisma &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; are afflicted by &lt;LSTag Type="Status" Tooltip="BANE"&gt;Bane&lt;/LSTag&gt; for [1] turns.</content>
 

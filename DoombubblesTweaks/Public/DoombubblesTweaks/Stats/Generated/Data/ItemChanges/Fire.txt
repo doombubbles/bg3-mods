@@ -30,6 +30,12 @@ data "TickFunctors" "IF(not ConditionResult(context.Source.HasAllResistances({Da
 data "RemoveConditions" "HasStatus('DOWNED') or not Combat()"
 data "RemoveEvents" "OnTurn;OnCombatEnded"
 
+new entry "MAG_FIRE_HEAT_DURATION_TECHNICAL"
+type "StatusData"
+data "StatusType" "BOOST"
+using "MAG_FIRE_HEAT_DURATION_TECHNICAL"
+data "OnApplyFunctors" ""
+
 
 new entry "Shout_MAG_Fire_SelfImmolation"
 type "SpellData"
@@ -72,3 +78,39 @@ data "StackId" "MAG_HEAT_FIRE_AC_BONUS_TECHNICAL"
 data "Boosts" ""
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting;ApplyToDead"
 data "OnRemoveFunctors" "RemoveStatus(MAG_HEAT_FIRE_AC_BONUS)"
+
+
+
+// new entry "MAG_Fire_HeatOnInflictBurning_Boots_Passive"
+// type "PassiveData"
+// using "MAG_Fire_HeatOnInflictBurning_Boots_Passive"
+// data "Properties" ""
+// data "StatsFunctors" "IF(not Self() and StatusId('BURNING')):ApplyStatus(SELF, MAG_FIRE_HEAT, 100, 2);IF(not Self() and StatusId('BURNING')):ApplyStatus(SELF, MAG_FIRE_HEAT_CHARGE_UP_TECHNICAL, 100, 2);ApplyStatus(SELF, MAG_FIRE_HEAT_DURATION_TECHNICAL, 100, 1)"
+
+// new entry "MAG_Fire_HeatOnFireDamage_Gloves_Passive"
+// type "PassiveData"
+// using "MAG_Fire_HeatOnFireDamage_Gloves_Passive"
+// data "Properties" ""
+// data "StatsFunctors" "ApplyStatus(SELF, MAG_FIRE_HEAT_CHARGE_UP_TECHNICAL,100, 0);ApplyStatus(SELF, MAG_FIRE_HEAT, 100, 2);ApplyStatus(SELF, MAG_FIRE_HEAT_DURATION_TECHNICAL, 100, 1)"
+
+// new entry "MAG_Fire_HeatOnWeaponDamage_Passive"
+// type "PassiveData"
+// using "MAG_Fire_HeatOnWeaponDamage_Passive"
+// data "Properties" ""
+// data "StatsFunctors" "ApplyStatus(SELF, MAG_FIRE_HEAT_CHARGE_UP_TECHNICAL,100, 0);ApplyStatus(SELF, MAG_FIRE_HEAT, 100, 2);ApplyStatus(SELF, MAG_FIRE_HEAT_DURATION_TECHNICAL, 100, 1)"
+
+
+new entry "MAG_Fire_Heat_Convergence_Passive"
+type "PassiveData"
+using "MAG_Fire_Heat_Convergence_Passive"
+data "Properties" "IsToggled;Temporary;Highlighted;OncePerAttack"
+data "StatsFunctors" "IF(not StatusGroupDurationEqualOrMoreThan(context.Source,'MAG_FIRE_HEAT',8)):RemoveStatus(SELF, MAG_FIRE_HEAT_CONVERGENCE);SetStatusDuration(SELF,MAG_FIRE_HEAT,-7,Add);"
+
+
+new entry "MAG_FIRE_HEAT_CONVERGENCE"
+type "StatusData"
+data "StatusType" "BOOST"
+using "MAG_FIRE_HEAT_CONVERGENCE"
+data "Description" "hda205778ga70dg445cg918fg8dfe40aa4e24"
+data "ExtraDescription" "h4362ad1dgeb02g41bag9abcgd177e9f57606"
+data "Boosts" "{{range $i := untilStep 1 7 1}}IF(IsDamageTypeFire() and not Self() and StatusGroupDurationEqual(context.Source,'MAG_FIRE_HEAT',{{$i}})):DamageBonus({{$i}},Fire);{{end}}IF(IsDamageTypeFire() and not Self() and StatusGroupDurationEqualOrMoreThan(context.Source,'MAG_FIRE_HEAT',7)):DamageBonus(7,Fire);"

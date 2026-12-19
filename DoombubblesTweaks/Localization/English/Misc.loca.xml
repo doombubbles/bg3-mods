@@ -138,12 +138,45 @@
 	<content contentuid="h042632e6g97e0g4cb6gae82ge5fe6d6fd8bf" version="1">The Destroyer</content>
 	<content contentuid="hff098a36gb8e6g4d93gbd55g856a51aff71c" version="1">This weapon deals extra damage based on the size of the creature being attacked. 1d4 for Tiny, 1d6 for Small, 1d8 for Medium, 1d10 for Large, and 1d12 for Huge.</content>
 
-	<content contentuid="h16b3fd7cgcf0eg40c3gb3bbg1c6d81054215" version="1">Whenever your Rage ends, you gain [1] &lt;LSTag Tooltip="TemporaryHitPoints"&gt;temporary hit points&lt;/LSTag&gt;.</content>
+	<content contentuid="h16b3fd7cgcf0eg40c3gb3bbg1c6d81054215" version="1">Whenever your Rage ends in combat, you gain [1] &lt;LSTag Tooltip="TemporaryHitPoints"&gt;temporary hit points&lt;/LSTag&gt; for the rest of combat, plus [2] if you were &lt;LSTag Tooltip="Downed"&gt;Downed&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h8783b086g9200g45aegae5aged150cbb04b2" version="1">When you start &lt;LSTag Type="Status" Tooltip="RAGE"&gt;Raging&lt;/LSTag&gt; and at the start of each of your turns while Raging, you gain [1] turns of &lt;LSTag Type="Status" Tooltip="MAG_VIOLENCE"&gt;Wrath&lt;/LSTag&gt;.</content>
 
 	<content contentuid="he6a24499gff31g42f0g8ea6g08dd2babf066" version="1">Searing Blood</content>
 	<content contentuid="h1982a5c7g2ef1g432bga4dcg7128efd073d9" version="1">Your weapon attacks deal an additional [1], but whenever you hit, you take [2].</content>
 
 	<content contentuid="h5b0e8d2ag3f6cg4a1eg9d7bg2c4f81a6e953" version="1">Hitting an enemy with this weapon heals the wielder for [1] - but they can go &lt;LSTag Type="Status" Tooltip="MADNESS"&gt;Mad&lt;/LSTag&gt; if they don't continue hitting an enemy each turn.</content>
 	<content contentuid="ha0ca0c5ag110fg485aga26cg377a85965643" version="1">Poisoned Disadvantage</content>
+
+	<content contentuid="h97284f2egb025g4033g8286gc6561591a622" version="1">Arcana Enchantment</content>
+	<content contentuid="h0f0939d2ged00g4ff4gb3dag9587a7a8f371" version="1">If you are &lt;LSTag Tooltip="Proficiency"&gt;Proficient&lt;/LSTag&gt; in Arcana, you gain a +[1] bonus to &lt;LSTag Tooltip="SpellDifficultyClass"&gt;Spell Save DC&lt;/LSTag&gt; and spell &lt;LSTag Tooltip="AttackRoll"&gt;attack rolls&lt;/LSTag&gt;.</content>
+
+	<content contentuid="hb3310c12g63bfg46bdg9c48g6becfe690799" version="1">Guided Bolt</content>
+	<content contentuid="h54a34de0gfa77g45c7ga27dgce708a2ce865" version="1">You have Advantage when casting Guiding Bolt, but it no longer applies &lt;LSTag Type="Status" Tooltip="GUIDING_BOLT"&gt;Guiding Bolt&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h324c7df9gda92g4bb0gbb42g7a3f0c28f177" version="1">While &lt;LSTag Tooltip="Concentration"&gt;concentrating&lt;/LSTag&gt; on a harmful spell, you have &lt;LSTag Tooltip="Advantage"&gt;Advantage&lt;/LSTag&gt; on spell &lt;LSTag Tooltip="AttackRoll"&gt;attack rolls&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h8eed3c9dg9027g49e4gbb05g21e6f9165cc8" version="1">When you heal a creature, it gains &lt;LSTag Tooltip="Resistant"&gt;Resistance&lt;/LSTag&gt; to Necrotic damage and &lt;LSTag Tooltip="Advantage"&gt;Advantage&lt;/LSTag&gt; on Wisdom &lt;LSTag Tooltip="SavingThrows"&gt;Saving Throws&lt;/LSTag&gt; and  for [1] turns.</content>
+	<content contentuid="hac395b2cgfdaeg4ce2g84c5gb29d917f8af4" version="1">You gain &lt;LSTag Tooltip="Resistant"&gt;Resistance&lt;/LSTag&gt; to Necrotic damage and &lt;LSTag Tooltip="Advantage"&gt;Advantage&lt;/LSTag&gt; on Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt; and Perception &lt;LSTag Tooltip="AbilityCheck"&gt;Checks&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h84bbe385g502fg4f91gb603g8e709be6dcf7" version="5">When the wearer gains &lt;LSTag Type="Status" Tooltip="MAG_CHARGED_LIGHTNING"&gt;Lightning Charges&lt;/LSTag&gt;, they also gain [1] &lt;LSTag Tooltip="TemporaryHitPoints"&gt;temporary hit points&lt;/LSTag&gt;.</content>
+
+	<content contentuid="h9f354a38gc2efg49afg8a84g657ba50f0bdf" version="1">Lifebringer</content>
+	<content contentuid="h4b49c6a1g9cc7g485fga8aeg1390cac4add0" version="1">When you heal a creature, they gain [1] &lt;LSTag Type="Status" Tooltip="MAG_CHARGED_LIGHTNING"&gt;Lightning Charges&lt;/LSTag&gt;.</content>
+
+	<content contentuid="hda205778ga70dg445cg918fg8dfe40aa4e24" version="3">Consume up to 7 turns of your &lt;LSTag Type="Status" Tooltip="MAG_FIRE_HEAT"&gt;Heat&lt;/LSTag&gt; to fuel a powerful attack. </content>
+
+	<content contentuid="h4362ad1dgeb02g41bag9abcgd177e9f57606" version="1">The next time you deal Fire damage, you deal an additional [1] for every turn of Heat consumed.</content>
+
+	<content contentuid="h915fdeb9g92a3g46d1g96beg33792606d85c" version="1">The wearer has +1 to &lt;LSTag Tooltip="SavingThrows"&gt;Saving Throws&lt;/LSTag&gt; while brightly illuminated.</content>
+
+	<content contentuid="h6b1172f2g6e1eg43e8g9818g47e1a118c42c" version="1">Green Thumb</content>
+	<content contentuid="hb4c90e66gb8d2g4046gb39fg4a645390802a" version="4">Plant-based surfaces with thorns, spines, or similar hazards no longer affect you.</content>
+
+	<content contentuid="h49f6d625gd9ceg49d5g93c9gda400f77cfcd" version="2">If the wearer heals a creature, they gain the effects of &lt;LSTag Type="Spell" Tooltip="Target_ProtectionFromPoison"&gt;Protection from Poison&lt;/LSTag&gt; for 2 turns.</content>
+	
+	<content contentuid="hb8278fa5g1fd1g463bg84e5g32dfb07ff52b" version="1">In combat, when the wearer receives a status that increases their &lt;LSTag Tooltip="MovementSpeed"&gt;Movement Speed&lt;/LSTag&gt;, their next &lt;LSTag Type="Spell" Tooltip="Target_Jump"&gt;Jump&lt;/LSTag&gt; doesn't cost a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt;.</content>
+
+	<content contentuid="hd700db1fgea39g4cf3g8fd8g4c58bf8e2255" version="1">Next &lt;LSTag Type="Spell" Tooltip="Target_Jump"&gt;Jump&lt;/LSTag&gt; does not cost a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt;.</content>
 
 </contentList>

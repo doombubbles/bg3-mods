@@ -942,8 +942,16 @@ type "PassiveData"
 using "MAG_Rage_TempHPOnExit_Passive"
 data "Description" "h16b3fd7cgcf0eg40c3gb3bbg1c6d81054215"
 data "StatsFunctorContext" "OnStatusRemoved"
-data "Conditions" "StatusHasStatusGroup(context.StatusId, 'SG_Rage')"
-data "StatsFunctors" "ApplyStatus(MAG_RAGE_TEMPORARY_HP_ON_RAGE_EXIT_PERSISTENT,100,-1)"
+data "Conditions" "Combat() and StatusHasStatusGroup(context.StatusId, 'SG_Rage')"
+data "StatsFunctors" "ApplyStatus(MAG_RAGE_TEMPORARY_HP_ON_RAGE_EXIT,100,-1)"
+
+new entry "MAG_RAGE_TEMPORARY_HP_ON_RAGE_EXIT"
+type "StatusData"
+data "StatusType" "BOOST"
+using "MAG_RAGE_TEMPORARY_HP_ON_RAGE_EXIT"
+data "DescriptionParams" "15;RegainHitPoints(1)"
+data "OnApplyFunctors" " IF(IsDowned()):RegainHitPoints(1)"
+
 
 new entry "MAG_RAGE_TEMPORARY_HP_ON_RAGE_EXIT_PERSISTENT"
 type "StatusData"
@@ -952,10 +960,20 @@ using "MAG_RAGE_TEMPORARY_HP_ON_RAGE_EXIT"
 data "RemoveConditions" "not HasTemporaryHP()"
 
 
+// Ruintamer Heart has no functors in the base game
+new entry "MAG_Barbarian_Armor_RageSupport_Passive"
+type "PassiveData"
+using "MAG_Barbarian_Armor_RageSupport_Passive"
+data "Description" "h8783b086g9200g45aegae5aged150cbb04b2"
+data "StatsFunctorContext" "OnStatusApply;OnTurn"
+data "Conditions" "(context.HasContextFlag(StatsFunctorContext.OnStatusApply) and StatusHasStatusGroup(context.StatusId, 'SG_Rage')) or (context.HasContextFlag(StatsFunctorContext.OnTurn) and HasStatus('SG_Rage', context.Source) and Combat())"
+data "StatsFunctors" "ApplyStatus(SELF, MAG_VIOLENCE, 100, 2);ApplyStatus(SELF, MAG_VIOLENCE_DURATION_TECHNICAL, 100, 1)"
+
+
 new entry "MAG_OfRupture_Rapier"
 type "Weapon"
 using "MAG_OfRupture_Rapier"
-data "PassivesOnEquip" "MAG_OfRupture_Rapier_Passive"
+// data "PassivesOnEquip" "MAG_OfRupture_Rapier_Passive"
 
 new entry "MAG_OfRupture_Rapier_Passive"
 type "PassiveData"
@@ -969,6 +987,11 @@ data "StatsFunctorContext" "OnDamage"
 data "Conditions" "IsWeaponAttack()"
 data "StatsFunctors" "DealDamage(SELF, 1d6, Slashing)"
 
+new entry "Target_MAG_WeaponAction_SearingBlood"
+type "SpellData"
+data "SpellType" "Target"
+using "Target_MAG_WeaponAction_SearingBlood"
+data "Cooldown" "OncePerCombat"
 
 new entry "UND_Tower_StaffBlessMystra_Passive"
 type "PassiveData"
@@ -983,3 +1006,269 @@ data "StatusType" "BOOST"
 using "UND_BLESS_STAFF_MYSTRA"
 data "RemoveEvents" "OnStatusRemoved"
 data "RemoveConditions" "not HasStatus('BLESS') and not HasStatus('MAG_ILLITHID_BLESS')"
+
+
+
+new entry "MAG_MYRKULITES_UNDEAD_PRESENCE"
+type "StatusData"
+data "StatusType" "BOOST"
+using "MAG_MYRKULITES_UNDEAD_PRESENCE"
+data "AuraStatuses" "IF(not Dead(context.Source) and (Ally() or Self()) and (Tagged('UNDEAD') or Tagged('FIEND'))):ApplyStatus(MAG_MYRKULITES_UNDEAD_PRESENCE_BUFF)"
+
+
+new entry "UND_Tower_RingArcana"
+type "Armor"
+using "UND_Tower_RingArcana"
+data "PassivesOnEquip" "UND_Tower_RingArcana_Passive"
+
+new entry "UND_Tower_RingArcana_Passive"
+type "PassiveData"
+data "DisplayName" "h97284f2egb025g4033g8286gc6561591a622"
+data "Description" "h0f0939d2ged00g4ff4gb3dag9587a7a8f371"
+data "DescriptionParams" "1"
+data "Boosts" "IF(HasProficiencyBonus(Ability.Intelligence, Skill.Arcana, context.Source)):SpellSaveDC(1);IF(HasProficiencyBonus(Ability.Intelligence, Skill.Arcana, context.Source)):RollBonus(MeleeSpellAttack, 1);IF(HasProficiencyBonus(Ability.Intelligence, Skill.Arcana, context.Source)):RollBonus(RangedSpellAttack, 1)"
+
+
+
+new entry "UND_Tower_RingLight"
+type "Armor"
+using "UND_Tower_RingLight"
+data "Boosts" "UnlockSpell(Target_UND_Light_Tower_Ring);UnlockSpell(Projectile_UND_GuidingBolt_Tower_Ring)"
+data "PassivesOnEquip" "DBT_GuidedBolt"
+
+new entry "Projectile_UND_GuidingBolt_Tower_Ring"
+type "SpellData"
+data "SpellType" "Target"
+using "Projectile_GuidingBolt"
+data "Cooldown" "OncePerShortRestPerItem"
+data "UseCosts" "ActionPoint:1;"
+
+
+
+new entry "MAG_OfArcanicAssault_Robe"
+type "Armor"
+using "MAG_OfArcanicAssault_Robe"
+data "PassivesOnEquip" "MAG_SpellSaveDC_Enchantment_Lesser_Passive;MAG_OfArcanicAssault_Robe_Passive"
+
+
+new entry "MAG_OfArcanicAssault_Robe_Passive"
+type "PassiveData"
+data "DisplayName" "h039b5a8fgda00g480eg8729g8909bbf04a95"
+data "Description" "h324c7df9gda92g4bb0gbb42g7a3f0c28f177"
+data "StatsFunctorContext" "OnCast"
+data "Conditions" "HasSpellFlag(SpellFlags.Concentration) and HasSpellFlag(SpellFlags.Harmful)"
+data "StatsFunctors" "ApplyStatus(SELF, MAG_ARCANIC_ASSAULT,100,-1)"
+
+new entry "MAG_ARCANIC_ASSAULT"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" "h039b5a8fgda00g480eg8729g8909bbf04a95"
+data "Description" "h324c7df9gda92g4bb0gbb42g7a3f0c28f177"
+data "Icon" "GenericIcon_Intent_Buff"
+data "StackId" "MAG_ARCANIC_ASSAULT"
+data "Boosts" "IF(IsSpell() and IsConcentrating(context.Source)):Advantage(AttackRoll)"
+data "RemoveConditions" "not IsConcentrating(context.Source)"
+data "RemoveEvents" "OnAttacked;OnStatusRemoved;OnStatusApplied;OnCombatEnded;OnTurn"
+
+new entry "MAG_OfArcanicDefense_Robe_Passive"
+type "PassiveData"
+using "MAG_OfArcanicDefense_Robe_Passive"
+data "DisplayName" "h9dc29281g04e9g459agbc73g5e297cc4e4c2"
+
+
+new entry "Target_UND_Smite_Searing_DuergarBlacksmithHammer"
+type "SpellData"
+data "SpellType" "Target"
+using "Target_UND_Smite_Searing_DuergarBlacksmithHammer"
+data "Cooldown" "OncePerCombat"
+data "HitCosts" "BonusActionPoint:1"
+
+
+
+new entry "UNI_GOB_SeluneAmulet"
+type "Armor"
+using "UNI_GOB_SeluneAmulet"
+data "PassivesOnEquip" ""
+
+
+new entry "Target_GOB_CureWounds_SeluneAmulet"
+type "SpellData"
+data "SpellType" "Target"
+using "Target_GOB_CureWounds_SeluneAmulet"
+data "SpellProperties" "ApplyStatus(SLEEP,100,2,,,,not SavingThrow(Ability.Constitution,10)); RegainHitPoints(2d8);"
+data "TooltipDamageList" "RegainHitPoints(2d8)"
+data "UseCosts" "BonusActionPoint:1"
+
+
+new entry "UNI_GOB_SeluneAmulet_Passive"
+type "PassiveData"
+data "DisplayName" "h16865350g2da7g4a16g810cg142d04632000"
+data "Description" "h8eed3c9dg9027g49e4gbb05g21e6f9165cc8"
+data "DescriptionParams" "2"
+data "StatsFunctorContext" "OnHeal"
+data "StatsFunctors" "ApplyStatus(MAG_UNI_GOB_SELUNE_BLESSING,100,2)"
+
+new entry "MAG_UNI_GOB_SELUNE_BLESSING"
+type "StatusData"
+data "StatusType" "BOOST"
+using "HAV_SELUNEOINTMENT"
+data "DisplayName" "h16865350g2da7g4a16g810cg142d04632000"
+data "Description" "hac395b2cgfdaeg4ce2g84c5gb29d917f8af4"
+data "StackId" "MAG_UNI_GOB_SELUNE_BLESSING"
+data "Boosts" "Resistance(Necrotic, Resistant);Advantage(SavingThrow,Wisdom);Advantage(Skill,Perception)"
+
+
+new entry "MAG_Selunite_LunarProtection_Passive"
+type "PassiveData"
+using "MAG_Selunite_LunarProtection_Passive"
+data "StatsFunctors" "IF(context.HasContextFlag(StatsFunctorContext.OnAttacked) and (HasStatus('MAGE_ARMOR') or HasStatus('MAG_SELUNITE_MAGE_ARMOR')) and IsLastConditionRollSuccess(ConditionRollType.ConditionSavingThrow) and not Self() and IsSavingThrow()):DealDamage(SWAP, 1d4, Radiant,Magical)"
+
+
+new entry "MAG_ChargedLightning_TempHP_Helmet"
+type "Armor"
+using "MAG_ChargedLightning_TempHP_Helmet"
+data "PassivesOnEquip" "MAG_ChargedLightning_TempHP_Helmet_Passive;MAG_ChargedLightning_Heal"
+data "StatsFunctorContext" "OnStatusApplied"
+data "StatsFunctors" "IF(StatusId('MAG_CHARGED_LIGHTNING')):ApplyStatus(MAG_CHARGED_LIGHTNING_TEMPORARY_HP_3,100,-1)"
+
+
+new entry "MAG_ChargedLightning_TempHP_Helmet_Passive"
+type "PassiveData"
+using "MAG_ChargedLightning_TempHP_Helmet_Passive"
+data "DisplayName" "h9f354a38gc2efg49afg8a84g657ba50f0bdf"
+data "Description" "h84bbe385g502fg4f91gb603g8e709be6dcf7"
+
+new entry "MAG_CHARGED_LIGHTNING_TEMPORARY_HP_3"
+type "StatusData"
+data "StatusType" "BOOST"
+using "MAG_CHARGED_LIGHTNING_TEMPORARY_HP_3"
+data "StackId" "TEMPORARY_HP"
+data "StackPriority" "3"
+
+new entry "MAG_ChargedLightning_Heal"
+type "PassiveData"
+data "DisplayName" "h459d9c3eg31a3g4550gaa6cg9909151f9b88"
+data "Description" "h4b49c6a1g9cc7g485fga8aeg1390cac4add0"
+data "DescriptionParams" "3"
+data "StatsFunctorContext" "OnHeal"
+data "StatsFunctors" "ApplyStatus(SELF,MAG_CHARGED_LIGHTNING,100,3);ApplyStatus(SELF, MAG_CHARGED_LIGHTNING_DURATION_TECHNICAL, 100, 1)"
+
+
+
+new entry "UND_SocietyOfBrilliance_DarkvisionRing"
+type "Armor"
+using "UND_SocietyOfBrilliance_DarkvisionRing"
+data "PassivesOnEquip" "UND_SocietyOfBrilliance_DarkvisionRing_Passive;UND_SocietyOfBrilliance_DarkvisionRing_Passive_2"
+
+new entry "UND_SocietyOfBrilliance_DarkvisionRing_Passive_2"
+type "PassiveData"
+using "UND_SocietyOfBrilliance_DarkvisionRing_Passive"
+data "Description" "h915fdeb9g92a3g46d1g96beg33792606d85c"
+data "DescriptionParams" ""
+data "Boosts" "IF(HasObscuredState(ObscuredState.Clear, context.Source)):RollBonus(SavingThrow,1)"
+
+
+
+new entry "UND_Myco_Alchemist_HealerGloves"
+type "Armor"
+using "UND_Myco_Alchemist_HealerGloves"
+data "PassivesOnEquip" "UND_Myco_Alchemist_HealerGloves_Passive;LandsStride_Myco_Alchemist_HealerGloves"
+data "Boosts" "UnlockSpell(Target_MAG_PlantGrowth)"
+
+new entry "UND_Myco_Alchemist_HealerGloves_Passive"
+type "PassiveData"
+using "UND_Myco_Alchemist_HealerGloves_Passive"
+data "Description" "h49f6d625gd9ceg49d5g93c9gda400f77cfcd"
+data "StatsFunctors" "ApplyStatus(PROTECTION_FROM_POISON,100,2)"
+
+new entry "Target_MAG_PlantGrowth"
+type "SpellData"
+data "SpellType" "Target"
+using "Target_PlantGrowth"
+data "UseCosts" "ActionPoint:1"
+data "Cooldown" "OncePerRestPerItem"
+
+new entry "LandsStride_Myco_Alchemist_HealerGloves"
+type "PassiveData"
+using "LandsStride_Surfaces"
+data "DisplayName" "h6b1172f2g6e1eg43e8g9818g47e1a118c42c"
+data "Description" "hb4c90e66gb8d2g4046gb39fg4a645390802a"
+data "Properties" ""
+data "Boosts" "StatusImmunity(SHADOW_CURSED_VINES);StatusImmunity(SPIKE_GROWTH);StatusImmunity(BLIGHT_ENTANGLE);StatusImmunity(PLANT_GROWTH);StatusImmunity(DIFFICULT_TERRAIN_VINES);StatusImmunity(DIFFICULT_TERRAIN_OVERGROWTH);StatusImmunity(ENSNARED_VINES);StatusImmunity(TWN_ARABELLAPOWERS_ARABELLAVINES);Tag(PLANT_IMPEDE_ADV)"
+
+new entry "PROTECTION_FROM_POISON"
+type "StatusData"
+data "StatusType" "BOOST"
+using "PROTECTION_FROM_POISON"
+data "OnApplyFunctors" "RemoveStatus(SG_Poisoned)"
+
+
+
+new entry "Shout_MAG_Jump"
+type "SpellData"
+data "SpellType" "Shout"
+using "Shout_MAG_Jump"
+data "Cooldown" "OncePerCombat"
+data "UseCosts" "ReactionActionPoint:1"
+
+
+new entry "Target_MAG_WeaponAction_CorrosiveStrike"
+type "SpellData"
+data "SpellType" "Target"
+using "Target_MAG_WeaponAction_CorrosiveStrike"
+data "Cooldown" "OncePerCombat"
+
+
+new entry "MAG_Mobility_JumpOnDash_Passive"
+type "PassiveData"
+using "MAG_Mobility_JumpOnDash_Passive"
+data "Description" "hb8278fa5g1fd1g463bg84e5g32dfb07ff52b"
+data "Boosts" ""
+data "StatsFunctorContext" "OnCast;OnStatusApplied"
+data "Conditions" "Combat() and ((context.HasContextFlag(StatsFunctorContext.OnCast) and SpellCategoryIs(SpellCategory.Dash)) or (context.HasContextFlag(StatsFunctorContext.OnStatusApplied) and IsMovementSpeedStatus()))"
+data "Icon" "Action_AoEDamageOnJump"
+
+new entry "MAG_MOBILITY_JUMPONDASH_TECHNICAL"
+type "StatusData"
+data "StatusType" "BOOST"
+using "MAG_MOBILITY_JUMPONDASH_TECHNICAL"
+data "DisplayName" "h14cd10b2g11dag4739g9ca8g966c3e9ed2da"
+data "Description" "hd700db1fgea39g4cf3g8fd8g4c58bf8e2255"
+data "Icon" "Action_AoEDamageOnJump"
+data "StackType" "Additive"
+data "StatusPropertyFlags" "FreezeDuration"
+data "RemoveEvents" "OnCombatEnded"
+data "Passives" "MAG_Mobility_JumpOnDash_Passive_Technical"
+
+new entry "MAG_Mobility_JumpOnDash_Passive_Technical"
+type "PassiveData"
+using "MAG_Mobility_JumpOnDash_Passive"
+data "Properties" "IsHidden"
+data "Boosts" "UnlockSpellVariant(HasSpellFlag(SpellFlags.Jump),ModifyUseCosts(Replace,BonusActionPoint,0,0,BonusActionPoint),ModifyIconGlow())"
+data "StatsFunctorContext" "OnCast"
+data "Conditions" "HasSpellFlag(SpellFlags.Jump)"
+data "StatsFunctors" "SetStatusDuration(SELF,MAG_MOBILITY_JUMPONDASH_TECHNICAL,-1,Add)"
+
+
+new entry "MAG_FlamingFist_BattleWizardGloves"
+type "Armor"
+using "MAG_FlamingFist_BattleWizardGloves"
+data "Boosts" ""
+data "PassivesOnEquip" "MAG_FlamingFist_ProtectionFromMissiles_Passive"
+
+new entry "MAG_FlamingFist_ProtectionFromMissiles_Passive"
+type "PassiveData"
+using "MAG_FlamingFist_ProtectionFromMissiles_Passive"
+data "DisplayName" "hdead9b78g9d8fg4189ga0c2g18d0ea5abe0c"
+data "Description" "h83864026gf27dg4fb4g86cdgb2ea99ea633f"
+data "Properties" "Highlighted"
+data "Icon" "Action_MagicItem_ProtectionFromMissiles"
+
+new entry "MAG_MissileProtection_Shield"
+type "Armor"
+using "MAG_MissileProtection_Shield"
+data "Boosts" ""
+data "PassivesOnEquip" "MAG_FlamingFist_ProtectionFromMissiles_Passive;MAG_ShieldRiposte_Passive"
+
+
+// TODO make Defender Greataxe be +3, can reduce for each attack
