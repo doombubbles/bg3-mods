@@ -1,16 +1,22 @@
 set -e
 
-BG3_DATA="C:/Program Files (x86)/Steam/steamapps/common/Baldurs Gate 3/Data"
+BG3_DATA=${BG3_DATA:-"C:/Program Files (x86)/Steam/steamapps/common/Baldurs Gate 3/Data"}
 
-# Loop through all .pak files in the ./output folder
+clear_mod() {
+  rm -rf "$BG3_DATA/Generated/$1"
+  rm -rf "$BG3_DATA/Mods/$1"
+  rm -rf "$BG3_DATA/Public/$1"
+}
+
 for pak_file in ./output/*.pak; do
-  # Extract the MODNAME from the file name (without the .pak extension)
-  MODNAME=$(basename "$pak_file" .pak)
+  [ -f "$pak_file" ] || continue
+  clear_mod "$(basename "$pak_file" .pak)"
+done
 
-  # Perform the removal for each mod name
-  rm -rf "$BG3_DATA/Generated/$MODNAME"
-  rm -rf "$BG3_DATA/Mods/$MODNAME"
-  rm -rf "$BG3_DATA/Public/$MODNAME"
+for install in ./output/.toolkit-installs/*; do
+  [ -f "$install" ] || continue
+  clear_mod "$(basename "$install")"
+  rm "$install"
 done
 
 

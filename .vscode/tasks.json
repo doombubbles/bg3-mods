@@ -70,6 +70,34 @@
       "label": "Build Mod",
       "type": "process",
       "command": "bin/busybox.exe",
+      "args": ["bash", "scripts/build.sh", "${input:mod}", "--toolkit"],
+      "group": "build",
+      "presentation": {
+        "reveal": "silent",
+        "showReuseMessage": false,
+        "revealProblems": "onProblem"
+      }
+    },
+    {
+      "label": "Publish Toolkit Launcher",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "scripts/PrepareToolkit/PrepareToolkit.csproj",
+        "-c",
+        "Release",
+        "--artifacts-path",
+        "build/toolkit-prep",
+        "-o",
+        "bin"
+      ],
+      "group": "build"
+    },
+    {
+      "label": "Build Mod (Legacy)",
+      "type": "process",
+      "command": "bin/busybox.exe",
       "args": ["bash", "scripts/build.sh", "${input:mod}"],
       "group": "build",
       "presentation": {
@@ -93,6 +121,23 @@
         "cwd": "C:/Program Files (x86)/Steam/steamapps/common/Baldurs Gate 3 Toolkit"
       },
       "dependsOn": ["Build Mod"],
+      "dependsOrder": "sequence"
+    },
+    {
+      "label": "Open Mod In Toolkit (Legacy)",
+      "type": "process",
+      "command": "C:/Program Files (x86)/Steam/steamapps/common/Baldurs Gate 3 Toolkit/Glasses.exe",
+      "args": ["-project", "${input:mod}", "-lvl", "WLD_Campfire_E"],
+      "group": "build",
+      "presentation": {
+        "reveal": "silent",
+        "showReuseMessage": false,
+        "revealProblems": "onProblem"
+      },
+      "options": {
+        "cwd": "C:/Program Files (x86)/Steam/steamapps/common/Baldurs Gate 3 Toolkit"
+      },
+      "dependsOn": ["Build Mod (Legacy)"],
       "dependsOrder": "sequence"
     }
   ],
