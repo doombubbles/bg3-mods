@@ -1,0 +1,17 @@
+/*
+!/.gitignore
+
+# PrepareToolkit publish dependencies
+!/LSLib.dll
+!/LSLibNative.dll
+!/LZ4.dll
+!/LZ4pn.dll
+!/System.IO.Hashing.dll
+!/ZstdSharp.dll
+
+# Divine dependencies for the legacy archive build
+!/CommandLineArgumentsParser.dll
+!/Divine.dll
+!/Divine.dll.config
+!/Divine.exe
+!/Divine.runtimeconfig.json

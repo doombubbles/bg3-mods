@@ -1,1 +1,4 @@
-settings.json
+# Keep local LSLib installs out of Git. Tools/.gitignore lists the build dependencies.
+/*
+!/.gitignore
+!/Tools/
