@@ -1,4 +1,9 @@
 Version: 1.0.0.5
+Name: DoombubblesDifficulty
+Author: doombubbles
+Description: >-
+  Makes a few nerfs to over powered base game items and abilities, and makes a couple of changes to my DoombubblesTweaks mod.
+PublishHandle: "5053587"
 
 QuickenedCantripsPerCombat: false
 

@@ -62,6 +62,33 @@ For a one-shot processed Wiki build without the web server or watcher, run:
 npm --prefix scripts/wiki-preview run wiki:build
 ```
 
+## mod.io descriptions
+
+Edit the templates in `Wiki/Descriptions`, then build the Wiki and export the
+HTML. The exporter uses the same Markdown renderer as the preview and resolves
+wiki links and images to absolute GitHub URLs. It checks the 50,000-character
+limit against the final HTML.
+
+```powershell
+npm --prefix scripts/wiki-preview run wiki:build
+node scripts/wiki-preview/wiki-description.mjs Spellcrafting
+node scripts/wiki-preview/wiki-description.mjs --all --output-dir build/ModDescriptions
+```
+
+To update a listing, set
+`MODIO_ACCESS_TOKEN` to a write-enabled token and run:
+
+```powershell
+node scripts/wiki-preview/wiki-description.mjs Spellcrafting --publish
+```
+
+The **Wiki** workflow publishes all descriptions after uploading the wiki pages
+and images. It reuses the Markdown built by that run. Store the token in the
+`MODIO_ACCESS_TOKEN` Actions secret. Each request updates the listing's
+`description` field using its mod's `PublishHandle` from `Values.yaml`.
+
+## PDF export
+
 To render one source Wiki page through the previewer and save it as a PDF under
 `output`, run:
 

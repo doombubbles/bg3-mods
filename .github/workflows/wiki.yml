@@ -5,7 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "Wiki/**/*"
-      - "bin/ProcessTemplates.exe"
+      - "bin/ProcessTemplates"
       - "scripts/ProcessTemplates/**/*"
       - "**/wiki.yml"
 
@@ -14,28 +14,38 @@ permissions:
 
 jobs:
   wiki:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Clone Repo
         uses: actions/checkout@master
 
+      - name: Ensure ProcessTemplates executable
+        run: chmod +x bin/ProcessTemplates
+
       - name: Process DoombubblesTweaks
-        run: ./bin/ProcessTemplates.exe -s DoombubblesTweaks -d build/DoombubblesTweaks
+        run: ./bin/ProcessTemplates -s DoombubblesTweaks -d build/DoombubblesTweaks
 
       - name: Process WoWSubclasses
-        run: ./bin/ProcessTemplates.exe -s WoWSubclasses -d build/WoWSubclasses
+        run: ./bin/ProcessTemplates -s WoWSubclasses -d build/WoWSubclasses
 
       - name: Process WoWDeathKnight
-        run: ./bin/ProcessTemplates.exe -s WoWDeathKnight -d build/WoWDeathKnight
+        run: ./bin/ProcessTemplates -s WoWDeathKnight -d build/WoWDeathKnight
 
       - name: Process Spellcrafting
-        run: ./bin/ProcessTemplates.exe -s Spellcrafting -d build/Spellcrafting
+        run: ./bin/ProcessTemplates -s Spellcrafting -d build/Spellcrafting
 
       - name: Process Wiki Templates
-        run: ./bin/ProcessTemplates.exe -s Wiki -d build/Wiki -v DoombubblesTweaks -v build/DoombubblesTweaks/Localization -v WoWDeathKnight -v build/WoWDeathKnight/Localization -v WoWSubclasses -v build/WoWSubclasses/Localization -v Spellcrafting -v build/Spellcrafting/Localization
+        run: ./bin/ProcessTemplates -s Wiki -d build/Wiki -v DoombubblesTweaks -v build/DoombubblesTweaks/Localization -v WoWDeathKnight -v build/WoWDeathKnight/Localization -v WoWSubclasses -v build/WoWSubclasses/Localization -v Spellcrafting -v build/Spellcrafting/Localization
 
       - name: Upload to Wiki
         uses: Andrew-Chen-Wang/github-wiki-action@v4
         with:
           path: build/Wiki/
+
+      - name: Publish mod.io descriptions
+        env:
+          MODIO_ACCESS_TOKEN: ${{ secrets.MODIO_ACCESS_TOKEN }}
+        run: |
+          npm ci --prefix scripts/wiki-preview
+          node scripts/wiki-preview/wiki-description.mjs --all --publish

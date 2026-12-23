@@ -56,6 +56,11 @@ func main() {
 	flag.Parse()
 
 	singleFile = filepath.Ext(src) != "" && filepath.Ext(destination) != ""
+	isWiki := !singleFile && strings.EqualFold(filepath.Base(filepath.Clean(src)), "Wiki")
+	var sections markdownSections
+	if isWiki {
+		sections = make(markdownSections)
+	}
 
 	// Delete all files in the build directory
 	err = cleanBuildDirectory(destination, incremental)
@@ -77,6 +82,8 @@ func main() {
 
 	funcMap["include"] = include(tmpl)
 	funcMap["getf"] = getf
+	funcMap["mdSection"] = sections.include
+	funcMap["mdExcerpt"] = sections.includeExcerpt
 	funcMap["loca"] = func(mod, key string, args ...interface{}) (string, error) {
 		localization, _ := values["loca"].(Values)
 		return namedLocalization(localization, mod, key, args...)
@@ -146,8 +153,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	if !singleFile && strings.EqualFold(filepath.Base(filepath.Clean(src)), "Wiki") {
-		if err := processWikiLinks(destination, filepath.Join(src, "!wikilinks.yaml")); err != nil {
+	if isWiki {
+		if err := processWikiLinks(destination, filepath.Join(src, "!wikilinks.yaml"), sections); err != nil {
 			log.Fatalf("error processing wiki links: %v", err)
 		}
 	}

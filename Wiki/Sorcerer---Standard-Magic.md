@@ -2,7 +2,11 @@
 
 <img align="right" alt="Standard Magic class icon" height="150" src="images/ClassIcons/StandardMagic.png" />
 
+<!-- excerpt: overview -->
+
 **Standard Magic** is a modded [[Sorcerer]] Subclass that turns the unpredictable effects of [[Wild Magic]] into a collection of spells you can learn and cast deliberately.
+
+<!-- /excerpt: overview -->
 
 > {{ get .loca "hcd3bd1d9g7a86g4ffbg9fa6gd08747ed217f" | quote }}
 

@@ -344,6 +344,32 @@ Use shared snippets when the same authored block appears on multiple pages:
 
 Create a snippet when several pages must stay synchronized. Do not create one for a single short occurrence.
 
+Use `mdSection` to reuse an existing section without moving it to a snippet. Render the full file with `tpl` first when it contains templates.
+
+```md
+{{ tpl (readFile "Wiki/Spellcrafter.md") $ | mdSection "Spellcrafting" "Spellcrafter" }}
+```
+
+The excerpt begins below the selected top-level Markdown heading and includes its deeper headings. It ends at the next heading of the same or higher level. Heading names are matched case-insensitively. A missing or repeated name fails the build.
+
+In the Wiki build, pass the source wiki page as the optional second argument to resolve wiki links in that page's context. The wiki link index uses the original headings before inserting this excerpt. Omit the second argument for a plain Markdown slice whose links should use the surrounding page's context.
+
+Use `mdExcerpt` when the selection does not follow a visible heading. Mark it in the source with two standalone HTML comments:
+
+```md
+<!-- excerpt: overview -->
+
+Text to reuse.
+
+<!-- /excerpt: overview -->
+```
+
+```md
+{{ tpl (readFile "Wiki/Sorcerer---Standard-Magic.md") $ | mdExcerpt "overview" "Sorcerer---Standard-Magic" }}
+```
+
+Choose a name made of letters, digits, hyphens, or underscores. The markers are invisible in the rendered source page. The selected excerpt must have one opening marker and one matching closing marker. Names are matched case-insensitively. The optional source page has the same behavior as in `mdSection`.
+
 ### Configuration-aware Wiki text
 
 The processor loads YAML values from the mod sources and rendered localization supplied by the Wiki workflow. If the documented behavior changes with a template value, mirror the same conditional in the Wiki or write wording that is accurate for every supported configuration.
@@ -441,7 +467,7 @@ During sync, controller icons listed in `scripts/bg3-wiki-controller-color-overr
 - Use `---` sparingly to separate large entries on an overview page.
 - Use nested bullets for dependent details rather than flattening everything into separate top-level bullets.
 - Use inline code for internal IDs, UUIDs, stats names, and literal property values.
-- Use HTML comments only for intentionally retained drafts or temporarily disabled entries. Commented mod or Wiki content is not evidence of an active feature.
+- Use HTML comments for excerpt markers, intentionally retained drafts, or temporarily disabled entries. Commented mod or Wiki content is not evidence of an active feature.
 
 When editing an older page with unconventional heading levels, match the surrounding structure unless the task includes cleanup. Do not propagate an obvious malformed pattern into a new page.
 

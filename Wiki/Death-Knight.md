@@ -1,9 +1,10 @@
 # Death Knight
 
+<!-- excerpt: overview -->
+
 **Death Knight** is a new character class added in this mod adapted from the World of Warcraft class of the same name. I was inspired to create this by [VivaSortiara](https://www.nexusmods.com/baldursgate3/users/187617384)'s [Death Knight Class](https://www.nexusmods.com/baldursgate3/mods/1725) mod. I liked some of their ideas but personally wanted a version that was changed more significantly from WoW to more match the mechanics and vibes of BG3 / DnD 5e Classes. This included things like not having a 0-100 resource like Runic Power, not having direct percentage proc chances, using actual BG3 art style for all the icons, incorporating existing 5e spells, etc.
 
 The end result is a Martial class that can utilize it's unique Rune resource to empower its attacks or to cast powerful spells. It has the most overall similarity with Paladin, Warlock, and Way of the Four Elements Monk.
-
 
 <img align="right" alt="Death Knight Class Icon" height="150" src="images/ClassIcons/DeathKnight.png" />
 
@@ -14,6 +15,8 @@ Death Knights use Strength (or Dexterity) for their attacks, and Intelligence fo
 > {{ get .loca "h53fbfa3dgcb23g45c5gb3c3g94e7dbd69fde" | quote }}
 
 </h3>
+
+<!-- /excerpt: overview -->
 
 The Death Knight subclasses are:
 
@@ -26,6 +29,8 @@ The Death Knight subclasses are:
 [[Unholy | Death Knight - Unholy]]
 </h3>
 </span>
+
+<!-- excerpt: table -->
 
 <table>
   <tbody>
@@ -170,6 +175,8 @@ The Death Knight subclasses are:
     </tr>
   </tbody>
 </table>
+
+<!-- /excerpt: table -->
 
 ## Class Information
 

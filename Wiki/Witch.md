@@ -2,7 +2,11 @@
 
 <img align="right" alt="Witch class icon" height="150" src="images/ClassIcons/Witch.png" />
 
-**Witch** is an experimental class based on [[Warlock]], but uses normal Spell Slot progression instead of Pact Magic.
+<!-- excerpt: overview -->
+
+**Witch** is an experimental class varient of [[Warlock]] that uses normal Spell Slot progression instead of Pact Magic.
+
+<!-- /excerpt: overview -->
 
 ## Class Features
 

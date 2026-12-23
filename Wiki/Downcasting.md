@@ -1,6 +1,10 @@
 # Downcasting
 
+<!-- excerpt: overview -->
+
 Many spells now have "cantrip versions" in the way that Create Water used to (and now does again). That is, a weaker version of a spell that is downcast to the power of a cantrip, costing no spell slots. Each one becomes available once you're first capable of upcasting the spell.
+
+<!-- /excerpt: overview -->
 
 **Magic Missile** - Shoots 1/2/3 missiles that deal 1d4 damage.
 

@@ -1,4 +1,8 @@
 Version: 1.0.0.5
+Name: DoombubblesREL
+Author: doombubbles
+Description: A modified version of the Randomized Equipment Loot Mod
+PublishHandle: "5006512"
 
 BonusLootChance: 0,2;1,1
 ScrollsChange: true

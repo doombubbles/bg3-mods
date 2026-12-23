@@ -1,28 +1,5 @@
 # WoW Subclasses
 
-
-## New Subraces
-
-[<img align="right" alt="Blood Elf Race Icon" height="150" src="images/CC/icons_races/Elf_BloodElf.png" />](Blood-Elf)
-
-### [[Blood Elf]]
-
-Blood Elf is a new a subrace for Elves and Half Elves.
-
-> {{ get .loca "h1ff7536bg6f42g4d36gad70gdb46799e3cc1" | quote }}
-
-
-
-## New Favoured Enemies
-
-<img align="right" alt="Demon Hunter Icon" height="100" src="images/ControllerIcons/skills_png/PassiveFeature_FavoredEnemy_DemonHunter.png" />
-
-### Demon Hunter
-
-A new ?[[Favoured Enemy]] option for [[Ranger]].
-
-> {{ getf .loca "h589346c1g110bg4927gadc1gcc9664af27eb" | include "wikify" }}
-
 ## New Subclasses
 
 
@@ -41,6 +18,7 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 
 ---
 
+[<img align="right" alt="Mountain Thane Class Icon" height="150" src="images/ClassIcons/MountainThane.png" />](Barbarian---Mountain-Thane)
 
 ### [[Mountain Thane Barbarian | Barbarian---Mountain-Thane]]
 
@@ -61,11 +39,11 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 > {{ get .loca "hb64ef000ga75bg4ed9g86ddgd675d2bb2e2c" | quote }}
 
 
-### [[Protection Fighter | Fighter---Protection]]
+<!-- ### [[Protection Fighter | Fighter---Protection]]
 
 **Protection** is a modded Subclass of [[Fighter]] that learns Warrior Abilities shared with the other Warrior subclasses.
 
-> {{ get .loca "he7c08508g6a58g4adbgb522gbf1627174988" | quote }}
+> {{ get .loca "he7c08508g6a58g4adbgb522gbf1627174988" | quote }} -->
 
 
 ---
@@ -92,6 +70,7 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 > {{ get .loca "h65193088g5aeeg4328ga0b5g955e3ea1f9d9" | quote }}
 
 
+---
 
 [<img align="right" alt="Holy Class Icon" height="150" src="images/ClassIcons/Holy.png" />](Paladin---Holy)
 
@@ -101,6 +80,7 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 
 > {{ get .loca "h20559598gb695g437bg85fag71ee7fc3edbb" | quote }}
 
+---
 
 [<img align="right" alt="Protection Class Icon" height="150" src="images/ClassIcons/Protection.png" />](Paladin---Protection)
 
@@ -119,6 +99,7 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 
 **Pact of Destruction** is a modded [[Warlock]] [[Pact]] that focuses on [[Fire]] spells as an alternative to [[Eldritch Blast]].
 
+---
 
 <img align="right" alt="Pact of Demonology Icon" height="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Red.png" />
 
@@ -137,6 +118,7 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 **Fire** is a modded Subclass of [[Wizard]] that focuses on utilizing [[Fire]] spells and synergizing with Critical Hits.
 > {{ get .loca "hed3a9cd0gf34bg4a8dg935agb32ee5ab0168" | quote }}
 
+---
 
 [<img align="right" alt="Frost Wizard Class Icon" height="150" src="images/ClassIcons/Frost.png" />](Wizard---Frost)
 
@@ -145,6 +127,7 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 **Frost** is a modded Subclass of [[Wizard]] that focuses on utilizing [[Cold]] spells
 > {{ get .loca "hd76d5d39g9c18g4c34g8c4ag3ee5b9237ced" | quote }}
 
+---
 
 
 [<img align="right" alt="Arcane Wizard Class Icon" height="150" src="images/ClassIcons/Arcane.png" />](Wizard---Arcane)
@@ -155,6 +138,7 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 
 > {{ get .loca "h85acb321g0934g4e65g8e1ag910fa4927572" | quote }}
 
+---
 
 [<img align="right" alt="Chronomancy Wizard Class Icon" height="150" src="images/ClassIcons/Chronomancy.png" />](Wizard---Chronomancy)
 
@@ -163,3 +147,26 @@ A new ?[[Favoured Enemy]] option for [[Ranger]].
 **Chronomancy** is a modded Subclass of [[Wizard]] that gives Wizards basic healing capabilities, bonuses with temporally themed spells, and new ways to mess with time. This obviously is not a real Mage specialization from World of Warcraft, but my friends and I have always wished that it was one, so this is the next best thing!
 
 > {{ get .loca "h7b78065bg3146g4c9bg9ea0gc432c8fe994f" | replace "\n" "  " | quote }}
+
+
+## New Subraces
+
+[<img align="right" alt="Blood Elf Race Icon" height="150" src="images/CC/icons_races/Elf_BloodElf.png" />](Blood-Elf)
+
+### [[Blood Elf]]
+
+Blood Elf is a new a subrace for Elves and Half Elves.
+
+> {{ get .loca "h1ff7536bg6f42g4d36gad70gdb46799e3cc1" | quote }}
+
+
+
+## New Favoured Enemies
+
+<img align="right" alt="Demon Hunter Icon" height="100" src="images/ControllerIcons/skills_png/PassiveFeature_FavoredEnemy_DemonHunter.png" />
+
+### Demon Hunter
+
+A new ?[[Favoured Enemy]] option for [[Ranger]].
+
+> {{ getf .loca "h589346c1g110bg4927gadc1gcc9664af27eb" | include "wikify" }}

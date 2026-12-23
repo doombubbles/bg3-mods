@@ -98,18 +98,18 @@
           </children>
         </node>
         <node id="ModuleInfo">
-          <attribute id="Author" type="LSString" value="doombubbles"/>
+          <attribute id="Author" type="LSString" value="{{ $.Values.Author }}"/>
           <attribute id="CharacterCreationLevelName" type="FixedString" value=""/>
-          <attribute id="Description" type="LSString" value="Adds new subclasses inspired by World of Warcraft Specializations, including Fury Barbarian, Retribution/Holy/Protection Paladin, and Fire/Frost/Arcane Wizard. Also adds Blood Elf as a subrace, and Destruction and Demonology as new Warlock pacts."/>
+          <attribute id="Description" type="LSString" value="{{ $.Values.Description }}"/>
           <attribute id="FileSize" type="uint64" value="2244703"/>
           <attribute id="Folder" type="LSString" value="WoWSubclasses"/>
           <attribute id="LobbyLevelName" type="FixedString" value=""/>
           <attribute id="MD5" type="LSString" value="647b8e036fa125705b3f6e4d35344a3b"/>
           <attribute id="MenuLevelName" type="FixedString" value=""/>
-          <attribute id="Name" type="LSString" value="WoWSubclasses"/>
+          <attribute id="Name" type="LSString" value="{{ $.Values.Name }}"/>
           <attribute id="NumPlayers" type="uint8" value="4"/>
           <attribute id="PhotoBooth" type="FixedString" value=""/>
-          <attribute id="PublishHandle" type="uint64" value="4872705"/>
+          <attribute id="PublishHandle" type="uint64" value="{{ $.Values.PublishHandle }}"/>
           <attribute id="StartupLevelName" type="FixedString" value=""/>
           <attribute id="UUID" type="FixedString" value="16231715-d295-ff9a-5b49-074bd5e23e22"/>
           <attribute id="Version64" type="int64" value="{{ packVersionS $.Values.Version }}"/>

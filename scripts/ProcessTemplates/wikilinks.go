@@ -84,7 +84,7 @@ type wikiLinkConcept struct {
 	AliasTooltip bool     `yaml:"aliasTooltip"`
 }
 
-func processWikiLinks(root string, configPath string) error {
+func processWikiLinks(root string, configPath string, sections markdownSections) error {
 	pagePaths, err := findWikiPages(root)
 	if err != nil || len(pagePaths) == 0 {
 		return err
@@ -115,7 +115,11 @@ func processWikiLinks(root string, configPath string) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
-		if changed {
+		processed, included, err := sections.expand(processed, currentPage, index)
+		if err != nil {
+			return fmt.Errorf("%s: %w", name, err)
+		}
+		if changed || included {
 			if err := os.WriteFile(path, processed, 0644); err != nil {
 				return fmt.Errorf("write %s: %w", path, err)
 			}
@@ -299,6 +303,10 @@ func (index *wikiIndex) loadConcepts(path string) error {
 }
 
 func expandWikiLinks(source []byte, currentPage string, index *wikiIndex) ([]byte, bool, error) {
+	return expandWikiLinksFrom(source, currentPage, currentPage, index)
+}
+
+func expandWikiLinksFrom(source []byte, sourcePage string, currentPage string, index *wikiIndex) ([]byte, bool, error) {
 	document := markdownParser.Parse(text.NewReader(source))
 	codeRanges, htmlRanges := markdownSourceRanges(document)
 
@@ -316,7 +324,7 @@ func expandWikiLinks(source []byte, currentPage string, index *wikiIndex) ([]byt
 		prefix := string(source[match[2]:match[3]])
 		inner := strings.TrimSpace(string(source[match[4]:match[5]]))
 		// Raw HTML blocks require an HTML anchor; Markdown links are not parsed there.
-		replacement, err := expandWikiLink(prefix, inner, currentPage, index, overlapsAny(start, end, htmlRanges))
+		replacement, err := expandWikiLink(prefix, inner, sourcePage, currentPage, index, overlapsAny(start, end, htmlRanges))
 		if err != nil {
 			return nil, false, err
 		}
@@ -339,7 +347,7 @@ func linkLocalizedTerms(description string) string {
 	return localizedTermPattern.ReplaceAllString(description, "~[[$1]]")
 }
 
-func expandWikiLink(prefix string, inner string, currentPage string, index *wikiIndex, inHTML bool) (string, error) {
+func expandWikiLink(prefix string, inner string, sourcePage string, currentPage string, index *wikiIndex, inHTML bool) (string, error) {
 	if inner == "" {
 		return "", fmt.Errorf("empty wiki link")
 	}
@@ -361,12 +369,12 @@ func expandWikiLink(prefix string, inner string, currentPage string, index *wiki
 			prefix = ""
 		}
 	}
-	resolved, err := index.resolve(target, currentPage)
+	resolved, err := index.resolve(target, sourcePage)
 	if err != nil {
 		if prefix == "~" && errors.Is(err, errWikiTargetNotFound) {
 			return renderBG3WikiSearchLink(display, target), nil
 		}
-		fmt.Fprintf(os.Stderr, "warning: unresolved wiki link [[%s]] on %s: %v\n", inner, currentPage, err)
+		fmt.Fprintf(os.Stderr, "warning: unresolved wiki link [[%s]] on %s: %v\n", inner, sourcePage, err)
 		return "**" + display + "**", nil
 	}
 	return renderWikiLink(display, resolved, currentPage, inHTML), nil

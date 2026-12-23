@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "wiki:build": "node wiki-preview.mjs --build",
+    "wiki:description": "node wiki-description.mjs",
     "wiki:pdf": "node wiki-pdf.mjs",
     "wiki:preview": "node wiki-preview.mjs",
     "wiki:preview:docker": "docker compose up -d",

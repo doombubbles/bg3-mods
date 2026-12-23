@@ -1,4 +1,8 @@
 Version: 1.0.0.233
+Name: DoombubblesTweaks
+Author: doombubbles
+Description: Various changes to existing items, abilities, and subclasses.
+PublishHandle: "4868969"
 
 # DoombubblesTweaks balance
 QuickenedCantripsPerCombat: true

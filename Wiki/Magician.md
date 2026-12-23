@@ -2,7 +2,11 @@
 
 <img align="right" alt="Magician class icon" height="150" src="images/ClassIcons/Magician.png" />
 
-**Magician** is an experimental class based on [[Sorcerer]], with Wizard-style spell learning—including learning from scrolls—and Intelligence as its spellcasting ability.
+<!-- excerpt: overview -->
+
+**Magician** is an experimental class variant of [[Sorcerer]], with Wizard-style spell learning (including learning from scrolls) and Intelligence as its spellcasting ability.
+
+<!-- /excerpt: overview -->
 
 ## Class Features
 

@@ -86,7 +86,7 @@
 - [[Bard | Bard-Changes]]
 - [[Cleric | Cleric-Changes]]
 - [[Druid | Druid-Changes]]
-  - [[Wild Aspect | Druid---Wild-Aspect]]
+  - [[Wild Aspect | Druid-Changes#Wild Aspect]]
 - [[Fighter | Fighter-Changes]]
 - [[Monk | Monk-Changes]]
 - [[Paladin | Paladin-Changes]]

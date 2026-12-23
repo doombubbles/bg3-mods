@@ -1,16 +1,6 @@
-import { remark } from 'remark';
-import remarkGfm from 'remark-gfm';
-import remarkRehype from 'remark-rehype';
-import rehypeRaw from 'rehype-raw';
-import rehypeSlug from 'rehype-slug';
-import rehypeStringify from 'rehype-stringify';
+import { createWikiMarkdown } from './wiki-markdown.mjs';
 
-const markdown = remark()
-  .use(remarkGfm)
-  .use(remarkRehype, { allowDangerousHtml: true })
-  .use(rehypeRaw)
-  .use(rehypeSlug)
-  .use(rehypeStringify);
+const markdown = createWikiMarkdown();
 
 const content = document.querySelector('#wiki-content');
 const sidebar = document.querySelector('#wiki-sidebar');
