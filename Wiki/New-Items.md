@@ -6,7 +6,7 @@
 **Sacred Ring** - Your Sacred Flame still does half damage on a failed save. Drops from the Scared Boar on the Ravaged Beach.
 {{- end }}
 
-**Ring of Unreasonable Force** - Whenever you deal Force damage to a creature, you can push the creature up to 3m away from you. Found as loot from one of the (yellow lootable) Flaming Fist Bodies in Waukeen's Rest.
+**Ring of Unreasonable Force** - Adds +1 to Force damage you deal. Whenever you deal Force damage to a creature, you can push it up to 3m away. The damage bonus applies even when the push is toggled off. Found as loot from one of the (yellow lootable) Flaming Fist Bodies in Waukeen's Rest.
 
 **Sculptor's Gloves** - Allies automatically succeed saving throws against your Evocation Spells and take no damage from them. Found in the Mason's Guild basement chest.
 

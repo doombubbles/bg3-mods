@@ -901,7 +901,7 @@ type "PassiveData"
 using "MAG_Paladin_SmiteSpellsSupport_Helmet_Passive"
 data "Description" "ha17270aegea06g4438gb838g3054435c9e27"
 data "StatsFunctorContext" "OnDamage;OnStatusApply"
-data "Conditions" "(context.HasContextFlag(StatsFunctorContext.OnDamage) and (IsSmiteSpells() or SpellId('Target_Smite_Lunar') or IsSpellChildOrVariantFromContext('Target_Smite_Lunar') or SpellId('Target_Smite_Branding_Unarmed_ZarielTiefling'){{ range $smite := list "Divine" "Searing" "Wrathful" "Thunderous" "Branding" "Blinding" "Banishing" }} or SpellId('Target_Smite_{{$smite}}_Unarmed') or IsSpellChildOrVariantFromContext('Target_Smite_{{$smite}}_Unarmed'){{ end }})) or (context.HasContextFlag(StatsFunctorContext.OnStatusApply) and StatusId('INTERRUPT_SMITE_DIVINE_VFX'))"
+data "Conditions" "(context.HasContextFlag(StatsFunctorContext.OnDamage) and (IsSmiteSpells() or IsEldritchSmite() or SpellId('Target_Smite_Lunar') or IsSpellChildOrVariantFromContext('Target_Smite_Lunar') or SpellId('Target_Smite_Branding_Unarmed_ZarielTiefling'){{ range $smite := list "Divine" "Searing" "Wrathful" "Thunderous" "Branding" "Blinding" "Banishing" }} or SpellId('Target_Smite_{{$smite}}_Unarmed') or IsSpellChildOrVariantFromContext('Target_Smite_{{$smite}}_Unarmed'){{ end }})) or (context.HasContextFlag(StatsFunctorContext.OnStatusApply) and (StatusId('INTERRUPT_SMITE_DIVINE_VFX') or StatusId('INTERRUPT_SMITE_ELDRITCH_VFX')))"
 data "StatsFunctors" "ApplyStatus(SELF, MAG_PALADIN_TEMP_HP, 100, -1)"
 
 
@@ -1269,6 +1269,3 @@ type "Armor"
 using "MAG_MissileProtection_Shield"
 data "Boosts" ""
 data "PassivesOnEquip" "MAG_FlamingFist_ProtectionFromMissiles_Passive;MAG_ShieldRiposte_Passive"
-
-
-// TODO make Defender Greataxe be +3, can reduce for each attack

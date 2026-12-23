@@ -16,7 +16,7 @@
 	<content contentuid="h83e713fdg33d9g49b9ga92bg6591c8a0a574" version="1">Ring of Unreasonable Force</content>
 	<content contentuid="h8c5552e5gbb9cg4000gb269g1ab8b2a4c03c" version="1">Though it appears to be a perfectly normal ring by all accounts, somehow its look while wearing it seems... excessive.</content>
 	<content contentuid="h5e0a8e25g9351g4347g90fcg5f3a838ab7cf" version="1">Unreasonable Force</content>
-	<content contentuid="h1579b4a6g37feg4250g89cdgd96a591d5050" version="1">Whenever you deal Force damage to a creature, you can push the creature up to [1] away from you.</content>
+	<content contentuid="h1579b4a6g37feg4250g89cdgd96a591d5050" version="1">Whenever you deal Force damage to a creature, you can push it up to [1] away from you.&lt;br&gt;&lt;br&gt;You deal an additional [2] whenever you deal Force damage, even when this toggle is off.</content>
 
 
 	<content contentuid="h163c1fb7gd7efg41e5ga278gac8e49a6d562" version="1">Cryothermic Clutches</content>

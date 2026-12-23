@@ -194,6 +194,8 @@ f
 
 ### Last Light Inn
 
+**?[[Defender Greataxe]]** - Now starts at +3. Each attack with the axe can trade 1 point of enchantment for +1 Armour Class and Saving Throws. At full enchantment, you can trade 2 points at once. The bonus stacks up to +3 until the start of your next turn.
+
 **?[[Incandescent Staff]]** - Provided Firebolt is now a once per combat bonus action
 
 **?[[Obsidian Laced Robe]]** - Now has the additional effect Obsidian Armour: You have +1 to Armour Class and Saving Throws as long as you've had ?[[Heat]] within the past turn

@@ -179,4 +179,9 @@
 
 	<content contentuid="hd700db1fgea39g4cf3g8fd8g4c58bf8e2255" version="1">Next &lt;LSTag Type="Spell" Tooltip="Target_Jump"&gt;Jump&lt;/LSTag&gt; does not cost a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt;.</content>
 
+	<content contentuid="h7eac8c25g76f2g4e56g9c6bgca56e67ad016" version="1">When you attack with this weapon, you can trade [1] point of enchantment for +[1] to &lt;LSTag Tooltip="ArmourClass"&gt;Armour Class&lt;/LSTag&gt; and &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt; until the start of your next turn. At full enchantment, you can trade [2] points at once. The bonus can stack up to +[3].</content>
+	<content contentuid="he1718fd7g7503g434cg9648g2e25990eeb20" version="1">Reduce this weapon's enchantment by [1] to gain another +[1] to &lt;LSTag Tooltip="ArmourClass"&gt;Armour Class&lt;/LSTag&gt; and &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt; until the start of your next turn.</content>
+	<content contentuid="h06ae9473g5a3ag4270g890cgd0a840a93f05" version="1">Defensive Attack (−1)</content>
+	<content contentuid="h5da04abagfb0fg4aa3ga2dcg8d672fcfb1e2" version="1">Defensive Attack (−2)</content>
+
 </contentList>
