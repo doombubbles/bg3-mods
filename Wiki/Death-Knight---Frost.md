@@ -1,6 +1,6 @@
 # Frost Death Knight
 
-<img align="right" alt="Frost Death Knight Class Icon" height="150" src="images/ClassIcons/FrostDK.png" />
+<img align="right" alt="Frost Death Knight Class Icon" height="150" width="150" src="images/ClassIcons/FrostDK.png" />
 
 **Frost** is one of the Subclasses of [[Death Knight | Death Knight]] that focuses on spending [[Frost Rune]] to become a killing machine of [[Cold]].
 

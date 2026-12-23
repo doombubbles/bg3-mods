@@ -11,7 +11,7 @@
 
 **Hotbar tip:** Press K and drag your Spellcraft toggles in the Common tab onto the main hotbar. Use the + button to make room, and the Lock icon to unlock for easier movement.
 
-<img align="right" alt="Spellcrafter Class Icon" height="150" src="images/ClassIcons/Spellcrafter.png" />
+<img align="right" alt="Spellcrafter Class Icon" height="150" width="150" src="images/ClassIcons/Spellcrafter.png" />
 
 
 <h3>
@@ -201,21 +201,21 @@ Each Spellcraft Power tier is a separate toggle that adds damage or healing dice
     <tr>
       <th>
         <div align="center">
-          <img src="images/ClassIcons/Spellslinger.png" alt="Spellslinger" height=150 />
+          <img src="images/ClassIcons/Spellslinger.png" alt="Spellslinger" height=150 width="150" />
           <br/>
           [[Spellslinger | Spellcrafter---Spellslinger]]
         </div>
       </th>
       <th>
         <div align="center">
-          <img src="images/ClassIcons/Spellblade.png" alt="Spellblade" height=150 />
+          <img src="images/ClassIcons/Spellblade.png" alt="Spellblade" height=150 width="150" />
           <br/>
           [[Spellblade | Spellcrafter---Spellblade]]
         </div>
       </th>
       <th>
         <div align="center">
-          <img src="images/ClassIcons/Spellwarden.png" alt="Spellwarden" height=150 />
+          <img src="images/ClassIcons/Spellwarden.png" alt="Spellwarden" height=150 width="150" />
           <br/>
           [[Spellwarden | Spellcrafter---Spellwarden]]
         </div>

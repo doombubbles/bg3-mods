@@ -1,6 +1,6 @@
 # Pact of Demonology
 
-<img align="right" alt="Pact of Demonology Icon" height="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Red.png" />
+<img align="right" alt="Pact of Demonology Icon" height="100" width="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Red.png" />
 
 **Pact of Demonology** is a modded [[Warlock]] [[Pact]] that focuses on summoning an expanded array of Fiends to do its bidding.
 

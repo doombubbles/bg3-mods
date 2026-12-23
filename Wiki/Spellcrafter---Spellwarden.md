@@ -2,7 +2,7 @@
 
 <!-- markdownlint-configure-file {"MD013": false, "MD033": false} -->
 
-<img align="right" alt="Spellwarden Class Icon" height="150" src="images/ClassIcons/Spellwarden.png" />
+<img align="right" alt="Spellwarden Class Icon" height="150" width="150" src="images/ClassIcons/Spellwarden.png" />
 
 **Spellwarden** is a Subclass of [[Spellcrafter]] that focuses on healing and buffing allies.
 

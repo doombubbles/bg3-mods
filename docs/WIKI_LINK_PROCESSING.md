@@ -32,7 +32,7 @@ Use an embedded Wiki link instead of writing a complete heading image tag:
 ![[Game/ControllerUIIcons/skills_png/PassiveFeature_FightingStyle_TwoWeaponFighting.png]]
 ```
 
-This expands to a 40-pixel, left-aligned image. Other repository-relative image paths work too:
+This expands to a 40-pixel-high, left-aligned image. Generated images include a width based on the PNG's aspect ratio. Other repository-relative image paths work too:
 
 ```md
 ![[images/ControllerIcons/skills_png/Action_DeathKnight_DeathCoil.png]]

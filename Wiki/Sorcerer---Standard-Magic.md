@@ -1,6 +1,6 @@
 # Standard Magic Sorcerer
 
-<img align="right" alt="Standard Magic class icon" height="150" src="images/ClassIcons/StandardMagic.png" />
+<img align="right" alt="Standard Magic class icon" height="150" width="150" src="images/ClassIcons/StandardMagic.png" />
 
 <!-- excerpt: overview -->
 

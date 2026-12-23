@@ -1,6 +1,6 @@
 # Blood Death Knight
 
-<img align="right" alt="Blood Death Knight Class Icon" height="150" src="images/ClassIcons/BloodDK.png" />
+<img align="right" alt="Blood Death Knight Class Icon" height="150" width="150" src="images/ClassIcons/BloodDK.png" />
 
 **Blood** is one of the Subclasses of [[Death Knight | Death Knight]] that focuses on spending [[Blood Rune]] to sustain itself with healing and shielding while dealing [[Force]] to enemies.
 <h3>

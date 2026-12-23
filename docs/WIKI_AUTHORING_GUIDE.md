@@ -422,7 +422,7 @@ The Wiki uses three main image sizes:
 Examples:
 
 ```md
-<img align="right" alt="Arms class icon" height="150" src="images/ClassIcons/Arms.png" />
+<img align="right" alt="Arms class icon" height="150" width="150" src="images/ClassIcons/Arms.png" />
 ```
 
 ```md
@@ -430,10 +430,11 @@ Examples:
 ```
 
 ```md
-<img src="Game/ActionResources_c/Icons/c_ico_AP.png" height="25" align="top" alt="Action" />
+<img src="Game/ActionResources_c/Icons/c_ico_AP.png" height="25" width="25" align="top" alt="Action" />
 ```
 
 Leave a blank line between a standalone image embed and its heading.
+Set both dimensions on hand-written image tags and preserve the image's aspect ratio.
 
 For base-game images, prefer the repository's local package-root image pipeline over adding a new direct `bg3.wiki` image URL. Base-game paths begin directly with `Game/`, `Gustav_Textures/`, or `Icons/` and omit each package's invariant path through `Assets`:
 

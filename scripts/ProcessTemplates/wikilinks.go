@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"image/png"
+	"math"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -39,6 +41,8 @@ type wikiIndex struct {
 	Headings            map[string][]wikiTarget
 	Concepts            map[string]wikiTarget
 	LocalizationAliases map[string]string
+	imageRoot           string
+	imageRatios         map[string]float64
 }
 
 func newWikiIndex() *wikiIndex {
@@ -47,6 +51,7 @@ func newWikiIndex() *wikiIndex {
 		Headings:            make(map[string][]wikiTarget),
 		Concepts:            make(map[string]wikiTarget),
 		LocalizationAliases: make(map[string]string),
+		imageRatios:         make(map[string]float64),
 	}
 }
 
@@ -101,6 +106,7 @@ func processWikiLinks(root string, configPath string, sections markdownSections)
 	if err := index.loadConcepts(configPath); err != nil {
 		return err
 	}
+	index.imageRoot = root
 
 	for _, path := range markdownPaths {
 		content, err := os.ReadFile(path)
@@ -358,7 +364,7 @@ func expandWikiLink(prefix string, inner string, sourcePage string, currentPage 
 		if strings.Contains(inner, "|") {
 			return "", fmt.Errorf("embedded image %q cannot have display text", inner)
 		}
-		return renderWikiImage(target), nil
+		return index.renderWikiImage(target, 40, "left", ""), nil
 	case "?":
 		return renderBG3WikiSearchLink(display, target), nil
 	}
@@ -377,7 +383,7 @@ func expandWikiLink(prefix string, inner string, sourcePage string, currentPage 
 		fmt.Fprintf(os.Stderr, "warning: unresolved wiki link [[%s]] on %s: %v\n", inner, sourcePage, err)
 		return "**" + display + "**", nil
 	}
-	return renderWikiLink(display, resolved, currentPage, inHTML), nil
+	return index.renderWikiLink(display, resolved, currentPage, inHTML), nil
 }
 
 func markdownSourceRanges(document ast.Node) (codeRanges []sourceRange, htmlRanges []sourceRange) {
@@ -499,17 +505,18 @@ func (index *wikiIndex) resolve(reference string, currentPage string) (wikiTarge
 	return wikiTarget{}, fmt.Errorf("ambiguous heading; use an explicit target (%s)", strings.Join(locations, ", "))
 }
 
-func renderWikiLink(display string, target wikiTarget, currentPage string, inHTML bool) string {
+func (index *wikiIndex) renderWikiLink(display string, target wikiTarget, currentPage string, inHTML bool) string {
+	href := wikiLinkHref(target, currentPage)
+	icons := index.renderLinkIcons(target)
 	if inHTML {
-		return renderWikiLinkHTML(display, target, wikiLinkHref(target, currentPage))
+		return renderWikiLinkHTML(display, target, href, icons)
 	}
 
-	href := wikiLinkHref(target, currentPage)
-	if len(target.Icons) == 0 {
+	if icons == "" {
 		return renderMarkdownLink(display, href, target.tooltip())
 	}
 
-	return renderMarkdownLink(renderLinkIcons(target)+html.EscapeString(display), href, target.tooltip())
+	return renderMarkdownLink(icons+html.EscapeString(display), href, target.tooltip())
 }
 
 func (target wikiTarget) tooltip() string {
@@ -548,33 +555,51 @@ func wikiLinkHref(target wikiTarget, currentPage string) string {
 	return wikiLinkTarget(target)
 }
 
-func renderWikiLinkHTML(display string, target wikiTarget, href string) string {
+func renderWikiLinkHTML(display string, target wikiTarget, href string, icons string) string {
 	label := html.EscapeString(display)
 	escapedHref := html.EscapeString(href)
 	if tooltip := target.tooltip(); tooltip != "" {
-		return fmt.Sprintf("<a href='%s' title='%s'>%s%s</a>", escapedHref, html.EscapeString(tooltip), renderLinkIcons(target), label)
+		return fmt.Sprintf("<a href='%s' title='%s'>%s%s</a>", escapedHref, html.EscapeString(tooltip), icons, label)
 	}
-	return fmt.Sprintf("<a href='%s'>%s%s</a>", escapedHref, renderLinkIcons(target), label)
+	return fmt.Sprintf("<a href='%s'>%s%s</a>", escapedHref, icons, label)
 }
 
-func renderLinkIcons(target wikiTarget) string {
+func (index *wikiIndex) renderLinkIcons(target wikiTarget) string {
 	var images strings.Builder
 	for _, icon := range target.Icons {
-		fmt.Fprintf(
-			&images,
-			"<img src=\"%s\" height=\"25\" align=\"top\" alt=\"%s\" />",
-			escapeImageAttribute(icon),
-			escapeImageAttribute(target.Name),
-		)
+		images.WriteString(index.renderWikiImage(icon, 25, "top", target.Name))
 	}
 	return images.String()
 }
 
-func renderWikiImage(path string) string {
+func (index *wikiIndex) renderWikiImage(path string, height int, align, alt string) string {
+	ratio, known := index.imageRatios[path]
+	if !known {
+		ratio = index.wikiImageRatio(path)
+		index.imageRatios[path] = ratio
+	}
+	width := max(1, int(math.Round(float64(height)*ratio)))
 	return fmt.Sprintf(
-		"<img src=\"%s\" height=\"40\" align=\"left\" alt=\"\" />",
-		escapeImageAttribute(path),
+		"<img src=\"%s\" height=\"%d\" width=\"%d\" align=\"%s\" alt=\"%s\" />",
+		escapeImageAttribute(path), height, width, align, escapeImageAttribute(alt),
 	)
+}
+
+func (index *wikiIndex) wikiImageRatio(path string) float64 {
+	local := filepath.FromSlash(path)
+	if index.imageRoot == "" || !filepath.IsLocal(local) {
+		return 1
+	}
+	file, err := os.Open(filepath.Join(index.imageRoot, local))
+	if err != nil {
+		return 1 // A newly referenced icon may not have been synced yet.
+	}
+	defer file.Close()
+	config, err := png.DecodeConfig(file)
+	if err != nil || config.Width <= 0 || config.Height <= 0 {
+		return 1
+	}
+	return float64(config.Width) / float64(config.Height)
 }
 
 // Image attributes are double-quoted so apostrophes in BG3 icon names stay

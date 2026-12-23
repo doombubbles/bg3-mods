@@ -1,6 +1,6 @@
 # Mountain Thane Barbarian
 
-<img align="right" alt="Mountain Thane Class Icon" height="150" src="images/ClassIcons/MountainThane.png" />
+<img align="right" alt="Mountain Thane Class Icon" height="150" width="150" src="images/ClassIcons/MountainThane.png" />
 
 **Mountain Thane** is a modded Subclass of [[Barbarian]] that channels storm and earth while using Warrior Abilities.
 

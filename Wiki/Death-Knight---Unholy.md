@@ -1,6 +1,6 @@
 # Unholy Death Knight
 
-<img align="right" alt="Unholy Death Knight Class Icon" height="150" src="images/ClassIcons/UnholyDK.png" />
+<img align="right" alt="Unholy Death Knight Class Icon" height="150" width="150" src="images/ClassIcons/UnholyDK.png" />
 
 **Blood** is one of the Subclasses of [[Death Knight | Death Knight]] that focuses on spending [[Unholy Rune]] to summon and empower undead minions and deal [[Necrotic]] to enemies.
 <h3>

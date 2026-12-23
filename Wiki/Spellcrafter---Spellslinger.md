@@ -2,7 +2,7 @@
 
 <!-- markdownlint-configure-file {"MD013": false, "MD033": false} -->
 
-<img align="right" alt="Spellslinger Class Icon" height="150" src="images/ClassIcons/Spellslinger.png" />
+<img align="right" alt="Spellslinger Class Icon" height="150" width="150" src="images/ClassIcons/Spellslinger.png" />
 
 **Spellslinger** is a Subclass of [[Spellcrafter]] that focuses on hurling crafted spells at range with spell attacks.
 

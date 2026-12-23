@@ -1,6 +1,6 @@
 # Witch
 
-<img align="right" alt="Witch class icon" height="150" src="images/ClassIcons/Witch.png" />
+<img align="right" alt="Witch class icon" height="150" width="150" src="images/ClassIcons/Witch.png" />
 
 <!-- excerpt: overview -->
 

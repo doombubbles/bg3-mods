@@ -1,6 +1,6 @@
 # Pact of Destruction
 
-<img align="right" alt="Pact of Destruction Icon" height="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Gold.png" />
+<img align="right" alt="Pact of Destruction Icon" height="100" width="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Gold.png" />
 
 **Pact of Destruction** is a modded [[Warlock]] [[Pact]] that focuses on [[Fire]] spells as an alternative to [[Eldritch Blast]].
 

@@ -1,6 +1,6 @@
 # Oath of Protection
 
-<img align="right" alt="Protection Class Icon" height="150" src="images/ClassIcons/Protection.png" />
+<img align="right" alt="Protection Class Icon" height="150" width="150" src="images/ClassIcons/Protection.png" />
 
 **Oath of Protection** is a modded Subclass of [[Paladin]] that focuses on using its [[Channel Oath Charges]] on new shield-related abilities, with defensive oriented Oath Spells.
 

@@ -1,6 +1,6 @@
 # Frost Wizard
 
-<img align="right" alt="Frost Wizard Class Icon" height="150" src="images/ClassIcons/Frost.png" />
+<img align="right" alt="Frost Wizard Class Icon" height="150" width="150" src="images/ClassIcons/Frost.png" />
 
 **Frost** is a modded Subclass of [[Wizard]] that focuses on utilizing [[Cold]] spells
 > {{ get .loca "hd76d5d39g9c18g4c34g8c4ag3ee5b9237ced" | quote }}

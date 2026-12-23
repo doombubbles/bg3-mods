@@ -1,6 +1,6 @@
 # Shadow Domain Cleric
 
-<img align="right" alt="Shadow Class Icon" height="150" src="images/ClassIcons/ShadowDomain.png" />
+<img align="right" alt="Shadow Class Icon" height="150" width="150" src="images/ClassIcons/ShadowDomain.png" />
 
 **Shadow Domain** is a modded Subclass of [[Cleric]] that focuses on dealing lots of Psychic damage with less of a focus on healing.
 

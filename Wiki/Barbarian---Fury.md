@@ -1,6 +1,6 @@
 # Fury Barbarian
 
-<img align="right" alt="Fury Class Icon" height="150" src="images/ClassIcons/Fury.png" />
+<img align="right" alt="Fury Class Icon" height="150" width="150" src="images/ClassIcons/Fury.png" />
 
 {{ if $.Values.FuryRevamp -}}
 **Fury** is a modded Subclass of [[Barbarian]] that learns Warrior Abilities and enters its [[Rage]] with a Rampage attack. Synergizes heavily with dual wielding.

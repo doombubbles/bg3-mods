@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"image"
+	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
@@ -85,7 +87,7 @@ func TestExpandWikiLinksUsesLocalHeadingAndIcon(t *testing.T) {
 	if !changed {
 		t.Fatal("expected wikilink expansion")
 	}
-	want := "Use [<img src=\"images/MortalStrike.png\" height=\"25\" align=\"top\" alt=\"Mortal Strike\" />Mortal Strike](<#mortal-strike>) now."
+	want := "Use [<img src=\"images/MortalStrike.png\" height=\"25\" width=\"25\" align=\"top\" alt=\"Mortal Strike\" />Mortal Strike](<#mortal-strike>) now."
 	requireEqual(t, got, want)
 }
 
@@ -197,7 +199,7 @@ func TestExpandWikiLinksSupportsBuiltInConcept(t *testing.T) {
 	index.Concepts[normalizeWikiName("Action Point")] = target
 	index.Concepts[normalizeWikiName("Action")] = target
 	got, _ := mustExpandWikiLinks(t, "Spend an [[Action]].", "Page", index)
-	want := "Spend an [<img src=\"Game/ActionResources_c/Icons/c_ico_AP.png\" height=\"25\" align=\"top\" alt=\"Action Point\" />Action](<https://bg3.wiki/wiki/Action>)."
+	want := "Spend an [<img src=\"Game/ActionResources_c/Icons/c_ico_AP.png\" height=\"25\" width=\"25\" align=\"top\" alt=\"Action Point\" />Action](<https://bg3.wiki/wiki/Action>)."
 	requireEqual(t, got, want)
 }
 
@@ -222,8 +224,22 @@ func TestExpandWikiImage(t *testing.T) {
 	if !changed {
 		t.Fatal("expected embedded image expansion")
 	}
-	want := "<img src=\"Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png\" height=\"40\" align=\"left\" alt=\"\" />\n"
+	want := "<img src=\"Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png\" height=\"40\" width=\"40\" align=\"left\" alt=\"\" />\n"
 	requireEqual(t, got, want)
+}
+
+func TestWikiImageUsesPNGAspectRatio(t *testing.T) {
+	index := newWikiIndex()
+	index.imageRoot = t.TempDir()
+	var art bytes.Buffer
+	if err := png.Encode(&art, image.NewRGBA(image.Rect(0, 0, 68, 88))); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(index.imageRoot, "damage.png"), art.Bytes(), 0644); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := mustExpandWikiLinks(t, "![[damage.png]]", "Page", index)
+	requireEqual(t, got, `<img src="damage.png" height="40" width="31" align="left" alt="" />`)
 }
 
 func TestExpandWikiImageRejectsDisplayText(t *testing.T) {
@@ -252,7 +268,7 @@ func TestExpandWikiLinkUsesConfiguredIconPath(t *testing.T) {
 	index := newWikiIndex()
 	index.Concepts[normalizeWikiName("Test Feature")] = wikiTarget{Name: "Test Feature", Href: "Test-Page", Icons: []string{"Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png"}}
 	got, _ := mustExpandWikiLinks(t, "[[Test Feature]]", "Page", index)
-	want := "[<img src=\"Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png\" height=\"25\" align=\"top\" alt=\"Test Feature\" />Test Feature](<Test-Page>)"
+	want := "[<img src=\"Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png\" height=\"25\" width=\"25\" align=\"top\" alt=\"Test Feature\" />Test Feature](<Test-Page>)"
 	requireEqual(t, got, want)
 }
 
@@ -266,7 +282,7 @@ func TestExpandWikiLinkUsesMultipleConfiguredIcons(t *testing.T) {
 	index.Concepts[normalizeWikiName("Any Rune")] = target
 	index.Concepts[normalizeWikiName("Any Runes")] = target
 	got, _ := mustExpandWikiLinks(t, "Spend [[Any Runes]].", "Page", index)
-	want := "Spend [<img src=\"images/BloodRune.png\" height=\"25\" align=\"top\" alt=\"Any Rune\" /><img src=\"images/FrostRune.png\" height=\"25\" align=\"top\" alt=\"Any Rune\" /><img src=\"images/UnholyRune.png\" height=\"25\" align=\"top\" alt=\"Any Rune\" />Any Runes](<Death-Knight#rune-casting>)."
+	want := "Spend [<img src=\"images/BloodRune.png\" height=\"25\" width=\"25\" align=\"top\" alt=\"Any Rune\" /><img src=\"images/FrostRune.png\" height=\"25\" width=\"25\" align=\"top\" alt=\"Any Rune\" /><img src=\"images/UnholyRune.png\" height=\"25\" width=\"25\" align=\"top\" alt=\"Any Rune\" />Any Runes](<Death-Knight#rune-casting>)."
 	requireEqual(t, got, want)
 }
 

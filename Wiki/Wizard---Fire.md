@@ -1,6 +1,6 @@
 # Fire Wizard
 
-<img align="right" alt="Fire Wizard Class Icon" height="150" src="images/ClassIcons/Fire.png" />
+<img align="right" alt="Fire Wizard Class Icon" height="150" width="150" src="images/ClassIcons/Fire.png" />
 
 **Fire** is a modded Subclass of [[Wizard]] that focuses on utilizing [[Fire]] spells and synergizing with Critical Hits.
 > {{ get .loca "hed3a9cd0gf34bg4a8dg935agb32ee5ab0168" | quote }}

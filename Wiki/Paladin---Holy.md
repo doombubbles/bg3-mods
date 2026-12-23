@@ -1,6 +1,6 @@
 # Oath of Holiness
 
-<img align="right" alt="Holy Class Icon" height="150" src="images/ClassIcons/Holy.png" />
+<img align="right" alt="Holy Class Icon" height="150" width="150" src="images/ClassIcons/Holy.png" />
 
 **Oath of Holiness** is a modded Subclass of [[Paladin]] that focuses on using its [[Channel Oath Charges]] on new empowered healing abilities, with support oriented Oath Spells.
 

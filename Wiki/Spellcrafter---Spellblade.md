@@ -4,7 +4,7 @@
 
 {{- $strike := $.Spellcrafter.Deliveries.Strike }}
 
-<img align="right" alt="Spellblade Class Icon" height="150" src="images/ClassIcons/Spellblade.png" />
+<img align="right" alt="Spellblade Class Icon" height="150" width="150" src="images/ClassIcons/Spellblade.png" />
 
 **Spellblade** is a Subclass of [[Spellcrafter]] that channels crafted spells through weapon attacks.
 

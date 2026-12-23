@@ -1,6 +1,6 @@
 # Oath of Retribution
 
-<img align="right" alt="Retribution Class Icon" height="150" src="images/ClassIcons/Retribution.png" />
+<img align="right" alt="Retribution Class Icon" height="150" width="150" src="images/ClassIcons/Retribution.png" />
 
 **Oath of Retribution** is a modded Subclass of [[Paladin]] that focuses on using its [[Channel Oath Charges]] on empowered weapon attacks, with strong combat oriented Oath Spells.
 

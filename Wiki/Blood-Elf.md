@@ -1,6 +1,6 @@
 # Blood Elf
 
-<img align="right" alt="Blood Elf Race Icon" height="150" src="images/CC/icons_races/Elf_BloodElf.png" />
+<img align="right" alt="Blood Elf Race Icon" height="150" width="150" src="images/CC/icons_races/Elf_BloodElf.png" />
 
 Blood Elf is a new a subrace for Elves and Half Elves.
 

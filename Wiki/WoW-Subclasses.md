@@ -3,7 +3,7 @@
 ## New Subclasses
 
 
-[<img align="right" alt="Fury Class Icon" height="150" src="images/ClassIcons/Fury.png" />](Barbarian---Fury)
+[<img align="right" alt="Fury Class Icon" height="150" width="150" src="images/ClassIcons/Fury.png" />](Barbarian---Fury)
 
 ### [[Fury Barbarian | Barbarian---Fury]]
 
@@ -18,7 +18,7 @@
 
 ---
 
-[<img align="right" alt="Mountain Thane Class Icon" height="150" src="images/ClassIcons/MountainThane.png" />](Barbarian---Mountain-Thane)
+[<img align="right" alt="Mountain Thane Class Icon" height="150" width="150" src="images/ClassIcons/MountainThane.png" />](Barbarian---Mountain-Thane)
 
 ### [[Mountain Thane Barbarian | Barbarian---Mountain-Thane]]
 
@@ -30,7 +30,7 @@
 ---
 
 
-[<img align="right" alt="Arms Fighter class icon" height="150" src="images/ClassIcons/Arms.png" />](Fighter---Arms)
+[<img align="right" alt="Arms Fighter class icon" height="150" width="150" src="images/ClassIcons/Arms.png" />](Fighter---Arms)
 
 ### [[Arms Fighter | Fighter---Arms]]
 
@@ -49,7 +49,7 @@
 ---
 
 
-[<img align="right" alt="Shadow Domain Cleric class icon" height="150" src="images/ClassIcons/ShadowDomain.png" />](Cleric---Shadow)
+[<img align="right" alt="Shadow Domain Cleric class icon" height="150" width="150" src="images/ClassIcons/ShadowDomain.png" />](Cleric---Shadow)
 
 ### [[Shadow Domain Cleric | Cleric---Shadow]]
 
@@ -61,7 +61,7 @@
 ---
 
 
-[<img align="right" alt="Retribution Class Icon" height="150" src="images/ClassIcons/Retribution.png" />](Paladin---Retribution)
+[<img align="right" alt="Retribution Class Icon" height="150" width="150" src="images/ClassIcons/Retribution.png" />](Paladin---Retribution)
 
 ### [[Retribution Paladin | Paladin---Retribution]]
 
@@ -72,7 +72,7 @@
 
 ---
 
-[<img align="right" alt="Holy Class Icon" height="150" src="images/ClassIcons/Holy.png" />](Paladin---Holy)
+[<img align="right" alt="Holy Class Icon" height="150" width="150" src="images/ClassIcons/Holy.png" />](Paladin---Holy)
 
 ### [[Holy Paladin | Paladin---Holy]]
 
@@ -82,7 +82,7 @@
 
 ---
 
-[<img align="right" alt="Protection Class Icon" height="150" src="images/ClassIcons/Protection.png" />](Paladin---Protection)
+[<img align="right" alt="Protection Class Icon" height="150" width="150" src="images/ClassIcons/Protection.png" />](Paladin---Protection)
 
 ### [[Protection Paladin | Paladin---Protection]]
 
@@ -93,7 +93,7 @@
 
 ---
 
-[<img align="right" alt="Pact of Destruction Icon" height="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Gold.png" />](Warlock---Destruction)
+[<img align="right" alt="Pact of Destruction Icon" height="100" width="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Gold.png" />](Warlock---Destruction)
 
 ### [[Destruction Warlock | Warlock---Destruction]]
 
@@ -101,7 +101,7 @@
 
 ---
 
-<img align="right" alt="Pact of Demonology Icon" height="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Red.png" />
+<img align="right" alt="Pact of Demonology Icon" height="100" width="100" src="Game/ControllerUIIcons/skills_png/PassiveFeature_DraconicAncestry_Red.png" />
 
 ### [[Demonology Warlock | Warlock---Demonology]]
 
@@ -111,7 +111,7 @@
 ---
 
 
-[<img align="right" alt="Fire Wizard Class Icon" height="150" src="images/ClassIcons/Fire.png" />](Wizard---Fire)
+[<img align="right" alt="Fire Wizard Class Icon" height="150" width="150" src="images/ClassIcons/Fire.png" />](Wizard---Fire)
 
 ### [[Fire Wizard | Wizard---Fire]]
 
@@ -120,7 +120,7 @@
 
 ---
 
-[<img align="right" alt="Frost Wizard Class Icon" height="150" src="images/ClassIcons/Frost.png" />](Wizard---Frost)
+[<img align="right" alt="Frost Wizard Class Icon" height="150" width="150" src="images/ClassIcons/Frost.png" />](Wizard---Frost)
 
 ### [[Frost Wizard | Wizard---Frost]]
 
@@ -130,7 +130,7 @@
 ---
 
 
-[<img align="right" alt="Arcane Wizard Class Icon" height="150" src="images/ClassIcons/Arcane.png" />](Wizard---Arcane)
+[<img align="right" alt="Arcane Wizard Class Icon" height="150" width="150" src="images/ClassIcons/Arcane.png" />](Wizard---Arcane)
 
 ### [[Arcane Wizard | Wizard---Arcane]]
 
@@ -140,7 +140,7 @@
 
 ---
 
-[<img align="right" alt="Chronomancy Wizard Class Icon" height="150" src="images/ClassIcons/Chronomancy.png" />](Wizard---Chronomancy)
+[<img align="right" alt="Chronomancy Wizard Class Icon" height="150" width="150" src="images/ClassIcons/Chronomancy.png" />](Wizard---Chronomancy)
 
 ### [[Chronomancy Wizard | Wizard---Chronomancy]]
 
@@ -151,7 +151,7 @@
 
 ## New Subraces
 
-[<img align="right" alt="Blood Elf Race Icon" height="150" src="images/CC/icons_races/Elf_BloodElf.png" />](Blood-Elf)
+[<img align="right" alt="Blood Elf Race Icon" height="150" width="150" src="images/CC/icons_races/Elf_BloodElf.png" />](Blood-Elf)
 
 ### [[Blood Elf]]
 
@@ -163,7 +163,7 @@ Blood Elf is a new a subrace for Elves and Half Elves.
 
 ## New Favoured Enemies
 
-<img align="right" alt="Demon Hunter Icon" height="100" src="images/ControllerIcons/skills_png/PassiveFeature_FavoredEnemy_DemonHunter.png" />
+<img align="right" alt="Demon Hunter Icon" height="100" width="100" src="images/ControllerIcons/skills_png/PassiveFeature_FavoredEnemy_DemonHunter.png" />
 
 ### Demon Hunter
 

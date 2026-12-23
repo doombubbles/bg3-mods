@@ -1,6 +1,6 @@
 # Arcane Wizard
 
-<img align="right" alt="Arcane Wizard Class Icon" height="150" src="images/ClassIcons/Arcane.png" />
+<img align="right" alt="Arcane Wizard Class Icon" height="150" width="150" src="images/ClassIcons/Arcane.png" />
 
 **Arcane** is a modded Subclass of [[Wizard]] that focuses on utilizing [[Arcane Recovery Charges]] in new ways.
 

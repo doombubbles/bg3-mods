@@ -1,6 +1,6 @@
 # Arms Fighter
 
-<img align="right" alt="Arms Fighter class icon" height="150" src="images/ClassIcons/Arms.png" />
+<img align="right" alt="Arms Fighter class icon" height="150" width="150" src="images/ClassIcons/Arms.png" />
 
 **Arms** is a modded Subclass of [[Fighter]] that learns a broad selection of powerful weapon techniques. Each Warrior Ability has its own cooldown, allowing an Arms Fighter to rotate between several specialised attacks.
 

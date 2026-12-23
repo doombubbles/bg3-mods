@@ -6,7 +6,7 @@
 
 The end result is a Martial class that can utilize it's unique Rune resource to empower its attacks or to cast powerful spells. It has the most overall similarity with Paladin, Warlock, and Way of the Four Elements Monk.
 
-<img align="right" alt="Death Knight Class Icon" height="150" src="images/ClassIcons/DeathKnight.png" />
+<img align="right" alt="Death Knight Class Icon" height="150" width="150" src="images/ClassIcons/DeathKnight.png" />
 
 Death Knights use Strength (or Dexterity) for their attacks, and Intelligence for their casting.
 
@@ -202,10 +202,10 @@ The Death Knight subclasses are:
 - [[Athletics]], [[Deception]], [[Intimidation]], [[Perception]], [[Sleight of Hand]], [[Survival]]
 
 **Starting Equipment**
-- <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_WPN_HUM_Longsword_Adamantine_A.png" height="25" align="top" /> {{ get .loca "hd23a3240g5445g4f23g923fg16b6cb121258" }},
-  <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_ARM_Ketheric_Body_B.png" height="25" align="top" /> {{ get .loca "hb2c30a75g3fb5g4642g92c3gd83694b7b82d" }},
-  <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_ARM_Boots_Metal_B.png" height="25" align="top" /> {{ get .loca "h8c149768gf29fg4699g91d3g67e953236b3d" }},
-  <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_ARM_Gloves_Metal_2.png" height="25" align="top" /> {{ get .loca "h8b40104eg7963g4426gb2efgde604c08d5c6" }}
+- <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_WPN_HUM_Longsword_Adamantine_A.png" height="25" width="25" align="top" /> {{ get .loca "hd23a3240g5445g4f23g923fg16b6cb121258" }},
+  <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_ARM_Ketheric_Body_B.png" height="25" width="25" align="top" /> {{ get .loca "hb2c30a75g3fb5g4642g92c3gd83694b7b82d" }},
+  <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_ARM_Boots_Metal_B.png" height="25" width="25" align="top" /> {{ get .loca "h8c149768gf29fg4699g91d3g67e953236b3d" }},
+  <img src="Icons/Textures/Icons/Icons_Items_2.DDS/Item_ARM_Gloves_Metal_2.png" height="25" width="25" align="top" /> {{ get .loca "h8b40104eg7963g4426gb2efgde604c08d5c6" }}
 
 ### Rune Casting
 
@@ -340,21 +340,21 @@ The Death Knight starter longsword "Runed Soulblade" is a special weapon classif
     <tr>
       <th>
         <div align="center">
-          <img src="images/ClassIcons/BloodDK.png" alt="Blood DK" height=150 />
+          <img src="images/ClassIcons/BloodDK.png" alt="Blood DK" height=150 width="150" />
           <br/>
           [[Blood | Death Knight - Blood]]
         </div>
       </th>
       <th>
         <div align="center">
-        <img src="images/ClassIcons/FrostDK.png" alt="Frost DK" height=150 />
+        <img src="images/ClassIcons/FrostDK.png" alt="Frost DK" height=150 width="150" />
           <br/>
           [[Frost | Death Knight - Frost]]
         </div>
       </th>
       <th>
         <div align="center">
-        <img src="images/ClassIcons/UnholyDK.png" alt="Unholy DK" height=150 />
+        <img src="images/ClassIcons/UnholyDK.png" alt="Unholy DK" height=150 width="150" />
           <br/>
           [[Unholy | Death Knight - Unholy]]
         </div>

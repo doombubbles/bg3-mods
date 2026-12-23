@@ -1,6 +1,6 @@
 # Magician
 
-<img align="right" alt="Magician class icon" height="150" src="images/ClassIcons/Magician.png" />
+<img align="right" alt="Magician class icon" height="150" width="150" src="images/ClassIcons/Magician.png" />
 
 <!-- excerpt: overview -->
 

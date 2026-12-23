@@ -3,7 +3,7 @@
 
 ## Wild Aspect
 
-<img align="right" alt="Wild Aspect icon" height="150" src="Game/ControllerUIIcons/skills_png/Skill_Druid_WildShape.png" />
+<img align="right" alt="Wild Aspect icon" height="150" width="150" src="Game/ControllerUIIcons/skills_png/Skill_Druid_WildShape.png" />
 
 <!-- excerpt: overview -->
 
