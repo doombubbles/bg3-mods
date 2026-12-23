@@ -2,4 +2,4 @@ Version: 1.0.0.0
 Name: TemplateMod
 Author: AUTHOR
 Description: DESCRIPTION
-PublishHandle: 0 # TODO SET THIS TO THE REAL PUBLISHED MOD ID
+PublishHandle: "0" # TODO SET THIS TO THE REAL PUBLISHED MOD ID

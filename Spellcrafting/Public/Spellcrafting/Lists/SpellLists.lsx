@@ -11,6 +11,12 @@
           <attribute id="UUID" type="guid" value="f4c0946e-518b-40a8-8306-74f39058a8a0"/>
         </node>
 
+        <node id="SpellList">
+          <attribute id="Name" type="FixedString" value="Spellblade class spells"/>
+          <attribute id="Spells" type="LSString" value="Shout_SpellbladeBindSpellWeapon"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Subclasses` `Spellblade` `Spells` }}"/>
+        </node>
+
       </children>
     </node>
   </region>

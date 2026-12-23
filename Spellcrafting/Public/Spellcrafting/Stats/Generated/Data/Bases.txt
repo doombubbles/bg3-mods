@@ -6,6 +6,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $sc.Deliveries.Remote.Icon }}
 data "StackId" "SPELLCRAFTER_VARIANT_REFRESH"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 
@@ -14,46 +15,69 @@ data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhea
 {{- $unlocks := dict }}
 {{- range $passive, $deliveries := $deliveryPassives }}
   {{- $ids := list }}
+  {{- $iconDelivery := "" }}
   {{- range $deliveries }}
     {{- $deliverySpells := include "SpellcrafterBaseSpellIds" (list $e .) | splitList ";" | compact }}
-    {{- $ids = concat $ids $deliverySpells }}
+    {{- if $deliverySpells }}
+      {{- $ids = concat $ids $deliverySpells }}
+      {{- if or (not $iconDelivery) (index $sc.Deliveries .).PassiveIcon }}
+        {{- $iconDelivery = . }}
+      {{- end }}
+    {{- end }}
   {{- end }}
   {{- if $ids }}
-    {{- $_ := set $unlocks $passive $ids }}
+    {{- $_ := set $unlocks $passive (dict "Spells" $ids "IconDelivery" $iconDelivery) }}
   {{- end }}
 {{- end }}
-{{- $toggleOn := list (printf "ApplyStatus(SELF,SPELLCRAFTER_BASE_%s,100,-1)" (upper $name)) }}
-{{- $toggleOff := list (printf "RemoveStatus(SELF,SPELLCRAFTER_BASE_%s)" (upper $name)) }}
+{{- $baseStatus := printf "SPELLCRAFTER_BASE_%s" (upper $name) }}
+{{- $grantStatus := printf "SPELLCRAFTER_GRANT_BASE_%s" (upper $name) }}
+{{- $grantCondition := printf "IF(HasStatus('%s',context.Source)):" $baseStatus }}
+{{- $grantFunctors := list }}
+{{- $toggleOff := list (printf "RemoveStatus(SELF,%s)" $baseStatus) }}
 {{- range $passive := keys $unlocks | sortAlpha }}
-  {{- $status := printf "SPELLCRAFTER_BASE_%s_%s" (upper $name) (upper $passive) }}
-  {{- $toggleOn = append $toggleOn (printf "ApplyStatus(SELF,%s,100,-1)" $status) }}
+  {{- $status := printf "%s_%s" $baseStatus (upper $passive) }}
+  {{- $grantFunctors = append $grantFunctors (printf "%sApplyStatus(SELF,%s,100,-1)" $grantCondition $status) }}
   {{- $toggleOff = append $toggleOff (printf "RemoveStatus(SELF,%s)" $status) }}
 {{- end }}
-{{- $toggleOn = append $toggleOn "ApplyStatus(SELF,SPELLCRAFTER_VARIANT_REFRESH,100,0)" }}
+{{- $grantFunctors = append $grantFunctors (print $grantCondition "ApplyStatus(SELF,SPELLCRAFTER_VARIANT_REFRESH,100,0)") }}
 new entry "SpellcrafterBase_{{ $name }}"
 type "PassiveData"
 data "DisplayName" "{{ handle "Bases" $name "ToggleName" }};1"
 data "Description" "{{ handle "Bases" $name "ToggleDescription" }};1"
-{{- if and (gt (int $sc.EffectSurcharge) 0) (not (or $e.NoDamage $e.Heal)) }}
-data "ExtraDescription" "{{ handle "Bases.EffectSurcharge" }};1"
-{{- end }}
 {{- if $e.Heal }}
 data "DescriptionParams" "RegainHitPoints({{ $e.Dice | default $sc.BaseDice }})"
+{{- else if not (or $e.NoDamage $e.Friendly) }}
+data "DescriptionParams" "DealDamage({{ $sc.BaseDice }},{{ $name }})"
+{{- end }}
+{{- if and (gt (int $sc.EffectSurcharge) 0) (not $e.NoDamage) }}
+data "ExtraDescription" "{{ handle "Bases.EffectSurcharge" }};1"
 {{- end }}
 {{- with $e.Mana }}
 data "TooltipUseCosts" "Mana:{{ . }}"
 {{- end }}
 data "Icon" "{{ $e.ToggleIcon }}"
 data "Properties" "IsToggled;ToggledDefaultAddToHotbar{{ if $sc.TemporaryToggles }};Temporary{{ end }}"
-data "ToggleOnFunctors" "{{ join ";" $toggleOn }}"
+data "ToggleOnFunctors" "ApplyStatus(SELF,{{ $baseStatus }},100,-1);ApplyStatus(SELF,{{ $grantStatus }},100,0)"
 data "ToggleOffFunctors" "{{ join ";" $toggleOff }}"
 data "ToggleGroup" "SpellcrafterBase"
 
-new entry "SPELLCRAFTER_BASE_{{ upper $name }}"
+// Defer grants until the previous base's toggle-off has had a chance to remove its spells.
+new entry "{{ $grantStatus }}"
 type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $e.ToggleIcon }}
+data "StackId" "{{ $grantStatus }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnRemoveFunctors" "{{ join ";" $grantFunctors }}"
+
+new entry "{{ $baseStatus }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+{{- include "SpellcrafterDebugIcon" $e.ToggleIcon }}
 data "StackId" "SPELLCRAFTER_BASE_{{ upper $name }}"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "IgnoreResting;DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "StatusGroups" "SG_RemoveOnRespec"
@@ -61,14 +85,16 @@ data "StatusGroups" "SG_RemoveOnRespec"
 {{- /* A base's sub-spell unlocks are split into one status per delivery passive: all in one Boosts went past the
 2048-character limit on stats strings, which crashes the toolkit. */}}
 {{ range $p := keys $unlocks | sortAlpha }}
+{{- $unlock := get $unlocks $p }}
 new entry "SPELLCRAFTER_BASE_{{ upper $name }}_{{ upper $p }}"
 type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" (include "SpellcrafterSpellIcon" (list $unlock.IconDelivery $e)) }}
 data "StackId" "SPELLCRAFTER_BASE_{{ upper $name }}_{{ upper $p }}"
 {{- $boosts := list }}
-{{- range get $unlocks $p }}
+{{- range $unlock.Spells }}
   {{- $boosts = append $boosts (printf "IF(HasPassive('SpellcrafterDelivery_%s',context.Source)):UnlockSpell(%s)" $p .) }}
 {{- end }}
 data "Boosts" "{{ join ";" $boosts }}"

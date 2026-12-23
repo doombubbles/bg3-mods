@@ -181,7 +181,7 @@
     "10" (dict "PassivesAdded" "SpellslingerArcaneRebound_2" "PassivesRemoved" "SpellslingerArcaneRebound")
     "11" (dict "PassivesAdded" "SpellslingerCounterspell_6"))
   "Spellblade" (dict
-    "1" (dict "Boosts" "Proficiency(LightArmor);Proficiency(MartialWeapons)" "PassivesAdded" "SpellcrafterDelivery_Strike;SpellcrafterDelivery_Shoot")
+    "1" (dict "Boosts" "Proficiency(LightArmor);Proficiency(MartialWeapons)" "PassivesAdded" "SpellcrafterDelivery_Strike;SpellcrafterDelivery_Shoot" "Selectors" (printf "AddSpells(%s,,,,AlwaysPrepared)" (uuid "Subclasses" "Spellblade" "Spells")))
     "5" (dict "PassivesAdded" "ExtraAttack;SpellbladeEfficientStrike")
     "10" (dict "PassivesAdded" "SpellbladeEfficientStrike_2" "PassivesRemoved" "SpellbladeEfficientStrike"))
   "Spellwarden" (dict
@@ -196,6 +196,12 @@
 {{- $effectCount := ternary $startingEffects $effectsPerLevel (eq $level 1) }}
 {{- $selectEffects := and (ge $level $firstSubclassEffectLevel) (gt $effectCount 0) }}
 {{- if or $features $selectEffects }}
+{{- $selectors := list }}
+{{- with $features.Selectors }}{{ $selectors = append $selectors . }}{{ end }}
+{{- if $selectEffects }}
+  {{- $effectList := uuid "EffectLists" $subclass $levelKey }}
+  {{- $selectors = append $selectors (printf "SelectPassives(%s,%d,SpellcraftEffects)" $effectList $effectCount) }}
+{{- end }}
 
         <node id="Progression">
           {{- with $features.Boosts }}
@@ -210,8 +216,8 @@
           <attribute id="PassivesRemoved" type="LSString" value="{{ . }}"/>
           {{- end }}
           <attribute id="ProgressionType" type="uint8" value="1"/>
-          {{- if $selectEffects }}
-          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `EffectLists` $subclass $levelKey }},{{ $effectCount }},SpellcraftEffects)"/>
+          {{- if $selectors }}
+          <attribute id="Selectors" type="LSString" value="{{ join `;` $selectors }}"/>
           {{- end }}
           <attribute id="TableUUID" type="guid" value="{{ uuid `Subclasses` $subclass `ProgressionTable` }}"/>
           <attribute id="UUID" type="guid" value="{{ uuid `Subclasses` $subclass `Progression` $levelKey }}"/>

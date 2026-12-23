@@ -2,9 +2,9 @@ import { defineConfig } from 'vite';
 import { createReadStream, statSync } from 'node:fs';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildRoot } from './wiki-build.mjs';
 
 const previewRoot = dirname(fileURLToPath(import.meta.url));
-const wikiPublicRoot = resolve(previewRoot, '..', '..', 'build', 'Wiki');
 const contentTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.gif', 'image/gif'],
@@ -18,7 +18,7 @@ const contentTypes = new Map([
   ['.webp', 'image/webp']
 ]);
 
-function dynamicWikiPublicFiles() {
+function dynamicWikiPublicFiles(wikiPublicRoot, getMarkdown) {
   return {
     name: 'dynamic-wiki-public-files',
     configureServer(server) {
@@ -43,6 +43,20 @@ function dynamicWikiPublicFiles() {
           || isAbsolute(relativePath);
         if (outsidePublicRoot) {
           next();
+          return;
+        }
+
+        if (getMarkdown && extname(filePath).toLowerCase() === '.md') {
+          const markdown = getMarkdown(relativePath);
+          response.setHeader('Cache-Control', 'no-cache');
+          if (markdown === undefined) {
+            response.statusCode = 404;
+            response.end();
+            return;
+          }
+          response.setHeader('Content-Type', contentTypes.get('.md'));
+          response.setHeader('Content-Length', markdown.length);
+          response.end(request.method === 'HEAD' ? undefined : markdown);
           return;
         }
 
@@ -76,18 +90,21 @@ function dynamicWikiPublicFiles() {
   };
 }
 
-export default defineConfig({
-  root: previewRoot,
-  publicDir: wikiPublicRoot,
-  plugins: [dynamicWikiPublicFiles()],
-  server: {
-    port: Number(process.env.PORT ?? 3003),
-    strictPort: true,
-    open: false,
-    watch: {
-      // ProcessTemplates replaces build/Wiki and repopulates every image on each
-      // build. The preview controller sends one full reload after that finishes.
-      ignored: path => path === wikiPublicRoot || path.startsWith(`${wikiPublicRoot}${sep}`)
+export function wikiPreviewConfig({ wikiPublicRoot = buildRoot, getMarkdown } = {}) {
+  return defineConfig({
+    root: previewRoot,
+    publicDir: wikiPublicRoot,
+    plugins: [dynamicWikiPublicFiles(wikiPublicRoot, getMarkdown)],
+    server: {
+      port: Number(process.env.PORT ?? 3003),
+      strictPort: true,
+      open: false,
+      watch: {
+        // The controller reloads the preview after a build succeeds.
+        ignored: path => path === wikiPublicRoot || path.startsWith(`${wikiPublicRoot}${sep}`)
+      }
     }
-  }
-});
+  });
+}
+
+export default wikiPreviewConfig();

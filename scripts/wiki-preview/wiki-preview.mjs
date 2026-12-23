@@ -1,12 +1,12 @@
 import { existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readdir, readFile } from 'node:fs/promises';
+import { extname, join, relative } from 'node:path';
 import { spawn } from 'node:child_process';
 import chokidar from 'chokidar';
-import { buildRoot, buildWiki, root } from './wiki-build.mjs';
+import { buildWiki, previewBuildRoot, root } from './wiki-build.mjs';
 
 const previewRoot = join(root, 'scripts', 'wiki-preview');
 const viteCli = join(previewRoot, 'node_modules', 'vite', 'bin', 'vite.js');
-const viteConfig = join(previewRoot, 'vite.config.mjs');
 const conceptRegistry = join('Wiki', '!wikilinks.yaml');
 const incrementalImageSync = join(root, 'scripts', 'sync-bg3-wiki-images-incremental.sh');
 const imageSyncCommand = process.platform === 'win32'
@@ -32,12 +32,33 @@ if (process.argv.includes('--build')) {
   process.exit(0);
 }
 
-await buildWiki();
+async function buildPreview({ incremental = false } = {}) {
+  await buildWiki({ incremental, outputRoot: previewBuildRoot });
+  // ProcessTemplates clears generated Markdown before writing the next build.
+  // Publish the new pages together only after every file has been written.
+  const files = await readdir(previewBuildRoot, { withFileTypes: true, recursive: true });
+  const pages = new Map(await Promise.all(files
+    .filter(file => file.isFile() && extname(file.name).toLowerCase() === '.md')
+    .map(async file => {
+      const path = join(file.parentPath, file.name);
+      return [relative(previewBuildRoot, path), await readFile(path)];
+    })));
+  if (!pages.has('_Sidebar.md')) throw new Error('Wiki build did not generate _Sidebar.md');
+  return pages;
+}
+
+let markdown = await buildPreview();
 
 const { createServer } = await import('vite');
+const { wikiPreviewConfig } = await import('./vite.config.mjs');
+const previewConfig = wikiPreviewConfig({
+  wikiPublicRoot: previewBuildRoot,
+  getMarkdown: path => markdown.get(path)
+});
 const server = await createServer({
-  configFile: viteConfig,
-  server: { host: '0.0.0.0' }
+  ...previewConfig,
+  configFile: false,
+  server: { ...previewConfig.server, host: '0.0.0.0' }
 });
 await server.listen();
 server.printUrls();
@@ -66,7 +87,7 @@ async function rebuild() {
   }
   building = true;
   try {
-    await buildWiki({ incremental: true });
+    markdown = await buildPreview({ incremental: true });
     server.ws.send({ type: 'full-reload' });
     console.log('Wiki preview reloaded.');
   } catch (error) {
@@ -87,7 +108,7 @@ function runIncrementalImageSync() {
 
     const child = spawn(
       imageSyncCommand,
-      [...imageSyncCommandArgs, incrementalImageSync, relative(root, buildRoot), conceptRegistry],
+      [...imageSyncCommandArgs, incrementalImageSync, relative(root, previewBuildRoot), conceptRegistry],
       { cwd: root, stdio: 'inherit' }
     );
     child.on('error', reject);
@@ -120,8 +141,7 @@ function syncNewImages() {
 const watcher = chokidar.watch(watchPaths, {
   ignoreInitial: true,
   usePolling: process.platform === 'linux',
-  interval: process.platform === 'linux' ? 500 : undefined,
-  ignored: path => path.includes(buildRoot)
+  interval: process.platform === 'linux' ? 500 : undefined
 });
 
 watcher.on('all', (event, path) => {

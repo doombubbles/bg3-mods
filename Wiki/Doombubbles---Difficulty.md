@@ -12,6 +12,8 @@ Initiative die is now a D12
 
 After being healed by a health potion, you must take a [[Short | Short Rest]] or [[Long Rest]] before you can be healed again by one.
 
+NPCs outside player control recover from Potion Sickness after 10 turns.
+
 Explanation: This is an experiment aimed at changing the incentives around "Potion Baths" outside of combat being so strong that they significantly change the rate at which rests are needed.
 
 ## Main Changes
@@ -69,7 +71,7 @@ Level 1
 - ?[[Jump | Enhance Leap]]
 - ?[[Mage Armour]]
 - [[Protection from Evil and Good]]
-
+  
 Level 2
 
 - ?[[Darkvision]]
@@ -81,7 +83,7 @@ Level 2
 - ?[[Web]]
 - ?[[Arcane Lock]]
 - ?[[See Invisibility]]
-
+  
 Level 3
 
 - [[Fly]]
@@ -90,14 +92,14 @@ Level 3
 - [[Protection from Energy]]
 - ?[[Remove Curse]]
 - ?[[Speak with Dead]]
-
+  
 Level 4
 
 - ?[[Dimension Door]]
 - ?[[Stoneskin]]
-
+  
 Level 5
 
 - ?[[Seeming]]
-
+  
 </details>

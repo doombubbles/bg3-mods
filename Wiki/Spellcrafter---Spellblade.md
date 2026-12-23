@@ -24,6 +24,12 @@
 
 - [[Light armour]] and [[Martial weapons]]
 
+![[Game/ControllerUIIcons/skills_png/Action_WeaponBond.png]]
+
+#### {{ loca "Spellcrafting" "Subclasses.Spellblade.BindSpellWeapon.Name" }}
+
+{{ loca "Spellcrafting" "Subclasses.Spellblade.BindSpellWeapon.Description" | linkLocalizedTerms }}
+
 ![[images/ControllerIcons/skills_png/Action_Spellcrafter_Strike_Utility.png]]
 
 #### Strike

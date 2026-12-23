@@ -1,6 +1,6 @@
 # Wiki Preview
 
-This directory contains the local Wiki preview shell. Vite serves the processed Markdown from `build/Wiki`, while remark with its GitHub Flavored Markdown plugin renders pages and `_Sidebar.md` in the browser. GitHub Markdown CSS is the only stylesheet applied to article content.
+This directory contains the local Wiki preview shell. Vite serves the processed Markdown, while remark with its GitHub Flavored Markdown plugin renders pages and `_Sidebar.md` in the browser. GitHub Markdown CSS is the only stylesheet applied to article content.
 
 From the repository root, install the preview dependencies once:
 
@@ -18,16 +18,17 @@ Vite listens on all network interfaces through `--host 0.0.0.0`. Open
 `http://localhost:3003` on this computer or
 `http://<host-lan-address>:3003` from another device. Changes under `Wiki`,
 the documented mod sources, or their rendered localization rebuild
-`build/Wiki`; Vite then reloads the preview automatically.
+`build/WikiPreview`; Vite then reloads the preview automatically. The VS Code
+Process Wiki task and `wiki:build` use `build/Wiki` by default.
 
 The initial build populates the complete Markdown and image tree. While the
 server is running, rebuilds preserve existing static images and copy only new
-ones discovered by the incremental image sync. Generated files under
-`build/Wiki` are ignored while a build is in progress, then the preview sends
-one full-page reload after the completed incremental build.
+ones discovered by the incremental image sync. The preview serves Markdown
+from the last successful build until the next build succeeds. If a rebuild
+fails, its error appears in the terminal and the current preview stays available.
 
 After every rebuild, successful or not, the incremental Wiki image sync runs in
-the background over the rendered `build/Wiki` pages and `Wiki/!wikilinks.yaml`,
+the background over the rendered preview pages and `Wiki/!wikilinks.yaml`,
 so image paths built by templates are found too. Only one image sync runs at a
 time, and preview rebuilds wait for one second of quiet. Newly converted images
 land under `Wiki`, which triggers another rebuild that copies them into the
@@ -45,7 +46,8 @@ This runs `docker compose up -d` using
 `scripts/wiki-preview/compose.yaml`. The service mounts the repository,
 publishes the always-on preview directly to production port 4003, uses the Linux
 ProcessTemplates binary automatically, and polls the bind mount for source
-changes. Open `http://<host-lan-address>:4003` from another device on the local
+changes. It builds into `build/WikiDocker` so it can run alongside the local
+preview. Open `http://<host-lan-address>:4003` from another device on the local
 network. Caddy on `rainbow-jameso` reaches the LAN host at
 `192.168.0.69:4003` and publishes it as `https://bg3.doombubbles.com`. The
 setup does not create a persistent Windows port proxy.
@@ -75,7 +77,8 @@ node scripts/wiki-preview/wiki-description.mjs Spellcrafting
 node scripts/wiki-preview/wiki-description.mjs --all --output-dir build/ModDescriptions
 ```
 
-To update a listing, set
+To use the current live preview output, set `WIKI_PREVIEW_BUILD_DIR` to
+`build/WikiPreview` before running the exporter. To update a listing, set
 `MODIO_ACCESS_TOKEN` to a write-enabled token and run:
 
 ```powershell

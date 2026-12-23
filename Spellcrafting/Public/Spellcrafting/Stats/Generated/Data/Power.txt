@@ -2,11 +2,12 @@
 
 {{ range $i, $p := $sc.Power }}
 {{- $tier := add $i 1 }}
+{{- $icon := printf "Action_Mag_SpellSlotRestoration_%d" $tier }}
 new entry "SpellcrafterPower_{{ $tier }}"
 type "PassiveData"
 data "DisplayName" "{{ handle "Power" (toString $tier) "Name" }};1"
 data "Description" "{{ handle "Power" (toString $tier) "Description" }};1"
-data "Icon" "Action_Mag_SpellSlotRestoration_{{ $tier }}"
+data "Icon" "{{ $icon }}"
 data "Properties" "IsToggled;ToggledDefaultAddToHotbar{{ if $sc.TemporaryToggles }};Temporary{{ end }}"
 data "EnabledConditions" "not SpellcrafterNoDamageBase() or (SpellcrafterUpcastBase() and SpellcrafterUpcastEffectActive({{ $tier }}))"
 data "EnabledContext" "OnStatusApplied;OnStatusRemoved"
@@ -17,8 +18,9 @@ data "ToggleGroup" "SpellcrafterPower"
 new entry "SPELLCRAFTER_POWER_{{ $tier }}"
 type "StatusData"
 data "StatusType" "BOOST"
-data "DisplayName" ""
-data "Description" ""
+data "DisplayName" "{{ handle "Power" (toString $tier) "Name" }};1"
+data "Description" "{{ handle "Power" (toString $tier) "Description" }};1"
+{{- include "SpellcrafterDebugIcon" $icon }}
 data "StackId" "SPELLCRAFTER_POWER_{{ $tier }}"
 data "Passives" "SpellcrafterPower_{{ $tier }}_SaveHalf"
 data "Boosts" "IF(SpellcrafterDamageSpellCheck() and not IsLastConditionRollSuccess(ConditionRollType.ConditionSavingThrow)):DamageBonus({{ $p.Dice }});UnlockSpellVariant(SpellcrafterDamageSpellCheck(),{{ include "ModifyManaCost" $tier }},ModifyTooltipDescription()){{ if include "SpellcrafterUpcastSpellIds" . }};UnlockSpellVariant(SpellcrafterUpcastSpellCheck(),{{ include "ModifyManaCost" $tier }},ModifyTooltipDescription()){{ end }}"

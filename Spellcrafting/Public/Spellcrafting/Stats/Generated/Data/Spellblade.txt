@@ -1,6 +1,24 @@
 {{- $sc := $.Spellcrafter -}}
 {{- $strike := $sc.Deliveries.Strike -}}
 
+new entry "Shout_SpellbladeBindSpellWeapon"
+type "SpellData"
+data "SpellType" "Shout"
+using "Shout_WeaponBond"
+data "SpellProperties" "ApplyEquipmentStatus(MainHand,SPELLBLADE_WEAPON_BOND,100,-1)"
+data "DisplayName" "{{ handle "Subclasses.Spellblade.BindSpellWeapon.Name" }};1"
+data "Description" "{{ handle "Subclasses.Spellblade.BindSpellWeapon.Description" }};0"
+data "TooltipStatusApply" "ApplyStatus(SPELLBLADE_WEAPON_BOND,100,-1)"
+
+new entry "SPELLBLADE_WEAPON_BOND"
+type "StatusData"
+data "StatusType" "BOOST"
+using "WEAPON_BOND"
+data "DisplayName" "{{ handle "Subclasses.Spellblade.BindSpellWeapon.StatusName" }};0"
+data "Description" "{{ handle "Subclasses.Spellblade.BindSpellWeapon.StatusDescription" }};0"
+data "Boosts" "WeaponProperty(Magical);Attribute(InventoryBound);CannotBeDisarmed();ItemReturnToOwner();IF(SpellbladeShouldWeaponBondOverride(context.Source)):WeaponAttackRollAbilityOverride(Intelligence)"
+
+
 // A refund rather than a cost discount, since a negative cost variant doesn't lower the cost in game.
 {{ range $i, $r := $strike.SpellbladeRefunds }}
 new entry "SpellbladeEfficientStrike{{ if $i }}_{{ add $i 1 }}{{ end }}"
@@ -18,6 +36,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $w.Icon }}
 data "StackId" "SPELLBLADE_EFFICIENT_{{ upper $wname }}_SPEND"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "OnRemoveFunctors" "{{ range $b := $sc.ManaBits }}{{ include "SpellcrafterManaRefund" (list $b (printf "SpellbladeRefundBit(%v,%v)" $w.Mana $b)) }};{{ end }}ApplyStatus(SELF,SPELLBLADE_EFFICIENT_STRIKE_USED,100,1)"
@@ -28,5 +47,6 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $strike.Icon }}
 data "StackId" "SPELLBLADE_EFFICIENT_STRIKE_USED"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"

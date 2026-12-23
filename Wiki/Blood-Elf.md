@@ -18,9 +18,10 @@ Currently their only visual difference from High Elves is having natural access 
 ![[Game/ControllerUIIcons/skills_png/Spell_Abjuration_DispelMagic.png]]
 
 ### {{ get .loca "h624846a2g7efcg4bb2g9248g67efc3e8122a" | include "wikify" }}
+{{- $torrentAmount := "[1](# 'Increases to 2 at Level 5, 3 at Level 10')" }}
 
 - Costs 1 [[Action]]
-- {{ getf .loca "hdf6fe348gc9dcg4ac6gad33gd98e74002045" "[1](# 'Increases to 2 at Level 5, 3 at Level 10')" | include "wikify" }}
+- {{ getf .loca "hdf6fe348gc9dcg4ac6gad33gd98e74002045" $torrentAmount | include "wikify" }}
 - Usable once per long rest.
-- {{ get .loca "h2915b6c3g2a0bg4af0gae19g12ce699d7fbb" | include "wikify" }}
+- {{ getf .loca "h2915b6c3g2a0bg4af0gae19g12ce699d7fbb" $torrentAmount | include "wikify" }}
 - If the WoWDeathKnight mod is installed, also affects [[Blood Runes]], [[Frost Runes]], and [[Unholy Runes]]

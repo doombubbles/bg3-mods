@@ -27,11 +27,12 @@ data "ExtraDescription" "{{ handle "Effects.SelfOnly" }};1"
 {{- end }}
 data "Icon" "{{ $fx.ToggleIcon }}"
 data "Properties" "IsToggled;ToggledDefaultAddToHotbar{{ if $sc.TemporaryToggles }};Temporary{{ end }}"
-{{- $boosts := list }}
+{{- $effectModifiers := list "ModifyTooltipDescription()" }}
 {{- if gt (int $fx.Mana) 0 }}
 data "TooltipUseCosts" "Mana:{{ $fx.Mana }}"
-{{- $boosts = append $boosts (printf "UnlockSpellVariant(SpellcrafterSpellCheck(),%s,ModifyTooltipDescription())" (include "ModifyManaCost" $fx.Mana)) }}
+  {{- $effectModifiers = prepend $effectModifiers (include "ModifyManaCost" $fx.Mana) }}
 {{- end }}
+{{- $boosts := list (printf "UnlockSpellVariant(SpellcrafterSpellCheck(),%s)" (join "," $effectModifiers)) }}
 {{- if eq $fx.Target "Ally" }}
   {{- $sharedBlessings := list }}
   {{- range $i, $cap := $sc.SharedBlessingsManaCaps }}
@@ -41,13 +42,13 @@ data "TooltipUseCosts" "Mana:{{ $fx.Mana }}"
     {{- end }}
   {{- end }}
   {{- if $sharedBlessings }}
-    {{- $boosts = append $boosts (printf "IF(%s):UnlockSpellVariant(SpellcrafterWillingTargetSpellCheck(),ModifyNumberOfTargets(AdditiveBase,1,false),ModifyTooltipDescription())" (join " or " $sharedBlessings)) }}
+    {{- $boosts = append $boosts (printf "IF(%s):UnlockSpellVariant(SpellcrafterWillingTargetSpellCheck(),ModifyNumberOfTargets(AdditiveBase,1,false))" (join " or " $sharedBlessings)) }}
   {{- end }}
 {{- end }}
 {{- /* EffectSurcharge is charged once per spell, so with split groups Ally effects only add it while no Enemy effect is on. */}}
 {{- if gt (int $sc.EffectSurcharge) 0 }}
-{{- $check := ternary "SpellcrafterAllyEffectSurchargeSpellCheck()" "SpellcrafterSurchargeSpellCheck()" (and $sc.SplitEffectGroups (eq $fx.Target "Ally")) }}
-{{- $boosts = append $boosts (printf "UnlockSpellVariant(%s,%s,ModifyTooltipDescription())" $check (include "ModifyManaCost" $sc.EffectSurcharge)) }}
+{{- $check := ternary "SpellcrafterAllyEffectSurchargeSpellCheck()" "SpellcrafterDamageSpellCheck()" (and $sc.SplitEffectGroups (eq $fx.Target "Ally")) }}
+{{- $boosts = append $boosts (printf "UnlockSpellVariant(%s,%s)" $check (include "ModifyManaCost" $sc.EffectSurcharge)) }}
 {{- end }}
 data "ToggleOnFunctors" "ApplyStatus(SELF,SPELLCRAFTER_EFFECT_{{ $id }},100,-1)"
 data "ToggleOffFunctors" "RemoveStatus(SELF,SPELLCRAFTER_EFFECT_{{ $id }})"
@@ -56,8 +57,9 @@ data "ToggleGroup" "SpellcrafterEffect{{ if $sc.SplitEffectGroups }}{{ $fx.Targe
 new entry "SPELLCRAFTER_EFFECT_{{ $id }}"
 type "StatusData"
 data "StatusType" "BOOST"
-data "DisplayName" ""
-data "Description" ""
+data "DisplayName" "{{ handle "Effects" $fx.Name "ToggleName" }};1"
+data "Description" "{{ handle "Effects" $fx.Name "ToggleDescription" }};1"
+{{- include "SpellcrafterDebugIcon" $fx.ToggleIcon }}
 data "StackId" "SPELLCRAFTER_EFFECT_{{ $id }}"
 data "Passives" "SpellcrafterEffect_{{ $fx.Name }}_Apply"
 data "Boosts" "{{ join ";" $boosts }}"
@@ -114,6 +116,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $fx.ToggleIcon }}
 data "StackId" "SPELLCRAFTER_EFFECT_VFX_{{ $id }}"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "ApplyEffect" "{{ . }}"
@@ -137,6 +140,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $fx.ToggleIcon }}
 data "StackId" "SPELLCRAFTER_FOCUSED_{{ $id }}_{{ $t.Id }}"
 data "TickType" "{{ $t.Tick }}"
 data "TickFunctors" "IF(SpellcrafterFocusEnded('SPELLCRAFTER_FOCUSING_{{ $id }}')):RemoveStatus(SPELLCRAFTER_FOCUSED_{{ $id }}_OWNER_START)"

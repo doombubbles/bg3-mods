@@ -1,11 +1,13 @@
 {{- $sc := $.Spellcrafter -}}
 {{- $focus := $sc.Focus -}}
+{{- $focusIcon := "PassiveFeature_IronMind" -}}
+{{- $endIcon := "PassiveFeature_MageSlayer_BreakConcentration" -}}
 
 new entry "SpellcrafterFocus"
 type "PassiveData"
 data "DisplayName" "{{ handle "Focus.ToggleName" }};1"
 data "Description" "{{ handle "Focus.ToggleDescription" }};1"
-data "Icon" "PassiveFeature_IronMind"
+data "Icon" "{{ $focusIcon }}"
 data "Properties" "IsToggled;ToggledDefaultAddToHotbar{{ if $sc.TemporaryToggles }};Temporary{{ end }}"
 data "TooltipUseCosts" "Mana:{{ $focus.Mana }}"
 data "EnabledConditions" "SpellcrafterFocusableEffectActive()"
@@ -16,8 +18,9 @@ data "ToggleOffFunctors" "RemoveStatus(SELF,SPELLCRAFTER_FOCUS)"
 new entry "SPELLCRAFTER_FOCUS"
 type "StatusData"
 data "StatusType" "BOOST"
-data "DisplayName" ""
-data "Description" ""
+data "DisplayName" "{{ handle "Focus.ToggleName" }};1"
+data "Description" "{{ handle "Focus.DeliveryDescription" }};0"
+{{- include "SpellcrafterDebugIcon" $focusIcon }}
 data "StackId" "SPELLCRAFTER_FOCUS"
 data "Boosts" "UnlockSpellVariant(SpellcrafterSpellCheck(),{{ include "ModifyManaCost" $focus.Mana }},ModifyTooltipDescription())"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "IgnoreResting;DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
@@ -30,6 +33,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $endIcon }}
 data "StackId" "SPELLCRAFTER_FOCUS_BREAK"
 data "TickType" "EndTurn"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
@@ -41,6 +45,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $endIcon }}
 data "StackId" "SPELLCRAFTER_FOCUS_END"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 
@@ -50,13 +55,13 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $endIcon }}
 data "StackId" "SPELLCRAFTER_FOCUSING{{ . }}"
 data "StackPriority" "1"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 {{ end }}
 
 {{- $endRadius := 50 }}
-{{- $endIcon := "PassiveFeature_MageSlayer_BreakConcentration" }}
 // A spell cast without any animation fails (MissingAnimations); this is Shout_ProduceFlame_Dismiss's.
 {{- $endAnimation := "dd86aa43-8189-4d9f-9a5c-454b5fe4a197,,;,,;c0513845-6e0e-42e8-9a8c-baa5e2b6ead6,,;fbf20742-9dbf-475b-9ff5-42e4b08064ad,,;cc5b0caf-3ed1-4711-a50d-11dc3f1fdc6a,,;,,;1715b877-4512-472e-9bd0-fd568a112e90,,;,,;,," }}
 
@@ -68,7 +73,7 @@ data "SpellSchool" "Enchantment"
 data "AreaRadius" "{{ $endRadius }}"
 data "SpellProperties" "ApplyStatus(SELF,SPELLCRAFTER_FOCUS_BREAK,100,1)"
 data "SpellSuccess" "ApplyStatus(SPELLCRAFTER_FOCUS_END,100,1);RemoveStatus(SPELLCRAFTER_FOCUS_END)"
-data "TargetConditions" "SpellcrafterFocusedBy()"
+data "TargetConditions" "Self() or SpellcrafterFocusedBy()"
 data "Icon" "{{ $endIcon }}"
 data "SpellAnimation" "{{ $endAnimation }}"
 data "DisplayName" "{{ handle "Focus.EndName" }};1"

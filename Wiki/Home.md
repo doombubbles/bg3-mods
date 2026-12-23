@@ -2,6 +2,7 @@
 
 This Wiki documents the features and balance changes in my Baldur's Gate 3 mods.
 
+- [[Spellcrafting | Spellcrafter]]
 - [[WoW Death Knight | Death-Knight]]
 - [[WoW Subclasses]]
 - [[DoombubblesTweaks additions | New-Items]] and [[changes | Item-Changes]]

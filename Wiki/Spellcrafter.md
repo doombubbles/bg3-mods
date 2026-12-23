@@ -6,6 +6,7 @@
 {{- $startingEffects := int $sc.StartingEffects -}}
 {{- $effectsPerLevel := int $sc.EffectsPerLevel -}}
 {{- $capPeriod := ternary "Turn" "Spell" $sc.LimitManaPerTurn }}
+{{- $powerNames := list "I" "II" "III" "IV" "V" "VI" }}
 
 **Spellcrafter** is a new class added by the Spellcrafting mod. Instead of getting [[Spell Slots]] and learning normal spells, Spellcrafters get a pool of [[Mana]] to spend on customized spells that they assemble at the moment of casting. Crafted spells have 3 main components: a [[Spellcraft Base | Spellcraft-Bases]] that sets its damage type and/or saving throw, a [[Spellcraft Delivery | Spellcraft-Deliveries]] that sets its range / targets / area / etc., and optionally a [[Spellcraft Effect | Spellcraft-Effects]] to apply a status condition. Spellcrafters use Intelligence for their casting.
 
@@ -33,17 +34,17 @@ The Spellcrafter subclasses are:
 </span>
 
 {{- $features := dict
-  "1" "[[Spellcrafting | #spellcrafting]], [[Spellcraft Power I | #spellcraft-power]], [[Spellcraft Focus]], [[Choose a subclass | #level-1]]"
+  "1" "[[Spellcrafting | #spellcrafting]], [[Spellcraft Power I]], [[Spellcraft Focus]], [[Choose a subclass | #level-1]]"
   "2" "-"
-  "3" "[[Spellcraft Power II | #spellcraft-power]]"
+  "3" "[[Spellcraft Power II]]"
   "4" "[[Feat]]"
-  "5" (printf "[[Spellcraft Power III | #spellcraft-power]], [[%s]], [[Subclass Feature | #level-5]]" (loca "Spellcrafting" "Dice.2.Name"))
+  "5" (printf "[[Spellcraft Power III]], [[%s]], [[Subclass Feature | #level-5]]" (loca "Spellcrafting" "Dice.2.Name"))
   "6" "-"
-  "7" "[[Spellcraft Power IV | #spellcraft-power]]"
+  "7" "[[Spellcraft Power IV]]"
   "8" "[[Feat]]"
-  "9" "[[Spellcraft Power V | #spellcraft-power]]"
+  "9" "[[Spellcraft Power V]]"
   "10" (printf "[[%s]], [[Subclass Feature | #level-10]]" (loca "Spellcrafting" "Dice.3.Name"))
-  "11" "[[Spellcraft Power VI | #spellcraft-power]]"
+  "11" "[[Spellcraft Power VI]]"
   "12" "[[Feat]]"
 }}
 
@@ -118,7 +119,7 @@ Spellcrafters learn Spellcraft components and assemble individual spells when ca
 - **[[Spellcraft Power]]** toggles spend extra Mana to increase damage or healing, or to apply a stronger version of an effect.
 - **[[Spellcraft Focus]]** is a passive toggle that makes your spell effects last much longer for {{ $sc.Focus.Mana }} extra Mana. You can maintain only one focused effect at a time through a status similar to Concentration.
 
-Your crafted spells cost the delivery's Mana plus the extra Mana for every toggle that's on. Choosing to both deal damage and apply a harmful effect in the same spell costs {{ $sc.EffectSurcharge }} extra Mana.
+Your crafted spells cost the delivery's Mana plus the extra Mana for every toggle that's on. {{ loca "Spellcrafting" "Bases.EffectSurcharge" | linkLocalizedTerms }}
 
 ![[Game/ActionResources_c/Icons/ArcaneRecoveryPoint.png]]
 
@@ -146,7 +147,7 @@ Most deliveries deal {{ (index $dice 0).Dice }} of their base's damage, increasi
 {{ loca "Spellcrafting" "Dice.Description" (index $dice $i).Dice $d.Dice | linkLocalizedTerms }}
 {{- end }}
 
-![[Game/ControllerUIIcons/skills_png/Skill_Sorcerer_Passive_Metamagic_HeightenedSpell.png]]
+![[Game/ControllerUIIcons/skills_png/Action_Mag_SpellSlotRestoration.png]]
 
 #### Spellcraft Power
 
@@ -155,7 +156,8 @@ Each Spellcraft Power tier is a separate toggle that adds damage or healing dice
 | Tier | Gained at Level | Extra Mana | Extra Damage or Healing |
 | ---- | --------------- | ---------- | ----------------------- |
 {{- range $i, $p := $sc.Power }}
-| {{ index (list "I" "II" "III" "IV" "V" "VI") $i }} | {{ add 1 (mul 2 $i) }} | {{ add 1 $i }} | {{ $p.Dice }} |
+{{- $name := index $powerNames $i }}
+| [[{{ $name }} | #spellcraft-power-{{ lower $name }}]] | {{ add 1 (mul 2 $i) }} | {{ add 1 $i }} | {{ $p.Dice }} |
 {{- end }}
 
 ![[Game/ControllerUIIcons/skills_png/PassiveFeature_IronMind.png]]
@@ -192,7 +194,11 @@ Each Spellcraft Power tier is a separate toggle that adds damage or healing dice
 
 #### Toggles
 
-- Gain the [[Spellcraft Power I | #spellcraft-power]] and [[Spellcraft Focus]] toggles.
+![[Game/ControllerUIIcons/skills_png/Action_Mag_SpellSlotRestoration_1.png]]
+
+##### Spellcraft Power I
+
+- Gain the [Spellcraft Power I](#spellcraft-power) and [[Spellcraft Focus]] toggles.
 
 #### Select a subclass
 
@@ -290,7 +296,7 @@ Each Spellcraft Power tier is a separate toggle that adds damage or healing dice
 - Choose {{ $effectsPerLevel }} additional [[Spellcraft Effect{{ if ne $effectsPerLevel 1 }}s{{ end }} | Spellcraft-Effects]] to learn.
 {{- $newEffects := list }}
 {{- range $sc.Effects }}
-  {{- if and (eq (int .Level) $level) (or (not (hasKey . "Subclasses")) .Subclasses) }}
+  {{- if and (eq (int (include "spellcraftEffectUnlockLevel" .)) $level) (or (not (hasKey . "Subclasses")) .Subclasses) }}
     {{- $name := loca "Spellcrafting" (printf "Effects.%s.ToggleName" .Name) }}
     {{- $newEffects = append $newEffects (printf "[[%s | %s]]" (trimPrefix "Spellcraft Effect: " $name) $name) }}
   {{- end }}
@@ -300,12 +306,14 @@ Each Spellcraft Power tier is a separate toggle that adds damage or healing dice
 {{- end }}
 {{- end }}
 {{- if eq (mod $level 2) 1 }}
-
-#### Spellcraft Power {{ index (list "I" "II" "III" "IV" "V" "VI") (div (sub $level 1) 2) }}
 {{- $tier := div (sub $level 1) 2 }}
-{{- $name := index (list "I" "II" "III" "IV" "V" "VI") $tier }}
+{{- $name := index $powerNames $tier }}
 
-- Gain the [[Spellcraft Power {{ $name }} | #spellcraft-power]] toggle, adding {{ (index $sc.Power $tier).Dice }} damage or healing for {{ add 1 $tier }} extra Mana.
+![[Game/ControllerUIIcons/skills_png/Action_Mag_SpellSlotRestoration_{{ add 1 $tier }}.png]]
+
+#### Spellcraft Power {{ $name }}
+
+- Gain the [Spellcraft Power {{ $name }}](#spellcraft-power) toggle, adding {{ (index $sc.Power $tier).Dice }} damage or healing for {{ add 1 $tier }} extra Mana.
 {{- end }}
 {{- range $i, $d := rest $sc.DiceLevels }}{{ if eq (int $d.Level) $level }}
 

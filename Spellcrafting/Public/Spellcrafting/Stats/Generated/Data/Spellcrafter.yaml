@@ -50,6 +50,9 @@ Bases:
         PrepareEffect: 2fa6b127-6f8a-4150-8be6-6f62b7a85911
         CastEffect: d2ef6b50-243f-478d-85c6-892086a1477e
   - Name: Fire
+    DamageEffects:
+      - "GROUND:SurfaceChange(Ignite)"
+      - "GROUND:SurfaceChange(Melt)"
     Save: Dexterity
     ToggleIcon: GenericIcon_DamageType_Fire
     Spells:
@@ -78,6 +81,10 @@ Bases:
         CastSound: Spell_Cast_Buff_HellishRebukeTrigger_L1to3
         HitAnimationType: MagicalDamage_External
   - Name: Cold
+    DamageEffects:
+      - "GROUND:SurfaceChange(Freeze)"
+      - "GROUND:SurfaceChange(Douse)"
+      - "TARGET:RemoveStatus(BURNING)"
     Save: Constitution
     ToggleIcon: GenericIcon_DamageType_Cold
     Spells:
@@ -97,6 +104,8 @@ Bases:
         CastSound: Spell_Cast_Damage_Ice_RayOfFrost_L0
         TargetSound: Spell_Impact_Damage_Ice_ConeOfCold_L4to5
   - Name: Lightning
+    DamageEffects:
+      - "GROUND:SurfaceChange(Electrify)"
     Save: Dexterity
     ToggleIcon: GenericIcon_DamageType_Lightning
     Spells:
@@ -363,6 +372,20 @@ Bases:
         CastEffect: ce5a1256-d5c8-45b5-98fc-ee9a16e3673c
         TargetEffect: d16a93f4-ddb5-4175-9b3f-22eced19ff02
 
+WeaponImpact:
+  Sound: Spell_Impact_Damage_Radiant_DivineSmite_L1to3
+  Effects:
+    Acid: 7d815feb-075b-4c56-a9bb-a55c24a3e0c8
+    Cold: fbf84ffe-13e0-4cdc-90f3-eed60846148d
+    Fire: 23ebafcb-e11c-4f9a-a4b2-e10396ea11cc
+    Force: 38e81436-b403-4c8b-abe3-616e5600016e
+    Lightning: 1ba77ac8-14d4-4ffd-a566-4bf1ad096a80
+    Necrotic: 366b5ab6-8280-44fa-84b0-56ef89216d08
+    Poison: 168df269-f2d3-4cf7-8e79-113b146d9bb3
+    Psychic: 9ef115db-4a1d-4846-b286-3364cd5fdc28
+    Radiant: 5e94d23c-0377-418f-8fc0-6358dee7cdce
+    Thunder: 89dc7308-3fae-44e3-8333-d8307efec4a7
+
 Deliveries:
   Bolt:
     Passive: BoltAndBeam
@@ -578,16 +601,14 @@ Effects:
     Mana: 1
     Level: 1
     Status: POISONED
-    FocusDuration: 2
     Target: Enemy
-    ToggleIcon: "Spell_Evocation_ChromaticOrb_Poison"
+    ToggleIcon: Status_Poisoned
   - Name: Burning
     Mana: 0
     Level: 1
     Status: BURNING
-    FocusDuration: 2
     Target: Enemy
-    ToggleIcon: "Spell_Evocation_ChromaticOrb_Fire"
+    ToggleIcon: Status_Burning
   - Name: Bane
     Mana: 0
     Level: 1
@@ -605,7 +626,6 @@ Effects:
     Mana: 0
     Level: 1
     Status: CHILL_TOUCH
-    FocusDuration: 1
     Target: Enemy
     ApplyEffect: 8502b53e-d2d7-4ec5-aa3b-e85f3be86991
     ToggleIcon: Spell_Necromancy_ChillTouch
@@ -613,31 +633,28 @@ Effects:
     Mana: 0
     Level: 1
     Status: SHOCKING_GRASP
-    FocusDuration: 1
     Target: Enemy
     ToggleIcon: Spell_Evocation_ShockingGrasp
   - Name: Wet
     Mana: 0
     Level: 1
     Status: WET
-    FocusDuration: 3
     Target: Enemy
-    ToggleIcon: Spell_Transmutation_CreateWater
+    ToggleIcon: Status_Wet
   - Name: Frightened
     Mana: 1
     Level: 1
     Status: FRIGHTENED
-    FocusDuration: 2
     Target: Enemy
     ApplyEffect: 7217d9c4-6a37-461e-856c-a936aefa313e
-    ToggleIcon: Spell_Enchantment_DissonantWhispers
+    ToggleIcon: Status_Frightened
   - Name: Prone
     Mana: 1
     Level: 1
     Status: PRONE
     FocusDuration: 2
     Target: Enemy
-    ToggleIcon: Spell_Evocation_ThunderousSmite
+    ToggleIcon: Status_Prone
   - Name: ShieldOfFaith
     Mana: 2
     Level: 1
@@ -650,18 +667,16 @@ Effects:
     Mana: 0
     Level: 1
     Status: BLADE_WARD
-    FocusDuration: 2
     Target: Ally
     SelfOnly: true
     ToggleIcon: Spell_Abjuration_BladeWard
-  # Disabled for now.
-  # - Name: Longstrider
-  #   Mana: 0
-  #   Level: 1
-  #   Status: LONGSTRIDER
-  #   Duration: -1
-  #   Target: Ally
-  #   ToggleIcon: Spell_Transmutation_Longstrider
+  - Name: Longstrider
+    Mana: 0
+    Level: 1
+    Status: LONGSTRIDER
+    Duration: -1
+    Target: Ally
+    ToggleIcon: Spell_Transmutation_Longstrider
   - Name: Sanctuary
     Mana: 2
     Level: 1
@@ -671,11 +686,11 @@ Effects:
     Condition: "not HasStatus('SANCTUARY_BLOCK')"
     ToggleIcon: Spell_Abjuration_Sanctuary
   - Name: DivineFavor
-    Mana: 2
+    Mana: 0
     Level: 1
     Subclasses: [Spellblade, Spellwarden]
     Status: DIVINE_FAVOR
-    FocusDuration: 3
+    # FocusDuration: 3
     Target: Ally
     SelfOnly: true
     ToggleIcon: Spell_Evocation_DivineFavor
@@ -736,7 +751,7 @@ Effects:
     Mana: 3
     Level: 3
     Status: CROWN_OF_MADNESS
-    FocusDuration: 3
+    # FocusDuration: 3
     Target: Enemy
     Condition: Tagged('HUMANOID') and not Tagged('UNDEAD')
     ToggleIcon: "Spell_Enchantment_CrownOfMadness"
@@ -752,7 +767,7 @@ Effects:
     Mana: 2
     Level: 3
     Status: ACID_ARROW
-    FocusDuration: 1
+    # FocusDuration: 1
     Target: Enemy
     ApplyEffect: 7217d9c4-6a37-461e-856c-a936aefa313e
     ToggleIcon: Spell_Evocation_MelfsAcidArrow
@@ -830,14 +845,14 @@ Effects:
     Mana: 2
     Level: 5
     Status: FEARED
-    FocusDuration: 2
+    # FocusDuration: 2
     Target: Enemy
     ToggleIcon: Spell_Illusion_Fear
   - Name: Confusion
     Mana: 3
     Level: 7
     Status: CONFUSION
-    FocusDuration: 3
+    # FocusDuration: 3
     Target: Enemy
     ToggleIcon: Spell_Enchantment_Confusion
   - Name: Fly
@@ -890,19 +905,19 @@ Effects:
   #   Condition: "not IsImmuneToStatus('SG_Charmed')"
   #   ToggleIcon: Spell_OttosIrresistibleDance
   - Name: Sleeping
-    Mana: 1
+    Mana: 1 # TODO maybe should be 2 mana?
     Level: 1
     Status: SLEEP
-    FocusDuration: 2
+    # FocusDuration: 2
     Target: Enemy
     Condition: "not Tagged('UNDEAD')"
-    ToggleIcon: Spell_Enchantment_Sleep
+    ToggleIcon: Status_Sleep
   - Name: CompelledDuel
     Mana: 2
     Level: 1
     Subclasses: [Spellblade, Spellwarden]
     Status: COMPELLED_DUEL
-    FocusDuration: 3
+    # FocusDuration: 3
     Target: Enemy
     NoGlyph: true
     ToggleIcon: Spell_Enchantment_CompelledDuel

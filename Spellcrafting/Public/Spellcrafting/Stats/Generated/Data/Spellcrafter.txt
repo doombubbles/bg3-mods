@@ -28,15 +28,16 @@ data "StatsFunctorContext" "OnCreate;OnLongRest;OnShortRest;OnCastResolved;OnAct
 data "StatsFunctors" "{{ join ";" $sync }};"
 {{- end }}
 
-// The tutorial's restoration and Potion of Greater Restoration act as a long rest, which is when Mana refills.
+// Restoration stations remove TUT_RESTORATION after restoring the character.
 new entry "SpellcrafterManaRestoration"
 type "PassiveData"
 data "DisplayName" ""
 data "Description" ""
 data "Properties" "IsHidden"
-data "StatsFunctorContext" "OnStatusApplied"
-data "Conditions" "StatusId('TUT_RESTORATION') or StatusId('ALCH_POTION_REST_SLEEP_GREATER_RESTORATION')"
-data "StatsFunctors" "RestoreResource(Mana,100%,0)"
+data "StatsFunctorContext" "OnStatusApplied;OnStatusRemoved"
+data "Conditions" "(context.HasContextFlag(StatsFunctorContext.OnStatusRemoved) and StatusId('TUT_RESTORATION')) or (context.HasContextFlag(StatsFunctorContext.OnStatusApplied) and (StatusId('ALCH_POTION_REST_SLEEP_GREATER_RESTORATION') or StatusId('ARCANE_TORRENT')))"
+// Match the ArcaneTorrent level map from WoWSubclasses without requiring the mod.
+data "StatsFunctors" "IF(not StatusId('ARCANE_TORRENT')):RestoreResource(Mana,100%,0);IF(StatusId('ARCANE_TORRENT') and not CharacterLevelGreaterThan(4)):RestoreResource(Mana,1,0);IF(StatusId('ARCANE_TORRENT') and CharacterLevelGreaterThan(4) and not CharacterLevelGreaterThan(9)):RestoreResource(Mana,2,0);IF(StatusId('ARCANE_TORRENT') and CharacterLevelGreaterThan(9)):RestoreResource(Mana,3,0)"
 
 // Applied for 1 turn, since a 0-turn status on a non-hostile target doesn't trigger the caster's OnStatusApply effect
 // passives; each passive removes it once it has fired.
@@ -45,6 +46,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $sc.Deliveries.Remote.Icon }}
 data "StackId" "SPELLCRAFTER_SPELL_HIT"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 
@@ -54,6 +56,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" "Action_Spellcrafter_Remote_Control" }}
 data "StackId" "SPELLCRAFTER_DEBUG_APPLY_FIRED"
 {{- end }}
 
@@ -62,6 +65,7 @@ type "StatusData"
 data "StatusType" "EFFECT"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" "Passive_Spellcrafter_Willing" }}
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "StatusEffect" "7217d9c4-6a37-461e-856c-a936aefa313e"
 
@@ -73,6 +77,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $w.Icon }}
 data "StackId" "SPELLCRAFTER_{{ upper $wname }}_REFUND"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "OnRemoveFunctors" "{{ range $i, $b := $sc.ManaBits }}{{ if $i }};{{ end }}{{ include "SpellcrafterManaRefund" (list $b (printf "SpellcrafterRefundBit(%d,%v)" (int ($w.Mana | default 0)) $b)) }}{{ end }}"
@@ -85,6 +90,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" "Action_Mag_SpellSlotRestoration_1" }}
 data "StackId" "SPELLCRAFTER_RANGED_MISS_REFUND_{{ $bit }}"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "OnRemoveFunctors" "{{ include "SpellcrafterManaRefund" (list $bit) }}"

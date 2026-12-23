@@ -1,4 +1,4 @@
-# **[[View the Full Wiki Here | Home]]**
+# **[[View the Full Wiki Here | Death-Knight]]**
 
 {{ $page := tpl (readFile "Wiki/Death-Knight.md") $ }}
 

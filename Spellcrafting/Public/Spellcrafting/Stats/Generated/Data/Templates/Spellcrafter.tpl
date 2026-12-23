@@ -3,6 +3,17 @@
 Mana:{{.}};MaxManaPerSpell:{{.}}
 {{- end -}}
 
+{{- define "SpellcrafterContainerCosts" -}}
+{{- $mana := int .Mana -}}
+{{- with .Sizes -}}
+  {{- $mana = int (first .).Mana -}}
+  {{- range rest . -}}
+    {{- $mana = min $mana (int .Mana) -}}
+  {{- end -}}
+{{- end -}}
+ActionPoint:1;{{ include "ManaCost" $mana }}
+{{- end -}}
+
 {{- define "ModifyManaCost" -}}
 ModifyUseCosts(Add,Mana,{{.}},0),ModifyUseCosts(Add,MaxManaPerSpell,{{.}},0)
 {{- end -}}
@@ -22,7 +33,7 @@ RestoreResource(SELF,{{ $resource }},{{ $amount }},0)
 
 {{- define "SpellcrafterEffectMissRefund" -}}
 {{- $sc := index (rootValues) "Spellcrafter" -}}
-{{- $surcharge := not (or .NoDamage .Heal) -}}
+{{- $surcharge := not .NoDamage -}}
 {{ range $i, $bit := $sc.ManaBits }}{{ if $i }};{{ end }}IF(SpellcrafterEffectRefundBit({{ $surcharge }},{{ $bit }})):ApplyStatus(SELF,SPELLCRAFTER_RANGED_MISS_REFUND_{{ $bit }},100,0){{ end }}
 {{- end -}}
 
@@ -43,6 +54,12 @@ Action_Spellcrafter_{{ index . 0 }}_{{ $b.IconPalette | default $b.Name }}
 RegainHitPoints({{ .Dice | default $sc.BaseDice }}){{ range $i, $p := $sc.Power }};IF(HasStatus('SPELLCRAFTER_POWER_{{ add $i 1 }}',context.Source)):RegainHitPoints({{ $p.Dice }}){{ end }}
 {{- end -}}
 
+{{- define "SpellcrafterDebugIcon" -}}
+{{- if (rootValues).Spellcrafter.DebugStatuses }}
+data "Icon" "{{ . }}"
+{{- end -}}
+{{- end -}}
+
 // Takes a StatusPropertyFlags string; DebugStatuses drops the flags that hide internal statuses.
 {{- define "SpellcrafterStatusFlags" -}}
 {{- if (index (rootValues) "Spellcrafter").DebugStatuses -}}
@@ -50,6 +67,12 @@ RegainHitPoints({{ .Dice | default $sc.BaseDice }}){{ range $i, $p := $sc.Power 
 {{ join ";" $out }}
 {{- else -}}
 {{ . }}
+{{- end -}}
+{{- end -}}
+
+{{- define "SpellcrafterDamageProperties" -}}
+{{- if not (or .NoDamage .Friendly) -}}
+{{- join ";" (.DamageEffects | default list) -}}
 {{- end -}}
 {{- end -}}
 
@@ -152,7 +175,7 @@ RegainHitPoints({{ .Dice | default $sc.BaseDice }}){{ range $i, $p := $sc.Power 
 {{ $out | uniq | sortAlpha | join ";" }}
 {{- end -}}
 
-// Keep the base class selector until a restricted effect enters the cumulative lists.
+// Use subclass selectors from the first level with a configured subclass restriction.
 {{- define "SpellcrafterFirstSubclassEffectLevel" -}}
 {{- $firstLevel := 256 -}}
 {{- range .Effects -}}
@@ -172,7 +195,7 @@ RegainHitPoints({{ .Dice | default $sc.BaseDice }}){{ range $i, $p := $sc.Power 
 {{- $firstLevel -}}
 {{- end -}}
 
-// ModifyTooltipDescription does not substitute DescriptionParams from passives.
+// ModifyTooltipDescription uses this text without substituting DescriptionParams.
 {{- define "SpellcrafterEffectLoca" -}}
 {{- $sc := index (rootValues) "Spellcrafter" -}}
 {{- $name := . -}}

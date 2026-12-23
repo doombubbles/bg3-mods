@@ -15,21 +15,23 @@
     "Id" (print "SPELLCRAFTER_GLYPH_DICE_" (add $i 1))
     "Cond" (join " and " $levelCheck | default "true")
     "Stack" "SPELLCRAFTER_GLYPH_DICE"
+    "Icon" $g.Icon
   ) }}
 {{- end }}
 
-{{- $snapshot = append $snapshot (dict "Id" "SPELLCRAFTER_GLYPH_POWER_0" "Cond" "not SpellcrafterPowered()" "Stack" "SPELLCRAFTER_GLYPH_POWER") }}
+{{- $snapshot = append $snapshot (dict "Id" "SPELLCRAFTER_GLYPH_POWER_0" "Cond" "not SpellcrafterPowered()" "Stack" "SPELLCRAFTER_GLYPH_POWER" "Icon" $g.Icon) }}
 {{- range $i, $_ := $sc.Power }}
   {{- $tier := add $i 1 }}
   {{- $snapshot = append $snapshot (dict
     "Id" (print "SPELLCRAFTER_GLYPH_POWER_" $tier)
     "Cond" (printf "HasStatus('SPELLCRAFTER_POWER_%d',context.Source)" $tier)
     "Stack" "SPELLCRAFTER_GLYPH_POWER"
+    "Icon" (printf "Action_Mag_SpellSlotRestoration_%d" $tier)
   ) }}
 {{- end }}
 
 {{- $effects := list }}
-{{- $snapshot = append $snapshot (dict "Id" "SPELLCRAFTER_GLYPH_EFFECT_NONE" "Cond" "not SpellcrafterGlyphEffectActive()" "Stack" "SPELLCRAFTER_GLYPH_EFFECT") }}
+{{- $snapshot = append $snapshot (dict "Id" "SPELLCRAFTER_GLYPH_EFFECT_NONE" "Cond" "not SpellcrafterGlyphEffectActive()" "Stack" "SPELLCRAFTER_GLYPH_EFFECT" "Icon" $g.Icon) }}
 {{- range $sc.Effects }}
   {{- if include "SpellcrafterGlyphEffect" . }}
     {{- $effects = append $effects . }}
@@ -37,6 +39,7 @@
       "Id" (print "SPELLCRAFTER_GLYPH_EFFECT_" (upper .Name))
       "Cond" (printf "HasStatus('SPELLCRAFTER_EFFECT_%s',context.Source)" (upper .Name))
       "Stack" "SPELLCRAFTER_GLYPH_EFFECT"
+      "Icon" .ToggleIcon
     ) }}
   {{- end }}
 {{- end }}
@@ -84,7 +87,7 @@ data "Description" "{{ handle "Deliveries.Glyph.Description" }};1"
 data "DescriptionParams" "Distance({{ $g.AreaRadius }})"
 data "PreviewCursor" "Cast"
 data "CastTextEvent" "Cast"
-data "UseCosts" "ActionPoint:1"
+data "UseCosts" "{{ include "SpellcrafterContainerCosts" $g }}"
 data "RequirementConditions" "not SpellcrafterGlyphBlocked()"
 data "SpellAnimation" "{{ $g.SpellAnimation }}"
 data "VerbalIntent" "Damage"
@@ -96,6 +99,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" .Icon }}
 data "StackId" "{{ .Stack }}"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "StatusGroups" "SG_RemoveOnRespec"
@@ -107,6 +111,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $g.Icon }}
 data "StackId" "SPELLCRAFTER_GLYPH_BAKE_{{ add $i 1 }}"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "OnRemoveFunctors" "{{ $functors }}"
@@ -118,6 +123,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $g.Icon }}
 data "StackId" "SPELLCRAFTER_GLYPH_HIT_{{ add $i 1 }}"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "OnRemoveFunctors" "{{ $functors }}"
@@ -193,7 +199,7 @@ data "Level" "0"
 data "DisplayName" "{{ handle "Deliveries.Glyph.Name" }};1"
 data "Description" "{{ handle "Deliveries.Glyph.Description" }};1"
 data "DescriptionParams" ""
-data "SpellProperties" ""
+data "SpellProperties" "{{ include "SpellcrafterDamageProperties" $e }}"
 data "SpellRoll" "not SavingThrow(Ability.{{ $e.Save }}, CalculateSpellDC(context.PreferredCastingAbility, GetSummoner(context.Source)))"
 data "SpellSuccess" "{{ join ";" (concat $hit $applyEffects) }}"
 data "SpellFail" "{{ join ";" $half }}"

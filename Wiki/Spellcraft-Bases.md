@@ -22,7 +22,7 @@ Every [[Spellcrafter]] knows [[Spellcraft Base: Willing]] alongside 3 more bases
 
 ## Damage Bases
 
-Damage bases make crafted spells do a particular type of damage and use a corresponding ability for the saving throw.
+Damage bases give crafted spells a damage type and a saving throw. Base damage increases{{ range $i, $band := rest $sc.DiceLevels }}{{ if $i }} and{{ end }} to {{ $band.Dice }} at Spellcrafter level {{ $band.Level }}{{ end }}. [[Spellcraft Delivery: Strike]] and [[Spellcraft Delivery: Shoot]] use their own fixed dice for this damage.
 {{- range $sc.Bases }}{{ if not (or .NoDamage .Friendly) }}
 
 {{ include "spellcraftBaseEntry" . | trim }}

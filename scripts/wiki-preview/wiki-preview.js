@@ -77,7 +77,9 @@ async function renderPage() {
   content.textContent = 'Loading wiki preview…';
 
   try {
-    const response = await fetch(`${encodeURI(page)}.md`);
+    const response = await fetch(`/${encodeURI(page)}.md`, {
+      headers: { Accept: 'text/markdown' }
+    });
     if (!response.ok) throw new Error(`Could not load ${page}.md`);
 
     content.innerHTML = String(await markdown.process(await response.text()));
@@ -95,11 +97,20 @@ async function renderPage() {
 }
 
 async function renderSidebar() {
-  const response = await fetch('_Sidebar.md');
+  const response = await fetch('/_Sidebar.md', {
+    headers: { Accept: 'text/markdown' }
+  });
   if (!response.ok) throw new Error('Could not load _Sidebar.md');
   sidebar.innerHTML = String(await markdown.process(await response.text()));
   rewriteLinks(sidebar, 'Home');
   updateActiveLink(route().page);
+}
+
+// Keep wiki images and styles rooted at the preview when opening a direct page URL.
+if (location.pathname !== '/') {
+  const { pathname, search, hash } = location;
+  const pageHash = hash.startsWith('#/') ? hash : `#${pathname}${hash}`;
+  history.replaceState(null, '', `/${search}${pageHash}`);
 }
 
 window.addEventListener('hashchange', () => void renderPage());

@@ -22,16 +22,18 @@
 
 Effects last {{ $sc.EffectDuration }} turns unless stated otherwise. With [[Spellcraft Focus]] on, most last much longer while you keep Focusing on them.
 
-{{- $levels := list }}{{ range $effects }}{{ $levels = append $levels (int .Level) }}{{ end }}
+{{- $levels := list }}{{ range $effects }}{{ $levels = append $levels (int (include "spellcraftEffectUnlockLevel" .)) }}{{ end }}
 {{- range $level := untilStep 1 13 1 }}{{ if has $level $levels }}
 
 ## Available at Level {{ $level }}
 
 {{- range $mana := until (int (add 1 $maxMana)) }}
 {{- range $target := list "Ally" "Enemy" }}
-{{- range $effects }}{{ if and (eq (int .Level) $level) (eq (int .Mana) $mana) (eq .Target $target) }}
+{{- range $effects }}{{ if and (eq (int (include "spellcraftEffectUnlockLevel" .)) $level) (eq (int .Mana) $mana) (eq .Target $target) }}
 
-![[Game/ControllerUIIcons/skills_png/{{ .ToggleIcon }}.png]]
+{{- $iconPath := ternary "Icons/Textures/Icons/Icons_Skills.DDS" "Game/ControllerUIIcons/skills_png" (hasPrefix "Status_" .ToggleIcon) }}
+
+![[{{ $iconPath }}/{{ .ToggleIcon }}.png]]
 
 ### {{ loca "Spellcrafting" (printf "Effects.%s.ToggleName" .Name) }}
 

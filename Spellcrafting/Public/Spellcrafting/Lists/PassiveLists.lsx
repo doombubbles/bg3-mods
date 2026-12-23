@@ -15,16 +15,25 @@
   {{- $maxLevel = max $maxLevel (int .Level) }}
 {{- end }}
 {{- $firstSubclassEffectLevel := int (include "SpellcrafterFirstSubclassEffectLevel" $sc) }}
+{{- $previousLists := dict "" (list) }}
 {{- range $level := untilStep 1 (int (add $maxLevel 1)) 1 }}
+{{- $manaCap := mul $sc.MaxManaPerSpellPerLevel $level }}
 {{- $owners := list "" }}
 {{- if ge $level $firstSubclassEffectLevel }}{{ $owners = $sc.SubclassNames }}{{ end }}
 {{- range $subclass := $owners }}
-{{- $ids := list }}
+{{- $previous := get $previousLists "" }}
+{{- if hasKey $previousLists $subclass }}
+  {{- $previous = get $previousLists $subclass }}
+{{- end }}
+{{- $new := list }}
 {{- range $sc.Effects }}
-  {{- if and (le (int .Level) $level) (or (not (hasKey . "Subclasses")) (has $subclass .Subclasses)) }}
-    {{- $ids = append $ids (print "SpellcrafterEffect_" .Name) }}
+  {{- $id := print "SpellcrafterEffect_" .Name }}
+  {{- if and (le (int .Level) $level) (le (int64 .Mana) $manaCap) (not (has $id $previous)) (or (not (hasKey . "Subclasses")) (has $subclass .Subclasses)) }}
+    {{- $new = append $new $id }}
   {{- end }}
 {{- end }}
+{{- $ids := concat $new $previous }}
+{{- $_ := set $previousLists $subclass $ids }}
         <node id="PassiveList">
           <attribute id="Name" type="FixedString" value="{{ $subclass | default "Spellcrafter" }} Effects at level {{ $level }}"/>
           <attribute id="Passives" type="LSString" value="{{ join `,` $ids }}"/>

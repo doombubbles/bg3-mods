@@ -17,6 +17,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $sc.Deliveries.Bolt.Icon }}
 data "StackId" "SPELLSLINGER_ARCANE_REBOUND_SPEND"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 data "OnRemoveFunctors" "{{ range $bit := $sc.ManaBits }}{{ include "SpellcrafterManaRefund" (list $bit (printf "SpellslingerArcaneReboundRefundBit(%v)" $bit)) }};{{ end }}ApplyStatus(SELF,SPELLSLINGER_ARCANE_REBOUND_USED,100,1)"
@@ -26,6 +27,7 @@ type "StatusData"
 data "StatusType" "BOOST"
 data "DisplayName" ""
 data "Description" ""
+{{- include "SpellcrafterDebugIcon" $sc.Deliveries.Bolt.Icon }}
 data "StackId" "SPELLSLINGER_ARCANE_REBOUND_USED"
 data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
 

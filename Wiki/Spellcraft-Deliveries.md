@@ -38,7 +38,7 @@ Deliveries deal {{ (index $.Spellcrafter.DiceLevels 0).Dice }} of the base's dam
 - Costs {{ join ", " (initial $remoteCosts) }} or {{ last $remoteCosts }}.
 - {{ $d.Remote.TargetRadius }}m range
 - {{ loca "Spellcrafting" "Deliveries.Remote.Description" "1, 2 or 3" | linkLocalizedTerms }}
-- When at least 1 [[Mana]] is spent, targets will take half damage even if they succeed on the saving throw.
+- When at least 1 [[Mana]] is spent on the spell in total, targets will take half damage even if they succeed on the saving throw.
 
 ## Spell Attacks
 

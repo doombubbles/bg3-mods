@@ -100,6 +100,19 @@
 [[{{ $count }}d4 | {{ if eq $count "1" }}Holy Die{{ else }}{{ $count }} Holy Die{{ end }}]]
 {{- end -}}
 
+{{- define "spellcraftEffectUnlockLevel" -}}
+{{- $level := int .Level -}}
+{{- $mana := int .Mana -}}
+{{- $capPerLevel := int (rootValues).Spellcrafter.MaxManaPerSpellPerLevel -}}
+{{- if gt $capPerLevel 0 -}}
+  {{- max $level (div (add $mana (sub $capPerLevel 1)) $capPerLevel) -}}
+{{- else if gt $mana 0 -}}
+  {{- 13 -}}
+{{- else -}}
+  {{- $level -}}
+{{- end -}}
+{{- end -}}
+
 {{- define "spellcraftBaseEntry" -}}
 {{- $icon := ternary (printf "images/ControllerIcons/skills_png/%s.png" .ToggleIcon) (printf "Game/ControllerUIIcons/skills_png/%s.png" .ToggleIcon) (contains "Spellcrafter" .ToggleIcon) }}
 ![[{{ $icon }}]]
@@ -108,5 +121,11 @@
 
 {{ if not .Friendly }}- Available at Level {{ .Level | default 1 }}
 {{ end -}}
-- {{ loca "Spellcrafting" (printf "Bases.%s.ToggleDescription" .Name) | linkLocalizedTerms }}
+{{- $description := printf "Bases.%s.ToggleDescription" .Name }}
+{{- if not (or .NoDamage .Friendly) }}
+{{- $startingDice := (first (rootValues).Spellcrafter.DiceLevels).Dice }}
+- {{ loca "Spellcrafting" $description (printf "%s %s damage" $startingDice .Name) | linkLocalizedTerms }}
+{{- else }}
+- {{ loca "Spellcrafting" $description | linkLocalizedTerms }}
+{{- end }}
 {{- end -}}

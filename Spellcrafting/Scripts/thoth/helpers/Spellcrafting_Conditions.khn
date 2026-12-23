@@ -1,5 +1,14 @@
 ---@diagnostic disable: undefined-global
 
+function SpellbladeShouldWeaponBondOverride(weapon)
+  local owner = GetOwner(weapon)
+  -- Match Weapon Bond's wielding check when the item property check misses a Finesse weapon.
+  if HasWeaponProperty(WeaponProperties.Finesse, weapon).Result or WieldingFinesseWeapon(owner).Result then
+    return ConditionResult(owner.Intelligence > owner.Dexterity) & ConditionResult(owner.Intelligence > owner.Strength)
+  end
+  return ConditionResult(owner.Intelligence > owner.Strength)
+end
+
 -- Spellcrafter Mana. Stats functors can't take computed amounts, so every transfer is split into these power-of-two
 -- chunks and each functor tests one bit. Max representable amount is the sum of Spellcrafter.yaml ManaBits.
 MANA_BITS = {}
@@ -23,61 +32,28 @@ end
 -- Whether a Spellcraft Power toggle is on, i.e. the spell is costing Mana.
 function SpellcrafterPowered()
   local result = ConditionResult(false)
-  --{{- range $i, $_ := $.Spellcrafter.Power }}
-    {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_POWER_%d', context.Source)" (add $i 1) }}
-  {{- end }}
+  --{{- range $i, $_ := $.Spellcrafter.Power }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_POWER_%d', context.Source)" (add $i 1) }}{{- end }}
   return result
 end
 
--- Crafted spells that deal damage or heal: the ones Spellcraft Power adds dice to.
+-- Crafted spells that deal damage or heal receive Power dice and pay the surcharge when an effect is on.
 function SpellcrafterDamageSpellCheck()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Bases }}
-    {{- if not .NoDamage }}
-      {{- range include "SpellcrafterBaseSpellIds" (list .) | splitList ";" }}
-        {{- printf "\n  result = result | SpellId('%s')" . }}
-      {{- end }}
-    {{- end }}
-  {{- end }}
-  return result
-end
-
--- Damage bases' crafted spells, which pay EffectSurcharge while an effect is on.
-function SpellcrafterSurchargeSpellCheck()
-  local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Bases }}
-    {{- if not (or .NoDamage .Heal) }}
-      {{- range include "SpellcrafterBaseSpellIds" (list .) | splitList ";" }}
-        {{- printf "\n  result = result | SpellId('%s')" . }}
-      {{- end }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Bases }}{{- if not .NoDamage }}{{- range include "SpellcrafterBaseSpellIds" (list .) | splitList ";" }}{{- printf "\n  result = result | SpellId('%s')" . }}{{- end }}{{- end }}{{- end }}
   return result
 end
 
 -- Crafted spells from the no-damage ability bases; Spellcraft effects cost 1 less on them.
 function SpellcrafterNoDamageSpellCheck()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Bases }}
-    {{- if .NoDamage }}
-      {{- range include "SpellcrafterBaseSpellIds" (list .) | splitList ";" }}
-        {{- printf "\n  result = result | SpellId('%s')" . }}
-      {{- end }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Bases }}{{- if .NoDamage }}{{- range include "SpellcrafterBaseSpellIds" (list .) | splitList ";" }}{{- printf "\n  result = result | SpellId('%s')" . }}{{- end }}{{- end }}{{- end }}
   return result
 end
 
 -- Remote spells from the Willing base (Friendly, not Heal), for Spellwarden's extra target.
 function SpellcrafterWillingTargetSpellCheck()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Bases }}
-    {{- if and .Friendly .NoDamage }}
-      {{- range include "SpellcrafterBaseSpellIds" (list . "Remote") | splitList ";" | compact }}
-        {{- printf "\n  result = result | SpellId('%s')" . }}
-      {{- end }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Bases }}{{- if and .Friendly .NoDamage }}{{- range include "SpellcrafterBaseSpellIds" (list . "Remote") | splitList ";" | compact }}{{- printf "\n  result = result | SpellId('%s')" . }}{{- end }}{{- end }}{{- end }}
   return result
 end
 
@@ -88,42 +64,28 @@ end
 -- No-damage spells do nothing without an effect, so they require one.
 function SpellcrafterEffectActive(target)
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- printf "\n  if not target or target == '%s' then result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source) end" .Target (upper .Name) }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- printf "\n  if not target or target == '%s' then result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source) end" .Target (upper .Name) }}{{- end }}
   return result
 end
 
 -- Other deliveries cannot use an active self-only effect without Warding Spellcraft.
 function SpellcrafterOtherDeliveryAllowed()
   local selfOnly = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if .SelfOnly }}
-      {{- printf "\n  selfOnly = selfOnly | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- if .SelfOnly }}{{- printf "\n  selfOnly = selfOnly | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return ~selfOnly | HasPassive('SpellwardenWardingSpellcraft', context.Source)
 end
 
 -- A no-damage Glyph does nothing without an effect it can apply.
 function SpellcrafterGlyphEffectActive()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if include "SpellcrafterGlyphEffect" . }}
-      {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- if include "SpellcrafterGlyphEffect" . }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
 -- Block Glyph while Focus or an effect it cannot apply is active.
 function SpellcrafterGlyphBlocked()
   local result = HasStatus('SPELLCRAFTER_FOCUS', context.Source)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if not (include "SpellcrafterGlyphEffect" .) }}
-      {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- if not (include "SpellcrafterGlyphEffect" .) }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
@@ -133,54 +95,40 @@ function SpellcrafterGlyphHas(status)
 end
 
 function SpellcrafterGlyphDamage(dice, power)
-  return SpellcrafterGlyphHas('SPELLCRAFTER_GLYPH_DICE_' .. dice) & SpellcrafterGlyphHas('SPELLCRAFTER_GLYPH_POWER_' .. power)
+  return SpellcrafterGlyphHas('SPELLCRAFTER_GLYPH_DICE_' .. dice) &
+  SpellcrafterGlyphHas('SPELLCRAFTER_GLYPH_POWER_' .. power)
 end
 
 function SpellcrafterGlyphEffect(effect)
   local caster = GetSummoner(context.Source)
-  return HasStatus('SPELLCRAFTER_GLYPH_EFFECT_' .. effect, caster) & ~Ally(caster, context.Target) & ~Self(caster, context.Target)
+  return HasStatus('SPELLCRAFTER_GLYPH_EFFECT_' .. effect, caster) & ~Ally(caster, context.Target) &
+  ~Self(caster, context.Target)
 end
 
 -- With SplitEffectGroups, an Ally effect only carries EffectSurcharge while no Enemy effect (which always carries it) is
 -- on, so the surcharge stays once per spell.
 function SpellcrafterAllyEffectSurchargeSpellCheck()
   local enemy = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if eq .Target "Enemy" }}
-      {{- printf "\n  enemy = enemy | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
-  return SpellcrafterSurchargeSpellCheck() & ~enemy
+  --{{- range $.Spellcrafter.Effects }}{{- if eq .Target "Enemy" }}{{- printf "\n  enemy = enemy | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
+  return SpellcrafterDamageSpellCheck() & ~enemy
 end
 
 function SpellcrafterFocusableEffectActive()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if include "SpellcrafterFocusable" . }}
-      {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- if include "SpellcrafterFocusable" . }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
 -- A creature with an effect the caster is Focusing on (it carries that effect's link tracker from them).
 function SpellcrafterFocusedBy()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if include "SpellcrafterFocusable" . }}
-      {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_FOCUSED_%s_OWNER_START', context.Target, context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- if include "SpellcrafterFocusable" . }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_FOCUSED_%s_OWNER_START', context.Target, context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
 function SpellcrafterFocusing()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if include "SpellcrafterFocusable" . }}
-      {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_FOCUSING_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- if include "SpellcrafterFocusable" . }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_FOCUSING_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
@@ -188,7 +136,7 @@ end
 SPELLCRAFTER_EFFECT_MANA = {}
 --{{ range $.Spellcrafter.Effects }}{{ printf "\nSPELLCRAFTER_EFFECT_MANA['SPELLCRAFTER_EFFECT_%s'] = %v" (upper .Name) .Mana }}{{ end }}
 
--- Each active effect's Mana, the surcharge once on damage bases, and Focus.
+-- Each active effect's Mana, the surcharge once on damage and Healing bases, and Focus.
 function SpellcrafterEffectCost(surcharge)
   local cost = 0
   local effect = false
@@ -208,30 +156,26 @@ function SpellcrafterEffectCost(surcharge)
 end
 
 -- The fixed delivery and base costs, plus the Power tier on damage and Heal bases.
-function SpellcrafterSpellCost(fixed, damage, surcharge, damageOnly)
+function SpellcrafterSpellCost(fixed, damageOrHealing, damageOnly)
   local cost = fixed
-  if damage then
-    --{{- range $i, $_ := $.Spellcrafter.Power }}
-      {{- printf "\n    if HasStatus('SPELLCRAFTER_POWER_%d', context.Source).Result then cost = cost + %d end" (add $i 1) (add $i 1) }}
-    {{- end }}
+  if damageOrHealing then
+    --{{- range $i, $_ := $.Spellcrafter.Power }}{{- printf "\n    if HasStatus('SPELLCRAFTER_POWER_%d', context.Source).Result then cost = cost + %d end" (add $i 1) (add $i 1) }}{{- end }}
   end
   if not damageOnly then
-    cost = cost + SpellcrafterEffectCost(surcharge)
+    cost = cost + SpellcrafterEffectCost(damageOrHealing)
   end
   return cost
 end
 
 -- Each base's own Mana and whether Power and EffectSurcharge are charged on it, by its toggle status.
 SPELLCRAFTER_BASE_COST = {}
---{{- range $.Spellcrafter.Bases }}
-  {{- printf "\nSPELLCRAFTER_BASE_COST['SPELLCRAFTER_BASE_%s'] = { mana = %d, damage = %t, surcharge = %t }" (upper .Name) (int (.Mana | default 0)) (not .NoDamage) (not (or .NoDamage .Heal)) }}
-{{- end }}
+--{{- range $.Spellcrafter.Bases }}{{- printf "\nSPELLCRAFTER_BASE_COST['SPELLCRAFTER_BASE_%s'] = { mana = %d, damageOrHealing = %t }" (upper .Name) (int (.Mana | default 0)) (not .NoDamage) }}{{- end }}
 
 -- What the caster paid for a crafted spell of a delivery costing deliveryMana, from whichever base is toggled on.
 function SpellcrafterActiveSpellCost(deliveryMana, damageOnly)
   for status, base in pairs(SPELLCRAFTER_BASE_COST) do
     if HasStatus(status, context.Source).Result then
-      return SpellcrafterSpellCost(deliveryMana + base.mana, base.damage, base.surcharge, damageOnly)
+      return SpellcrafterSpellCost(deliveryMana + base.mana, base.damageOrHealing, damageOnly)
     end
   end
   return 0
@@ -253,9 +197,7 @@ end
 -- The Spellslinger passive only refunds the base and Power. Bolt and Beam already refund the effect on a miss.
 function SpellslingerArcaneReboundAmount()
   local cap = 0
-  --{{- range $i, $refund := $.Spellcrafter.SpellslingerMissRefunds }}
-    {{- printf "\n  if HasPassive('SpellslingerArcaneRebound%s', context.Source).Result then cap = math.max(cap, %d) end" (ternary "" (print "_" (add $i 1)) (eq $i 0)) (int $refund) }}
-  {{- end }}
+  --{{- range $i, $refund := $.Spellcrafter.SpellslingerMissRefunds }}{{- printf "\n  if HasPassive('SpellslingerArcaneRebound%s', context.Source).Result then cap = math.max(cap, %d) end" (ternary "" (print "_" (add $i 1)) (eq $i 0)) (int $refund) }}{{- end }}
   return math.min(cap, SpellcrafterActiveSpellCost(0, true))
 end
 
@@ -271,18 +213,14 @@ end
 
 function SpellbladeEfficientStrikeReady()
   local result = ConditionResult(false)
-  --{{- range $i, $_ := $.Spellcrafter.Deliveries.Strike.SpellbladeRefunds }}
-    {{- printf "\n  result = result | HasPassive('SpellbladeEfficientStrike%s', context.Source)" (ternary "" (print "_" (add $i 1)) (eq $i 0)) }}
-  {{- end }}
+  --{{- range $i, $_ := $.Spellcrafter.Deliveries.Strike.SpellbladeRefunds }}{{- printf "\n  result = result | HasPassive('SpellbladeEfficientStrike%s', context.Source)" (ternary "" (print "_" (add $i 1)) (eq $i 0)) }}{{- end }}
   return result & ~HasStatus('SPELLBLADE_EFFICIENT_STRIKE_USED', context.Source)
 end
 
 -- The Spellblade passive is capped at the delivery, base, and Power costs.
 function SpellbladeRefundBit(deliveryMana, bit)
   local refund = 0
-  --{{- range $i, $r := $.Spellcrafter.Deliveries.Strike.SpellbladeRefunds }}
-    {{- printf "\n  if HasPassive('SpellbladeEfficientStrike%s', context.Source).Result then refund = math.max(refund, %d) end" (ternary "" (print "_" (add $i 1)) (eq $i 0)) (int $r) }}
-  {{- end }}
+  --{{- range $i, $r := $.Spellcrafter.Deliveries.Strike.SpellbladeRefunds }}{{- printf "\n  if HasPassive('SpellbladeEfficientStrike%s', context.Source).Result then refund = math.max(refund, %d) end" (ternary "" (print "_" (add $i 1)) (eq $i 0)) (int $r) }}{{- end }}
   refund = math.min(refund, SpellcrafterActiveSpellCost(deliveryMana, true))
   return ConditionResult(ManaHasBit(refund, bit))
 end
@@ -320,11 +258,7 @@ end
 
 function SpellcrafterUpcastBase()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Bases }}
-    {{- if .UpcastEffects }}
-      {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_BASE_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Bases }}{{- if .UpcastEffects }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_BASE_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
@@ -332,11 +266,7 @@ end
 -- UpcastEffects bases (they replace the normal status) while still costing Mana.
 function SpellcrafterUpcastEffectActive(tier)
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Effects }}
-    {{- if .PowerStatuses }}
-      {{- printf "\n  if tier <= %d then result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source) end" (len .PowerStatuses) (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Effects }}{{- if .PowerStatuses }}{{- printf "\n  if tier <= %d then result = result | HasStatus('SPELLCRAFTER_EFFECT_%s', context.Source) end" (len .PowerStatuses) (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
@@ -347,35 +277,35 @@ end
 
 function SpellcrafterUpcastSpellCheck()
   local result = ConditionResult(false)
-  --{{- range include "SpellcrafterUpcastSpellIds" . | splitList ";" }}
-    {{- if . }}
-      {{- printf "\n  result = result | SpellId('%s')" . }}
-    {{- end }}
-  {{- end }}
+  --{{- range include "SpellcrafterUpcastSpellIds" . | splitList ";" }}{{- if . }}{{- printf "\n  result = result | SpellId('%s')" . }}{{- end }}{{- end }}
   return result
 end
 
 function SpellcrafterNoDamageBase()
   local result = ConditionResult(false)
-  --{{- range $.Spellcrafter.Bases }}
-    {{- if .NoDamage }}
-      {{- printf "\n  result = result | HasStatus('SPELLCRAFTER_BASE_%s', context.Source)" (upper .Name) }}
-    {{- end }}
-  {{- end }}
+  --{{- range $.Spellcrafter.Bases }}{{- if .NoDamage }}{{- printf "\n  result = result | HasStatus('SPELLCRAFTER_BASE_%s', context.Source)" (upper .Name) }}{{- end }}{{- end }}
   return result
 end
 
--- Mirror Mana in per-spell mode and the remaining turn budget in per-turn mode. Skip a full resource: a clamped
--- restore still fires OnActionResourcesChanged and would re-run the sync forever.
+-- The display can only show Mana that is available in both pools.
+local function ManaSyncTarget(pool)
+  local mana = ManaAmount('Mana')
+  if not pool or mana == 0 then
+    return mana
+  end
+  return math.min(mana, ManaAmount(pool))
+end
+
+-- Skip a full resource: a clamped restore still fires OnActionResourcesChanged and would re-run the sync forever.
 function ManaBelowPoolBit(resource, bit, pool)
   if HasActionResource(resource, 100, 0, true, false, context.Source).Result then
     return ConditionResult(false)
   end
-  return ConditionResult(ManaHasBit(ManaAmount(pool or 'Mana') - ManaAmount(resource), bit))
+  return ConditionResult(ManaHasBit(ManaSyncTarget(pool) - ManaAmount(resource), bit))
 end
 
 function ManaAbovePoolBit(resource, bit, pool)
-  return ConditionResult(ManaHasBit(ManaAmount(resource) - ManaAmount(pool or 'Mana'), bit))
+  return ConditionResult(ManaHasBit(ManaAmount(resource) - ManaSyncTarget(pool), bit))
 end
 
 -- Keep identical in WoWSubclasses and Spellcrafting

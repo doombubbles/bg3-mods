@@ -25,7 +25,7 @@ data "TooltipAttackSave" "RangedSpellAttack"
 data "TooltipOnMiss" "{{ uuid `Deliveries.BoltAndBeam.OnMiss` }}"
 data "CastTextEvent" "Cast"
 data "CycleConditions" "Enemy() and not Dead()"
-data "UseCosts" "ActionPoint:1"
+data "UseCosts" "{{ include "SpellcrafterContainerCosts" $d }}"
 data "RequirementConditions" "SpellcrafterOtherDeliveryAllowed()"
 data "SpellAnimation" "{{ $d.Animation }}"
 data "VerbalIntent" "Damage"
@@ -46,7 +46,7 @@ data "Description" "{{ handle "Deliveries.Remote.Description" }};1"
 data "DescriptionParams" "{{ (index $remote.Sizes 0).Targets }}"
 data "CastTextEvent" "Cast"
 data "CycleConditions" "Enemy() and not Dead()"
-data "UseCosts" "ActionPoint:1"
+data "UseCosts" "{{ include "SpellcrafterContainerCosts" $remote }}"
 data "RequirementConditions" "SpellcrafterOtherDeliveryAllowed()"
 data "SpellAnimation" "3ff87abf-1ea1-4c32-aadf-c822d74c7dc0,,;,,;ab7b6aac-b3c9-4918-8f17-f777a94dcb5e,,;57211a11-ed0b-46d7-9369-81df25a85df6,,;d8925ce4-d6d9-400c-92f5-ad772ef7f178,,;,,;eadedcce-d01b-4fbb-a1ae-d218f13aa5d6,,;,,;,,"
 data "VerbalIntent" "Damage"
@@ -88,7 +88,7 @@ data "TooltipOnMiss" "{{ uuid `Deliveries.BoltAndBeam.OnMiss` }}"
 data "PreviewCursor" "{{ ternary "Bow" "Melee" (not (not $w.Ranged)) }}"
 data "CastTextEvent" "Cast"
 data "CycleConditions" "Character() and Enemy() and not Dead()"
-data "UseCosts" "ActionPoint:1;{{ include "ManaCost" $w.Mana }}"
+data "UseCosts" "{{ include "SpellcrafterContainerCosts" $w }}"
 data "RequirementConditions" "SpellcrafterOtherDeliveryAllowed()"
 data "SpellAnimation" "{{ $w.Animation }}"
 data "VerbalIntent" "Damage"
@@ -102,6 +102,22 @@ data "SpellFlags" "IsSpell;IsMelee;HasVerbalComponent;IsHarmful;IsLinkedSpellCon
 data "HitAnimationType" "PhysicalDamage"
 data "SpellAnimationIntentType" "Aggressive"
 data "Sheathing" "{{ ternary "Ranged" "Melee" (not (not $w.Ranged)) }}"
+{{ end }}
+
+// Divine Smite's interrupt uses a zero-turn status to play the impact on a confirmed hit.
+new entry "SPELLCRAFTER_WEAPON_IMPACT"
+type "StatusData"
+data "StatusType" "EFFECT"
+using "_PASSIVES"
+data "DisplayName" ""
+data "SoundStart" "{{ $sc.WeaponImpact.Sound }}"
+
+{{ range $damage, $effect := $sc.WeaponImpact.Effects }}
+new entry "SPELLCRAFTER_WEAPON_IMPACT_{{ upper $damage }}"
+type "StatusData"
+data "StatusType" "EFFECT"
+using "SPELLCRAFTER_WEAPON_IMPACT"
+data "StatusEffect" "{{ $effect }}"
 {{ end }}
 
 new entry "{{ $touch.Spell }}"
@@ -123,7 +139,7 @@ data "TooltipOnMiss" "{{ uuid `Deliveries.Strike.OnMiss` }}"
 {{- end }}
 data "CastTextEvent" "Cast"
 data "CycleConditions" "Enemy() and not Dead()"
-data "UseCosts" "ActionPoint:1"
+data "UseCosts" "{{ include "SpellcrafterContainerCosts" $touch }}"
 data "RequirementConditions" "SpellcrafterOtherDeliveryAllowed()"
 data "SpellAnimation" "{{ $touch.Animation }}"
 data "VerbalIntent" "Damage"
@@ -144,7 +160,7 @@ data "CastSound" "{{ $self.CastSound }}"
 data "TargetSound" "{{ $self.TargetSound }}"
 data "PreviewCursor" "Cast"
 data "CastTextEvent" "Cast"
-data "UseCosts" "ActionPoint:1"
+data "UseCosts" "{{ include "SpellcrafterContainerCosts" $self }}"
 data "SpellAnimation" "{{ $self.SpellAnimation }}"
 data "VerbalIntent" "Buff"
 data "SpellFlags" "HasVerbalComponent;HasSomaticComponent;IsSpell;IsLinkedSpellContainer"
@@ -157,10 +173,19 @@ data "CastEffect" "{{ $self.CastEffect }}"
 {{- $d := index $sc.Deliveries (first $dnames) }}
 {{- $first := first ($d.Sizes | default (list $d)) }}
 {{- $icon := $d.Icon }}
+{{- $costParams := list }}
 {{- range $dnames }}
   {{- $delivery := index $sc.Deliveries . }}
   {{- if $delivery.PassiveIcon }}
     {{- $icon = $delivery.Icon }}
+  {{- end }}
+  {{- range $delivery.Sizes | default (list $delivery) }}
+    {{- $costParams = append $costParams (int .Mana) }}
+    {{- if .Targets }}
+      {{- $costParams = append $costParams .Targets }}
+    {{- else if and $delivery.Sizes (or .Range .AreaRadius) }}
+      {{- $costParams = append $costParams (printf "Distance(%v)" (.Range | default .AreaRadius)) }}
+    {{- end }}
   {{- end }}
 {{- end }}
 new entry "SpellcrafterDelivery_{{ $p }}"
@@ -178,6 +203,8 @@ data "DescriptionParams" "Distance({{ $first.Range | default $first.AreaRadius }
 data "DisplayName" "{{ handle "DeliveryPassives" $p "Name" }};1"
 data "Description" "{{ handle "DeliveryPassives" $p "Description" }};1"
 {{- end }}
+data "ExtraDescription" "{{ handle "DeliveryPassives" $p "ManaCost" }};0"
+data "ExtraDescriptionParams" "{{ join ";" $costParams }}"
 data "Icon" "{{ $icon }}"
 data "Boosts" "{{ range $i, $dname := $dnames }}{{ if $i }};{{ end }}UnlockSpell({{ (index $sc.Deliveries $dname).Spell }}){{ end }}"
 {{ end }}
@@ -198,9 +225,8 @@ data "TargetConditions" "Self() and not Dead() and not Tagged('UNDEAD') and not 
 {{- else }}
 data "SpellProperties" "ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1)"
 {{- end }}
-{{- with $e.Mana }}
-data "UseCosts" "ActionPoint:1;{{ include "ManaCost" . }}"
-{{- end }}
+{{- $mana := add (int $self.Mana) (int $e.Mana) }}
+data "UseCosts" "ActionPoint:1{{ if $mana }};{{ include "ManaCost" $mana }}{{ end }}"
 data "RequirementConditions" "not SpellcrafterEffectActive('Enemy'){{ if $e.NoDamage }} and SpellcrafterEffectActive('Ally'){{ end }}"
 data "VerbalIntent" "{{ if $e.Heal }}Healing{{ else }}Buff{{ end }}"
 data "SpellFlags" "HasVerbalComponent;HasSomaticComponent;IsSpell"
@@ -215,6 +241,9 @@ type "SpellData"
 data "SpellType" "Projectile"
 using "{{ $d.Spell }}"
 data "SpellContainerID" "{{ $d.Spell }}"
+{{- with include "SpellcrafterDamageProperties" $e }}
+data "SpellProperties" "{{ . }}"
+{{- end }}
 data "SpellSuccess" "DealDamage({{ $sc.BaseDice }},{{ $name }},Magical);IF(SpellcrafterEffectActive()):ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1,,,,not SavingThrow(Ability.{{ $e.Save }},SourceSpellDC()))"
 data "SpellFail" "{{ include "SpellcrafterEffectMissRefund" $e }};IF(SpellslingerArcaneReboundReady()):ApplyStatus(SELF,SPELLSLINGER_ARCANE_REBOUND_SPEND,100,0)"
 data "TooltipAttackSave" "RangedSpellAttack;{{ $e.Save }}"
@@ -250,9 +279,8 @@ data "VerbalIntent" "{{ if $e.Friendly }}Buff{{ else }}Control{{ end }}"
 {{- else }}
 data "DamageType" "{{ $name }}"
 {{- end }}
-{{- with $e.Mana }}
-data "UseCosts" "ActionPoint:1;{{ include "ManaCost" . }}"
-{{- end }}
+{{- $mana := add (int $d.Mana) (int $e.Mana) }}
+data "UseCosts" "ActionPoint:1{{ if $mana }};{{ include "ManaCost" $mana }}{{ end }}"
 {{- end }}
 {{ end }}
 
@@ -286,8 +314,11 @@ data "SpellRoll" "not SavingThrow(Ability.{{ $e.Save }}, SourceSpellDC())"
 data "SpellSuccess" "ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1);ApplyStatus(SPELLCRAFTER_HIT_VFX_NEUTRAL,100,0)"
 data "RequirementConditions" "SpellcrafterOtherDeliveryAllowed() and SpellcrafterEffectActive()"
 {{- else }}
+{{- with include "SpellcrafterDamageProperties" $e }}
+data "SpellProperties" "{{ . }}"
+{{- end }}
 data "SpellSuccess" "DealDamage({{ $sc.BaseDice }},{{ $name }},Magical);ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1)"
-data "SpellFail" "{{ if not $size.Mana }}IF(SpellcrafterPowered()):{{ end }}DealDamage(({{ $sc.BaseDice }})/2,{{ $name }},Magical)"
+data "SpellFail" "{{ if not $size.Mana }}IF(SpellcrafterPowered() or HasPassive('PotentCantrip',context.Source){{ if eq $name "Radiant" }} or HasPassive('SacredCantrip',context.Source){{ end }}):{{ end }}DealDamage(({{ $sc.BaseDice }})/2,{{ $name }},Magical)"
 {{- if $size.Mana }}
 data "TooltipOnSave" "f762efbb-f8f1-493e-b248-2de1567b4bd2"
 {{- end }}
@@ -311,9 +342,7 @@ data "CastSound" "{{ . }}"
 data "TargetSound" "{{ . }}"
 {{- end }}
 {{- $mana := add (int $size.Mana) (int ($e.Mana | default 0)) }}
-{{- if $mana }}
-data "UseCosts" "ActionPoint:1;{{ include "ManaCost" $mana }}"
-{{- end }}
+data "UseCosts" "ActionPoint:1{{ if $mana }};{{ include "ManaCost" $mana }}{{ end }}"
 data "SpellFlags" "IsSpell;HasVerbalComponent;HasSomaticComponent;{{ if not $e.Friendly }}IsHarmful;{{ end }}IgnorePreviouslyPickedEntities"
 {{- with $visual.HitAnimationType }}
 data "HitAnimationType" "{{ . }}"
@@ -346,6 +375,9 @@ type "SpellData"
 data "SpellType" "{{ ternary "Projectile" "Target" (not (not $w.Ranged)) }}"
 using "{{ $w.Spell }}"
 data "SpellContainerID" "{{ $w.Spell }}"
+{{- with include "SpellcrafterDamageProperties" $e }}
+data "SpellProperties" "{{ . }}"
+{{- end }}
 data "Icon" "{{ include "SpellcrafterSpellIcon" (list $wname $e) }}"
 {{- if $w.Ranged }}
 data "Trajectories" "{{ ternary (index $w.Trajectories $name) $w.Trajectories.Default (and (not $e.NoDamage) (hasKey $w.Trajectories $name)) }}"
@@ -354,6 +386,11 @@ data "Trajectories" "{{ ternary (index $w.Trajectories $name) $w.Trajectories.De
 {{- if not $e.NoDamage }}
   {{- $onHit = append $onHit (printf "DealDamage(%s,%s,Magical)" $w.Dice $name) }}
 {{- end }}
+{{- $impact := "SPELLCRAFTER_WEAPON_IMPACT" }}
+{{- if hasKey $sc.WeaponImpact.Effects $name }}
+  {{- $impact = print $impact "_" (upper $name) }}
+{{- end }}
+{{- $onHit = append $onHit (printf "ApplyStatus(%s,100,0)" $impact) }}
 {{- $onHit = append $onHit (printf "IF(SpellcrafterEffectActive()):ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1,,,,not SavingThrow(Ability.%s,SourceSpellDC()))" $e.Save) }}
 {{- $spellbladeRefund := printf "IF(SpellbladeEfficientStrikeReady()):ApplyStatus(SELF,SPELLBLADE_EFFICIENT_%s_SPEND,100,0)" (upper $wname) }}
 {{- if eq $w.SpellbladeRefundOn "Hit" }}
@@ -410,15 +447,17 @@ type "SpellData"
 data "SpellType" "Target"
 using "{{ $touch.Spell }}"
 data "SpellContainerID" "{{ $touch.Spell }}"
+{{- with include "SpellcrafterDamageProperties" $e }}
+data "SpellProperties" "{{ . }}"
+{{- end }}
 data "Icon" "{{ include "SpellcrafterSpellIcon" (list "Touch" $e) }}"
 data "SpellSuccess" "{{ if $e.NoDamage }}ApplyStatus(SPELLCRAFTER_HIT_VFX_NEUTRAL,100,0);{{ else }}DealDamage({{ $sc.BaseDice }},{{ $name }},Magical);{{ end }}IF(SpellcrafterEffectActive()):ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1,,,,not SavingThrow(Ability.{{ $e.Save }},SourceSpellDC()))"
 data "TooltipAttackSave" "MeleeSpellAttack;{{ $e.Save }}"
 {{- if $touch.RefundOnMiss }}
 data "SpellFail" "ApplyStatus(SELF,SPELLCRAFTER_TOUCH_REFUND,100,0)"
 {{- end }}
-{{- with $e.Mana }}
-data "UseCosts" "ActionPoint:1;{{ include "ManaCost" . }}"
-{{- end }}
+{{- $mana := add (int $touch.Mana) (int $e.Mana) }}
+data "UseCosts" "ActionPoint:1{{ if $mana }};{{ include "ManaCost" $mana }}{{ end }}"
 {{- with $e.Spells.Remote }}
 {{- with .PrepareSound }}
 data "PrepareSound" "{{ . }}"
@@ -497,7 +536,7 @@ data "Base" "{{ . }}"
 {{- end }}
 {{- end }}
 data "CycleConditions" "Enemy() and not Dead()"
-data "UseCosts" "ActionPoint:1"
+data "UseCosts" "{{ include "SpellcrafterContainerCosts" $d }}"
 data "RequirementConditions" "SpellcrafterOtherDeliveryAllowed()"
 data "SpellAnimation" "{{ $d.SpellAnimation }}"
 data "VerbalIntent" "Damage"
@@ -536,6 +575,9 @@ data "SpellRoll" "not SavingThrow(Ability.{{ $e.Save }}, SourceSpellDC())"
 data "SpellSuccess" "ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1);ApplyStatus(SPELLCRAFTER_HIT_VFX_NEUTRAL,100,0)"
 data "RequirementConditions" "SpellcrafterOtherDeliveryAllowed() and SpellcrafterEffectActive()"
 {{- else }}
+{{- with include "SpellcrafterDamageProperties" $e }}
+data "SpellProperties" "{{ . }}"
+{{- end }}
 data "SpellSuccess" "DealDamage({{ $sc.BaseDice }},{{ $name }},Magical);ApplyStatus(SPELLCRAFTER_SPELL_HIT,100,1)"
 data "SpellFail" "DealDamage(({{ $sc.BaseDice }})/2,{{ $name }},Magical)"
 data "TooltipOnSave" "f762efbb-f8f1-493e-b248-2de1567b4bd2"

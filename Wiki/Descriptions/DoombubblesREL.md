@@ -1,4 +1,4 @@
-# **[[View the Full Wiki Here | Home]]**
+# **[[View the Full Wiki Here | Doombubbles---REL]]**
 
 A modified version of the Randomized Equipment Loot Mod
 

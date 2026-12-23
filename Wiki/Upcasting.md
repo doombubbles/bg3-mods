@@ -20,7 +20,13 @@
 
 ## Cantrips
 
+<!-- excerpt: overview -->
+
+<!-- TODO: Expand this excerpt to mention the changes to upcasting leveled spells as well. -->
+
 Many cantrips can now be upcasted to be stronger but actually cost a spell slot.
+
+<!-- /excerpt: overview -->
 
 **Fire Bolt** - Deals 3d10 Fire damage for 1st level, up to 8d10 Fire damage for 6th level.
 

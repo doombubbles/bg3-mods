@@ -26,6 +26,10 @@
   <content contentuid="{{ handle `Subclasses.Spellslinger.ArcaneRebound.2.Name` }}" version="0">Superior Delivery: Bolt and Beam</content>
   <content contentuid="{{ handle `Subclasses.Spellslinger.ArcaneRebound.Description` }}" version="0">Once per turn, when you miss with &lt;LSTag Type="Spell" Tooltip="Projectile_SpellcrafterBolt"&gt;Spellcraft Delivery: Bolt&lt;/LSTag&gt; or &lt;LSTag Type="Spell" Tooltip="Projectile_SpellcrafterBeam"&gt;Spellcraft Delivery: Beam&lt;/LSTag&gt;, you refund up to [1] &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; spent on the Spellcraft Base and Power.</content>
 
+  <content contentuid="{{ handle `Subclasses.Spellblade.BindSpellWeapon.Name` }}" version="1">Bind Spell Weapon</content>
+  <content contentuid="{{ handle `Subclasses.Spellblade.BindSpellWeapon.Description` }}" version="1">Bind your main-hand weapon. Its damage becomes magical, it can't be knocked out of your hand, and it returns to you when &lt;LSTag Type="Spell" Tooltip="Throw_Throw"&gt;Thrown&lt;/LSTag&gt;.&lt;br&gt;&lt;br&gt;It uses your &lt;LSTag Tooltip="Intelligence"&gt;Intelligence&lt;/LSTag&gt; modifier for &lt;LSTag Tooltip="AttackRoll"&gt;Attack Rolls&lt;/LSTag&gt; if Intelligence is higher than the ability it would normally use.</content>
+  <content contentuid="{{ handle `Subclasses.Spellblade.BindSpellWeapon.StatusName` }}" version="1">Bound Spell Weapon</content>
+  <content contentuid="{{ handle `Subclasses.Spellblade.BindSpellWeapon.StatusDescription` }}" version="1">Bound to its wielder. Its damage is magical, it can't be knocked out of the wielder's hand, and it returns to the wielder when &lt;LSTag Type="Spell" Tooltip="Throw_Throw"&gt;Thrown&lt;/LSTag&gt;.&lt;br&gt;&lt;br&gt;It uses the wielder's &lt;LSTag Tooltip="Intelligence"&gt;Intelligence&lt;/LSTag&gt; modifier for &lt;LSTag Tooltip="AttackRoll"&gt;Attack Rolls&lt;/LSTag&gt; if Intelligence is higher than the ability it would normally use.</content>
   <content contentuid="{{ handle `Subclasses.Spellblade.EfficientStrike.1.Name` }}" version="1">Improved Delivery: Strike and Shoot</content>
   <content contentuid="{{ handle `Subclasses.Spellblade.EfficientStrike.2.Name` }}" version="1">Superior Delivery: Strike and Shoot</content>
   <content contentuid="{{ handle `Subclasses.Spellblade.EfficientStrike.Description` }}" version="1">Once per turn, when you hit with &lt;LSTag Type="Spell" Tooltip="Target_SpellcrafterStrike"&gt;Spellcraft Delivery: Strike&lt;/LSTag&gt; or miss with &lt;LSTag Type="Spell" Tooltip="Projectile_SpellcrafterShoot"&gt;Spellcraft Delivery: Shoot&lt;/LSTag&gt;, refund up to [1] &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; spent on the delivery, base, and Power.</content>
@@ -56,13 +60,13 @@
   {{- range $.Spellcrafter.Bases }}
   <content contentuid="{{ handle `Bases` .Name `ToggleName` }}" version="1">Spellcraft Base: {{ .Name }}{{ if and .NoDamage (not .Friendly) }} Save{{ end }}</content>
   {{- if not (or .NoDamage .Friendly) }}
-  <content contentuid="{{ handle `Bases` .Name `ToggleDescription` }}" version="1">Your crafted spells deal {{ .Name }} damage, and targets resist them with {{ .Save }} &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Bases` .Name `ToggleDescription` }}" version="1">Your crafted spells deal [1], and targets resist them with {{ .Save }} &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt;.</content>
   {{- else if not .Friendly }}
   <content contentuid="{{ handle `Bases` .Name `ToggleDescription` }}" version="1">Your crafted spells deal no damage, and targets resist them with {{ .Save }} &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt;.</content>
   {{- end }}
   {{- end }}
 
-  <content contentuid="{{ handle `Bases.EffectSurcharge` }}" version="1">Crafted spells that both deal damage and apply a Spellcraft Effect cost {{ $.Spellcrafter.EffectSurcharge }} extra &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Bases.EffectSurcharge` }}" version="1">Crafted spells that deal damage or restore Hit Points cost {{ $.Spellcrafter.EffectSurcharge }} extra &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; when they also apply a Spellcraft Effect.</content>
   <content contentuid="{{ handle `Bases.Willing.ToggleDescription` }}" version="1">Your crafted spells deal no damage, only affect allies, and have no &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt;.</content>
   <content contentuid="{{ handle `Bases.Healing.ToggleDescription` }}" version="1">For {{ range $.Spellcrafter.Bases }}{{ if .Heal }}{{ .Mana }}{{ end }}{{ end }} more &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; per spell, your crafted spells heal targets, and only affect allies. Undead and Constructs can't be healed.</content>
 
@@ -110,11 +114,43 @@
   <content contentuid="{{ handle `Deliveries.Glyph.Name` }}" version="1">Spellcraft Delivery: Glyph</content>
   <content contentuid="{{ handle `Deliveries.Glyph.Description` }}" version="1">Inscribe a circle of arcane glyphs on the ground that explodes in a [1] radius when stepped on by an enemy, dealing your Spellcraft base's damage. Targets must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your harmful Spellcraft effect. Only one glyph can be active at a time. Glyph requires Focus to be off and only works with compatible harmful effects.</content>
 
+  {{- $manaTag := `&lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt;` }}
+  {{- range $passive, $names := include "SpellcrafterDeliveryPassives" . | fromJson }}
+    {{- $param := 0 }}
+    {{- $sentences := list }}
+    {{- range $name := $names }}
+      {{- $delivery := index $.Spellcrafter.Deliveries $name }}
+      {{- $costs := list }}
+      {{- range $delivery.Sizes | default (list $delivery) }}
+        {{- $param = add1 $param }}
+        {{- $cost := printf "[%d] %s" $param $manaTag }}
+        {{- if .Targets }}
+          {{- $param = add1 $param }}
+          {{- $noun := ternary "target" "targets" (eq (int .Targets) 1) }}
+          {{- $cost = printf "%s for [%d] %s" $cost $param $noun }}
+        {{- else if and $delivery.Sizes (or .Range .AreaRadius) }}
+          {{- $param = add1 $param }}
+          {{- $dimension := ternary (lower $name) "radius" (not (empty .Range)) }}
+          {{- $cost = printf "%s for a [%d] %s" $cost $param $dimension }}
+        {{- end }}
+        {{- $costs = append $costs $cost }}
+      {{- end }}
+      {{- $label := ternary (print $name " costs ") "Costs " (gt (len $names) 1) }}
+      {{- $costText := first $costs }}
+      {{- if gt (len $costs) 1 }}
+        {{- $costText = printf "%s or %s" (join ", " (initial $costs)) (last $costs) }}
+      {{- end }}
+      {{- $sentences = append $sentences (printf "%s%s." $label $costText) }}
+    {{- end }}
+  <content contentuid="{{ handle `DeliveryPassives` $passive `ManaCost` }}" version="0">{{ join " " $sentences }} Other Spellcraft choices can add to this cost.</content>
+  {{- end }}
+
   <content contentuid="{{ handle `Quickened.ToggleName` }}" version="0">Quickened</content>
-  <content contentuid="{{ handle `Quickened.ToggleDescription` }}" version="0">While toggled on, your Spellcraft deliveries cost a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt; instead of an &lt;LSTag Type="ActionResource" Tooltip="ActionPoint"&gt;Action&lt;/LSTag&gt; and cost [1] additional &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Quickened.ToggleDescription` }}" version="0">While toggled on, your Spellcraft deliveries cost a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt; instead of an &lt;LSTag Type="ActionResource" Tooltip="ActionPoint"&gt;Action&lt;/LSTag&gt; and cost {{ $.Spellcrafter.QuickenedMana }} additional &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt;.</content>
 
   <content contentuid="{{ handle `Focus.ToggleName` }}" version="1">Spellcraft Focus</content>
   <content contentuid="{{ handle `Focus.ToggleDescription` }}" version="1">For {{ $.Spellcrafter.Focus.Mana }} more &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; per spell, your Spellcraft effects last much longer (usually {{ $.Spellcrafter.Focus.Turns }} turns) as long as you keep Focusing on them, which behaves like &lt;LSTag Tooltip="Concentration"&gt;Concentration&lt;/LSTag&gt;. When you lose Focus, the effect ends by the end of your next turn. You can end it immediately with &lt;LSTag Type="Spell" Tooltip="{{ $.Spellcrafter.Focus.EndSpell }}"&gt;End Focus&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Focus.DeliveryDescription` }}" version="0">Compatible Spellcraft effects last longer while you maintain Focus.</content>
   <content contentuid="{{ handle `Focus.EndName` }}" version="1">End Focus</content>
   <content contentuid="{{ handle `Focus.EndDescription` }}" version="1">Stop Focusing, immediately ending the Spellcraft effect you were Focusing on.</content>
   <content contentuid="{{ handle `Focus.FocusingName` }}" version="1">Focusing</content>
@@ -157,7 +193,7 @@
 
   {{- with include "SpellcrafterEffectLoca" `Poisoned` | fromJson }}
   <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Poisoned</content>
-  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="POISONED"&gt;Poisoned&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="POISONED"&gt;Poisoned&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
   {{- end }}
 
   {{- with include "SpellcrafterEffectLoca" `Burning` | fromJson }}
@@ -207,7 +243,7 @@
 
   {{- with include "SpellcrafterEffectLoca" `ChillTouch` | fromJson }}
   <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Bone Chilled</content>
-  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are afflicted with &lt;LSTag Type="Status" Tooltip="CHILL_TOUCH"&gt;Bone Chilled&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are afflicted with &lt;LSTag Type="Status" Tooltip="CHILL_TOUCH"&gt;Bone Chilled&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
   {{- end }}
 
   {{- with include "SpellcrafterEffectLoca" `ShockingGrasp` | fromJson }}
@@ -237,15 +273,13 @@
 
   {{- with include "SpellcrafterEffectLoca" `BladeWard` | fromJson }}
   <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Blade Ward</content>
-  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are protected by &lt;LSTag Type="Status" Tooltip="BLADE_WARD"&gt;Blade Ward&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are protected by &lt;LSTag Type="Status" Tooltip="BLADE_WARD"&gt;Blade Ward&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
   {{- end }}
 
-  {{- /* Longstrider is disabled for now.
   {{- with include "SpellcrafterEffectLoca" `Longstrider` | fromJson }}
   <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Longstrider</content>
   <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="LONGSTRIDER"&gt;Longstrider&lt;/LSTag&gt; until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
   {{- end }}
-  */}}
 
   {{- with include "SpellcrafterEffectLoca" `Sanctuary` | fromJson }}
   <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Sanctuary</content>
