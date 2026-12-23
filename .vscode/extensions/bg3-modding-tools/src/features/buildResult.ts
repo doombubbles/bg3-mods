@@ -1,5 +1,6 @@
 import type * as vscode from "vscode";
 import { findBuildSelection } from "./buildResultSelection";
+import { findMappedBuildSelection } from "./buildSourceMap";
 
 const COMMAND = "bg3ModdingTools.openBuildResult";
 const CONTEXT = "bg3ModdingTools.buildResultSources";
@@ -10,6 +11,19 @@ async function fileExists(vscodeApi: typeof vscode, uri: vscode.Uri): Promise<bo
     return (type & vscodeApi.FileType.File) !== 0;
   } catch {
     return false;
+  }
+}
+
+async function readBuildSourceMap(vscodeApi: typeof vscode, result: vscode.Uri): Promise<string | undefined> {
+  const workspace = vscodeApi.workspace;
+  const folder = workspace.getWorkspaceFolder(result);
+  const relative = workspace.asRelativePath(result, false).replaceAll("\\", "/");
+  if (!folder || !relative.startsWith("build/")) return undefined;
+  const map = vscodeApi.Uri.joinPath(folder.uri, "build", ".sourcemaps", relative.slice(6) + ".map.json");
+  try {
+    return Buffer.from(await workspace.fs.readFile(map)).toString("utf8");
+  } catch {
+    return undefined;
   }
 }
 
@@ -105,7 +119,11 @@ export function registerBuildResultFeature(
       } else {
         if (sourceText !== undefined && selection && focus) {
           const document = await workspace.openTextDocument(result).then(undefined, () => undefined);
-          const match = document && findBuildSelection(sourceText, document.getText(), selection, focus);
+          const resultText = document?.getText();
+          const sourceMap = document && await readBuildSourceMap(vscodeApi, result);
+          const match = resultText === undefined ? undefined :
+            (sourceMap && findMappedBuildSelection(sourceText, resultText, selection, focus, sourceMap)) ||
+            findBuildSelection(sourceText, resultText, selection, focus);
           if (match) {
             options.selection = new vscodeApi.Range(
               match.start.line, match.start.character, match.end.line, match.end.character

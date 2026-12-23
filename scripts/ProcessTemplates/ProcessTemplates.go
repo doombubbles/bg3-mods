@@ -37,6 +37,7 @@ var valuesFiles ([]string)
 var resultValues (string)
 var singleFile = false
 var incremental = false
+var sourceMaps string
 
 type Values map[string]interface{}
 type AnyValue interface{}
@@ -53,6 +54,7 @@ func main() {
 	flag.StringArrayVarP(&valuesFiles, "values", "v", []string{}, "Places to read values files from other than the source folder")
 	flag.StringVarP(&resultValues, "result-values", "r", "build/values.yaml", "Place to save the result values to, if any")
 	flag.BoolVar(&incremental, "incremental", false, "Preserve and skip existing static output files")
+	flag.StringVar(&sourceMaps, "source-maps", "", "Directory for rendered text source maps")
 	flag.Parse()
 
 	singleFile = filepath.Ext(src) != "" && filepath.Ext(destination) != ""
@@ -60,6 +62,11 @@ func main() {
 	var sections markdownSections
 	if isWiki {
 		sections = make(markdownSections)
+	}
+	if sourceMaps != "" && !isWiki {
+		if err := validateSourceMapDirectory(sourceMaps, destination); err != nil {
+			log.Fatal(err)
+		}
 	}
 
 	// Delete all files in the build directory
@@ -542,14 +549,21 @@ func processFile(path string, info os.FileInfo, err error, values Values, tmpl *
 		return err
 	}
 
-	buf, err := renderFile(tmpl, path, stripLineComments(string(content)), values)
+	isYAML := filepath.Ext(path) == ".yaml" || filepath.Ext(path) == ".yml"
+	var buf bytes.Buffer
+	var sourceMap *templateSourceMap
+	if sourceMaps != "" && !isYAML && (singleFile || !strings.EqualFold(filepath.Base(filepath.Clean(src)), "Wiki")) {
+		buf, sourceMap, err = renderWithSourceMap(tmpl, path, string(content), values)
+	} else {
+		buf, err = renderFile(tmpl, path, stripLineComments(string(content)), values)
+	}
 	if err != nil {
 		log.Printf("error rendering template %s: %v", path, err)
 		return err
 	}
 
 	// Check if the file is a YAML file
-	if filepath.Ext(path) == ".yaml" || filepath.Ext(path) == ".yml" {
+	if isYAML {
 		// Change the output file extension to .json
 		outputPath = strings.TrimSuffix(outputPath, filepath.Ext(outputPath)) + ".json"
 
@@ -580,6 +594,11 @@ func processFile(path string, info os.FileInfo, err error, values Values, tmpl *
 		if err != nil {
 			log.Printf("error writing output file %s: %v", outputPath, err)
 			return err
+		}
+	}
+	if sourceMap != nil {
+		if err := sourceMap.write(sourceMaps, destination, outputPath, singleFile); err != nil {
+			return fmt.Errorf("writing source map for %s: %w", outputPath, err)
 		}
 	}
 

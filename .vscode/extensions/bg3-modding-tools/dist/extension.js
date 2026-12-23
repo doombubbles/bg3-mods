@@ -1265,6 +1265,51 @@ function findBuildSelection(sourceText, resultText, selection, focus) {
   return void 0;
 }
 
+// src/features/buildSourceMap.ts
+var import_node_crypto = require("node:crypto");
+function isSpan(value, sourceLength, outputLength) {
+  if (!value || typeof value !== "object") return false;
+  const span = value;
+  return [span.sourceStart, span.sourceEnd, span.outputStart, span.outputEnd].every(Number.isSafeInteger) && 0 <= span.sourceStart && span.sourceStart < span.sourceEnd && span.sourceEnd <= sourceLength && 0 <= span.outputStart && span.outputStart < span.outputEnd && span.outputEnd <= outputLength && (span.literal === void 0 || span.literal === true && span.sourceEnd - span.sourceStart === span.outputEnd - span.outputStart);
+}
+function hash(text) {
+  return (0, import_node_crypto.createHash)("sha256").update(text).digest("hex");
+}
+function findMappedBuildSelection(sourceText, resultText, selection, focus, rawMap) {
+  let parsed;
+  try {
+    parsed = JSON.parse(rawMap);
+  } catch {
+    return void 0;
+  }
+  if (!parsed || typeof parsed !== "object") return void 0;
+  const map = parsed;
+  const source = sourceText.replaceAll("\r\n", "\n");
+  const result = resultText.replaceAll("\r\n", "\n");
+  if (map.version !== 1 || !Array.isArray(map.spans) || map.sourceHash !== hash(source) || map.outputHash !== hash(result)) return void 0;
+  const sourceLength = Buffer.byteLength(source);
+  const output = Buffer.from(result);
+  const spans = map.spans.filter((span) => isSpan(span, sourceLength, output.length));
+  const lines = createLineStarts(source);
+  const byteOffset = (position2) => Buffer.byteLength(source.slice(0, lines[position2.line] + position2.character));
+  const empty = selection.start.line === selection.end.line && selection.start.character === selection.end.character;
+  const start = byteOffset(empty ? focus : selection.start);
+  const end = empty ? start : byteOffset(selection.end);
+  const first = spans.findIndex((span) => start < span.sourceEnd && (empty ? start >= span.sourceStart : end > span.sourceStart));
+  if (first < 0) return void 0;
+  const startOf = (span) => span.literal ? span.outputStart + Math.max(0, start - span.sourceStart) : span.outputStart;
+  const endOf = (span) => span.literal ? span.outputStart + Math.min(end, span.sourceEnd) - span.sourceStart : span.outputEnd;
+  const initial = spans[first];
+  let last = initial;
+  for (const next of spans.slice(first + 1)) {
+    if (end <= last.sourceEnd || end <= next.sourceStart || next.sourceStart < last.sourceEnd || next.outputStart !== last.outputEnd) break;
+    last = next;
+  }
+  const resultLines = createLineStarts(result);
+  const position = (byte) => positionForOffset(resultLines, output.subarray(0, byte).toString().length);
+  return { start: position(startOf(initial)), end: position(endOf(last)) };
+}
+
 // src/features/buildResult.ts
 var COMMAND = "bg3ModdingTools.openBuildResult";
 var CONTEXT = "bg3ModdingTools.buildResultSources";
@@ -1274,6 +1319,18 @@ async function fileExists(vscodeApi, uri) {
     return (type & vscodeApi.FileType.File) !== 0;
   } catch {
     return false;
+  }
+}
+async function readBuildSourceMap(vscodeApi, result) {
+  const workspace = vscodeApi.workspace;
+  const folder = workspace.getWorkspaceFolder(result);
+  const relative = workspace.asRelativePath(result, false).replaceAll("\\", "/");
+  if (!folder || !relative.startsWith("build/")) return void 0;
+  const map = vscodeApi.Uri.joinPath(folder.uri, "build", ".sourcemaps", relative.slice(6) + ".map.json");
+  try {
+    return Buffer.from(await workspace.fs.readFile(map)).toString("utf8");
+  } catch {
+    return void 0;
   }
 }
 async function buildResultFor(vscodeApi, source) {
@@ -1344,7 +1401,9 @@ function registerBuildResultFeature(vscodeApi, context) {
       } else {
         if (sourceText !== void 0 && selection && focus) {
           const document = await workspace.openTextDocument(result).then(void 0, () => void 0);
-          const match = document && findBuildSelection(sourceText, document.getText(), selection, focus);
+          const resultText = document?.getText();
+          const sourceMap = document && await readBuildSourceMap(vscodeApi, result);
+          const match = resultText === void 0 ? void 0 : sourceMap && findMappedBuildSelection(sourceText, resultText, selection, focus, sourceMap) || findBuildSelection(sourceText, resultText, selection, focus);
           if (match) {
             options.selection = new vscodeApi.Range(
               match.start.line,

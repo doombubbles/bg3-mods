@@ -1,8 +1,33 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 import type * as vscode from "vscode";
 import { buildResultFor, registerBuildResultFeature } from "../src/features/buildResult";
 import { findBuildSelection } from "../src/features/buildResultSelection";
+import { findMappedBuildSelection } from "../src/features/buildSourceMap";
+
+test("source maps follow expressions to the first occurrence and reject stale output", () => {
+  const source = "é\n{{ . }}!";
+  const result = "💡\nalpha!\nbeta!\n";
+  const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+  const map = JSON.stringify({
+    version: 1,
+    sourceHash: hash(source),
+    outputHash: hash(result),
+    spans: [
+      { sourceStart: 3, sourceEnd: 10, outputStart: 5, outputEnd: 10 },
+      { sourceStart: 10, sourceEnd: 11, outputStart: 10, outputEnd: 11, literal: true },
+      { sourceStart: 3, sourceEnd: 10, outputStart: 12, outputEnd: 16 },
+      { sourceStart: 10, sourceEnd: 11, outputStart: 16, outputEnd: 17, literal: true }
+    ]
+  });
+  const focus = { line: 1, character: 2 };
+  const selection = { start: focus, end: { line: 1, character: 8 } };
+  assert.deepEqual(findMappedBuildSelection(source.replaceAll("\n", "\r\n"), result, selection, focus, map), {
+    start: { line: 1, character: 0 }, end: { line: 1, character: 6 }
+  });
+  assert.equal(findMappedBuildSelection(source, result + "changed", selection, focus, map), undefined);
+});
 
 function uri(path: string, scheme = "file"): vscode.Uri {
   return { path, fsPath: path, scheme, toString: () => `${scheme}://${path}` } as vscode.Uri;
@@ -122,6 +147,9 @@ test("the editor action tracks result availability and focuses an existing tab g
   let update = nextAvailability();
   const opened: unknown[][] = [];
   const messages: string[] = [];
+  let mapText: string | undefined;
+  const sourceText = '{{ template }}\nname "TargetSpell"';
+  const resultText = 'Additional build output\nname = "TargetSpell"';
   const vscodeApi = {
     ...api,
     TabInputText: TextInput,
@@ -129,8 +157,16 @@ test("the editor action tracks result availability and focuses an existing tab g
     Range,
     workspace: {
       ...api.workspace,
+      fs: {
+        ...api.workspace.fs,
+        async readFile(file: vscode.Uri) {
+          assert.equal(file.path, "/workspace/build/.sourcemaps/Mod/Public/Stats.txt.map.json");
+          if (!mapText) throw new Error("Map unavailable");
+          return Buffer.from(mapText);
+        }
+      },
       async openTextDocument() {
-        return { getText: () => 'Additional build output\nname = "TargetSpell"' };
+        return { getText: () => resultText };
       },
       onDidChangeWorkspaceFolders: disposable,
       createFileSystemWatcher: () => ({
@@ -141,7 +177,7 @@ test("the editor action tracks result availability and focuses an existing tab g
     },
     window: {
       activeTextEditor: {
-        document: { uri: source, getText: () => '{{ template }}\nname "TargetSpell"' },
+        document: { uri: source, getText: () => sourceText },
         selection,
         visibleRanges: []
       },
@@ -178,12 +214,21 @@ test("the editor action tracks result availability and focuses an existing tab g
     assert.equal((opened[0]?.[1] as vscode.Uri).path, result.path);
     assert.deepEqual(opened[0]?.[2], { viewColumn: 2, preview: true, selection: new Range(1, 8, 1, 19) });
 
+    mapText = JSON.stringify({
+      version: 1,
+      sourceHash: createHash("sha256").update(sourceText).digest("hex"),
+      outputHash: createHash("sha256").update(resultText).digest("hex"),
+      spans: [{ sourceStart: 16, sourceEnd: sourceText.length, outputStart: 0, outputEnd: 23 }]
+    });
+    await run();
+    assert.deepEqual(opened[1]?.[2], { viewColumn: 2, preview: true, selection: new Range(0, 0, 0, 23) });
+
     files.delete(result.path);
     update = nextAvailability();
     onDelete();
     assert.deepEqual(await update, []);
     await run();
-    assert.equal(opened.length, 1);
+    assert.equal(opened.length, 2);
     assert.equal(messages.length, 1);
 
     files.add(result.path);

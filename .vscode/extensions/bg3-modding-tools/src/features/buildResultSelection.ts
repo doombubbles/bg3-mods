@@ -1,8 +1,8 @@
 import { createLineStarts, positionForOffset } from "./gameData/declarationIndex";
 
-type TextPosition = ReturnType<typeof positionForOffset>;
+export type TextPosition = ReturnType<typeof positionForOffset>;
 
-interface TextRange {
+export interface TextRange {
   start: TextPosition;
   end: TextPosition;
 }

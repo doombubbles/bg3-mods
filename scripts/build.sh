@@ -15,7 +15,7 @@ BG3_DATA=${BG3_DATA:-"C:/Program Files (x86)/Steam/steamapps/common/Baldurs Gate
 
 # Process Templates
 rm -rf "$BUILD"
-bin/ProcessTemplates.exe -s "$MODNAME" -d "$BUILD" -r build/values.yaml
+bin/ProcessTemplates.exe -s "$MODNAME" -d "$BUILD" -r build/values.yaml --source-maps "./build/.sourcemaps/$MODNAME"
 
 mkdir -p "./output"
 if [ "$MODE" = "--toolkit" ]; then
