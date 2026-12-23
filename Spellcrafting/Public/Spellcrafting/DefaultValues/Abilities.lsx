@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="0" revision="9" build="319"/>
+  <region id="DefaultValues">
+    <node id="root">
+      <children>
+
+        <!-- Spellcrafter -->
+        <node id="DefaultValue">
+          <attribute id="Add" type="LSString" value="Intelligence;Constitution"/>
+          <attribute id="Level" type="int32" value="1"/>
+          <attribute id="SelectorId" type="LSString" value="AbilityBonus"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="1118e165-e848-4078-81eb-94d2347c4190"/>
+        </node>
+
+      </children>
+    </node>
+  </region>
+</save>

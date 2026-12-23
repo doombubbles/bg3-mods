@@ -1,5 +1,17 @@
 # [Doombubbles BG3 Mods](.)
 
+## Spellcrafting
+
+### New Classes
+
+- **[[Spellcrafter | Spellcrafter]]**
+  - [[Spellslinger | Spellcrafter---Spellslinger]]
+  - [[Spellblade | Spellcrafter---Spellblade]]
+  - [[Spellwarden | Spellcrafter---Spellwarden]]
+  - [[Bases | Spellcraft-Bases]]
+  - [[Deliveries | Spellcraft-Deliveries]]
+  - [[Effects | Spellcraft-Effects]]
+
 ## WoW Death Knight
 
 ### New Classes

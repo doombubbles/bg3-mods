@@ -1,0 +1,62 @@
+{{- $sc := $.Spellcrafter -}}
+
+{{ range $i, $refund := $sc.SpellslingerMissRefunds }}
+{{- $tier := add $i 1 }}
+{{- $nameKey := ternary "Name" (printf "%d.Name" $tier) (eq $i 0) }}
+new entry "SpellslingerArcaneRebound{{ if $i }}_{{ $tier }}{{ end }}"
+type "PassiveData"
+data "DisplayName" "{{ handle "Subclasses.Spellslinger.ArcaneRebound" $nameKey }};0"
+data "Description" "{{ handle "Subclasses.Spellslinger.ArcaneRebound.Description" }};0"
+data "DescriptionParams" "{{ $refund }}"
+data "Icon" "{{ $sc.Deliveries.Bolt.Icon }}"
+{{ end }}
+
+// Refund on removal, after the cast's Mana cost has been paid.
+new entry "SPELLSLINGER_ARCANE_REBOUND_SPEND"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLSLINGER_ARCANE_REBOUND_SPEND"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnRemoveFunctors" "{{ range $bit := $sc.ManaBits }}{{ include "SpellcrafterManaRefund" (list $bit (printf "SpellslingerArcaneReboundRefundBit(%v)" $bit)) }};{{ end }}ApplyStatus(SELF,SPELLSLINGER_ARCANE_REBOUND_USED,100,1)"
+
+new entry "SPELLSLINGER_ARCANE_REBOUND_USED"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLSLINGER_ARCANE_REBOUND_USED"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+
+{{ range $lvl := list 3 4 5 6 }}
+{{- $suffix := ternary "" (print "_" $lvl) (eq $lvl 3) }}
+new entry "SpellslingerCounterspell{{ $suffix }}"
+type "PassiveData"
+data "DisplayName" ""
+data "Description" ""
+data "Properties" "IsHidden"
+data "Boosts" "UnlockSpell(Target_SpellslingerCounterspell{{ $suffix }})"
+
+new entry "Target_SpellslingerCounterspell{{ $suffix }}"
+type "SpellData"
+data "SpellType" "Target"
+{{- if eq $lvl 3 }}
+using "Target_Counterspell"
+data "InterruptPrototype" "Interrupt_SpellslingerCounterspell"
+{{- else }}
+using "Target_SpellslingerCounterspell"
+data "RootSpellID" "Target_SpellslingerCounterspell"
+data "PowerLevel" "{{ $lvl }}"
+data "InterruptPrototype" "Interrupt_SpellslingerCounterspell{{ $suffix }}"
+data "TargetSound" ""
+{{- end }}
+data "UseCosts" "ReactionActionPoint:1;{{ include "ManaCost" (add $lvl 1) }}"
+data "SpellFlags" "IsSpell"
+
+new entry "Interrupt_SpellslingerCounterspell{{ $suffix }}"
+type "InterruptData"
+using "Interrupt_Counterspell"
+data "Roll" "TryCounterspellHigherLevel({{ $lvl }})"
+data "Cost" "ReactionActionPoint:1;{{ include "ManaCost" (add $lvl 1) }}"
+{{ end }}

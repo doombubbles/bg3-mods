@@ -76,6 +76,11 @@ func main() {
 
 	funcMap["include"] = include(tmpl)
 	funcMap["getf"] = getf
+	funcMap["loca"] = func(mod, key string, args ...interface{}) (string, error) {
+		localization, _ := values["loca"].(Values)
+		return namedLocalization(localization, mod, key, args...)
+	}
+	funcMap["linkLocalizedTerms"] = linkLocalizedTerms
 	funcMap["rootValues"] = func() Values {
 		return values
 	}
@@ -100,6 +105,15 @@ func main() {
 		}
 		return string(data), nil
 	}
+	modName := modNameFromSource(src, singleFile)
+	funcMap["handle"] = func(parts ...string) string {
+		return locaHandle(modName, parts...)
+	}
+	funcMap["handleFor"] = locaHandle
+	funcMap["uuid"] = func(parts ...string) string {
+		return derivedUUID(modName, parts...)
+	}
+	funcMap["uuidFor"] = derivedUUID
 	funcMap["tpl"] = func(tmplStr string, data interface{}) (string, error) {
 		t, err := template.New("inline").Funcs(sprig.FuncMap()).Funcs(funcMap).Parse(tmplStr)
 		if err != nil {
@@ -396,6 +410,17 @@ func getf(obj Values, key string, args ...interface{}) string {
 	return fmt.Sprintf(format, args...)
 }
 
+func namedLocalization(localization Values, mod, key string, args ...interface{}) (string, error) {
+	value, _ := localization[locaHandle(mod, key)].(string)
+	if value == "" {
+		return "", fmt.Errorf("missing %s localization for %s", mod, key)
+	}
+	if len(args) > 0 {
+		return fmt.Sprintf(value, args...), nil
+	}
+	return value, nil
+}
+
 func packVersion(major, minor, revision, build uint32) *big.Int {
 	result := big.NewInt(0)
 
@@ -509,21 +534,9 @@ func processFile(path string, info os.FileInfo, err error, values Values, tmpl *
 		return err
 	}
 
-	text := stripLineComments(string(content))
-
-	// Parse and execute template
-
-	_, err = tmpl.Parse(text)
+	buf, err := renderFile(tmpl, path, stripLineComments(string(content)), values)
 	if err != nil {
-		log.Printf("error parsing template %s: %v", path, err)
-		return err
-	}
-
-	// Execute the template
-	var buf bytes.Buffer
-	err = tmpl.Execute(&buf, values)
-	if err != nil {
-		log.Printf("error executing template for file %s: %v", path, err)
+		log.Printf("error rendering template %s: %v", path, err)
 		return err
 	}
 
@@ -564,6 +577,19 @@ func processFile(path string, info os.FileInfo, err error, values Values, tmpl *
 
 	log.Printf("Processed and created: %s", outputPath)
 	return nil
+}
+
+// renderFile gives each file its own named template in the shared set because
+// text/template keeps a template's previous body when re-parsed with only
+// whitespace, so reusing one template made empty files repeat the prior file.
+func renderFile(tmpl *template.Template, name, text string, data interface{}) (bytes.Buffer, error) {
+	var buf bytes.Buffer
+	fileTmpl, err := tmpl.New(name).Parse(text)
+	if err != nil {
+		return buf, err
+	}
+	err = fileTmpl.Execute(&buf, data)
+	return buf, err
 }
 
 func isExcluded(path string) bool {

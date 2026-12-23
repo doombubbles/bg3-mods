@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"html"
 	"net/url"
@@ -34,16 +35,18 @@ type wikiTarget struct {
 }
 
 type wikiIndex struct {
-	Pages    map[string]*wikiPage
-	Headings map[string][]wikiTarget
-	Concepts map[string]wikiTarget
+	Pages               map[string]*wikiPage
+	Headings            map[string][]wikiTarget
+	Concepts            map[string]wikiTarget
+	LocalizationAliases map[string]string
 }
 
 func newWikiIndex() *wikiIndex {
 	return &wikiIndex{
-		Pages:    make(map[string]*wikiPage),
-		Headings: make(map[string][]wikiTarget),
-		Concepts: make(map[string]wikiTarget),
+		Pages:               make(map[string]*wikiPage),
+		Headings:            make(map[string][]wikiTarget),
+		Concepts:            make(map[string]wikiTarget),
+		LocalizationAliases: make(map[string]string),
 	}
 }
 
@@ -53,20 +56,23 @@ type sourceRange struct {
 }
 
 var (
-	headingPattern      = regexp.MustCompile(`^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$`)
-	imagePattern        = regexp.MustCompile(`(?i)<img\b[^>]*>`)
-	height40Pattern     = regexp.MustCompile(`(?i)\bheight\s*=\s*["']40["']`)
-	srcPattern          = regexp.MustCompile(`(?i)\bsrc\s*=\s*["']([^"']+)["']`)
-	wikiEmbedPattern    = regexp.MustCompile(`^!\[\[([^]|]+)\]\]$`)
-	markdownLinkPattern = regexp.MustCompile(`\[([^\]]+)\]\([^\)]+\)`)
-	wikiLinkPattern     = regexp.MustCompile(`([!?]?)\[\[([^]\r\n]+)\]\]`)
-	wikiHeadingPattern  = regexp.MustCompile(`\[\[([^]\r\n]+)\]\]`)
-	htmlTagPattern      = regexp.MustCompile(`<[^>]+>`)
-	markdownParser      = goldmark.DefaultParser()
+	headingPattern        = regexp.MustCompile(`^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$`)
+	imagePattern          = regexp.MustCompile(`(?i)<img\b[^>]*>`)
+	height40Pattern       = regexp.MustCompile(`(?i)\bheight\s*=\s*["']40["']`)
+	srcPattern            = regexp.MustCompile(`(?i)\bsrc\s*=\s*["']([^"']+)["']`)
+	wikiEmbedPattern      = regexp.MustCompile(`^!\[\[([^]|]+)\]\]$`)
+	markdownLinkPattern   = regexp.MustCompile(`\[([^\]]+)\]\([^\)]+\)`)
+	wikiLinkPattern       = regexp.MustCompile(`([!?~]?)\[\[([^]\r\n]+)\]\]`)
+	wikiHeadingPattern    = regexp.MustCompile(`~?\[\[([^]\r\n]+)\]\]`)
+	localizedTermPattern  = regexp.MustCompile(`\*\*([^*\r\n\[\]|]+)\*\*`)
+	htmlTagPattern        = regexp.MustCompile(`<[^>]+>`)
+	markdownParser        = goldmark.DefaultParser()
+	errWikiTargetNotFound = errors.New("no matching page or heading")
 )
 
 type wikiLinkConfig struct {
-	Concepts map[string]wikiLinkConcept `yaml:"concepts"`
+	Concepts            map[string]wikiLinkConcept `yaml:"concepts"`
+	LocalizationAliases map[string]string          `yaml:"localizationAliases"`
 }
 
 type wikiLinkConcept struct {
@@ -237,6 +243,16 @@ func (index *wikiIndex) loadConcepts(path string) error {
 	if err := yaml.Unmarshal(content, &config); err != nil {
 		return fmt.Errorf("parse Wiki link registry %s: %w", path, err)
 	}
+	for alias, target := range config.LocalizationAliases {
+		key := normalizeWikiName(alias)
+		if key == "" || strings.TrimSpace(target) == "" {
+			return fmt.Errorf("Wiki localization alias %q requires a name and target", alias)
+		}
+		if _, exists := index.LocalizationAliases[key]; exists {
+			return fmt.Errorf("Wiki localization alias %q is defined more than once", alias)
+		}
+		index.LocalizationAliases[key] = strings.TrimSpace(target)
+	}
 	for name, concept := range config.Concepts {
 		if strings.TrimSpace(concept.Href) == "" {
 			return fmt.Errorf("Wiki link concept %q has no href", name)
@@ -318,6 +334,11 @@ func expandWikiLinks(source []byte, currentPage string, index *wikiIndex) ([]byt
 	return result.Bytes(), true, nil
 }
 
+// Localization loaded by ProcessTemplates represents tooltip text as bold terms.
+func linkLocalizedTerms(description string) string {
+	return localizedTermPattern.ReplaceAllString(description, "~[[$1]]")
+}
+
 func expandWikiLink(prefix string, inner string, currentPage string, index *wikiIndex, inHTML bool) (string, error) {
 	if inner == "" {
 		return "", fmt.Errorf("empty wiki link")
@@ -334,8 +355,17 @@ func expandWikiLink(prefix string, inner string, currentPage string, index *wiki
 		return renderBG3WikiSearchLink(display, target), nil
 	}
 
+	if prefix == "~" {
+		if alias := index.LocalizationAliases[normalizeWikiName(target)]; alias != "" {
+			target = alias
+			prefix = ""
+		}
+	}
 	resolved, err := index.resolve(target, currentPage)
 	if err != nil {
+		if prefix == "~" && errors.Is(err, errWikiTargetNotFound) {
+			return renderBG3WikiSearchLink(display, target), nil
+		}
 		fmt.Fprintf(os.Stderr, "warning: unresolved wiki link [[%s]] on %s: %v\n", inner, currentPage, err)
 		return "**" + display + "**", nil
 	}
@@ -450,7 +480,7 @@ func (index *wikiIndex) resolve(reference string, currentPage string) (wikiTarge
 		return matches[0], nil
 	}
 	if len(matches) == 0 {
-		return wikiTarget{}, fmt.Errorf("no matching page or heading")
+		return wikiTarget{}, errWikiTargetNotFound
 	}
 
 	locations := make([]string, 0, len(matches))
@@ -471,16 +501,7 @@ func renderWikiLink(display string, target wikiTarget, currentPage string, inHTM
 		return renderMarkdownLink(display, href, target.tooltip())
 	}
 
-	var images strings.Builder
-	for _, icon := range target.Icons {
-		fmt.Fprintf(
-			&images,
-			"<img src='%s' height='25' align='top' alt='%s' />",
-			html.EscapeString(icon),
-			html.EscapeString(target.Name),
-		)
-	}
-	return renderMarkdownLink(images.String()+html.EscapeString(display), href, target.tooltip())
+	return renderMarkdownLink(renderLinkIcons(target)+html.EscapeString(display), href, target.tooltip())
 }
 
 func (target wikiTarget) tooltip() string {
@@ -522,26 +543,38 @@ func wikiLinkHref(target wikiTarget, currentPage string) string {
 func renderWikiLinkHTML(display string, target wikiTarget, href string) string {
 	label := html.EscapeString(display)
 	escapedHref := html.EscapeString(href)
+	if tooltip := target.tooltip(); tooltip != "" {
+		return fmt.Sprintf("<a href='%s' title='%s'>%s%s</a>", escapedHref, html.EscapeString(tooltip), renderLinkIcons(target), label)
+	}
+	return fmt.Sprintf("<a href='%s'>%s%s</a>", escapedHref, renderLinkIcons(target), label)
+}
+
+func renderLinkIcons(target wikiTarget) string {
 	var images strings.Builder
 	for _, icon := range target.Icons {
 		fmt.Fprintf(
 			&images,
-			"<img src='%s' height='25' align='top' alt='%s' />",
-			html.EscapeString(icon),
-			html.EscapeString(target.Name),
+			"<img src=\"%s\" height=\"25\" align=\"top\" alt=\"%s\" />",
+			escapeImageAttribute(icon),
+			escapeImageAttribute(target.Name),
 		)
 	}
-	if tooltip := target.tooltip(); tooltip != "" {
-		return fmt.Sprintf("<a href='%s' title='%s'>%s%s</a>", escapedHref, html.EscapeString(tooltip), images.String(), label)
-	}
-	return fmt.Sprintf("<a href='%s'>%s%s</a>", escapedHref, images.String(), label)
+	return images.String()
 }
 
 func renderWikiImage(path string) string {
 	return fmt.Sprintf(
 		"<img src=\"%s\" height=\"40\" align=\"left\" alt=\"\" />",
-		html.EscapeString(path),
+		escapeImageAttribute(path),
 	)
+}
+
+// Image attributes are double-quoted so apostrophes in BG3 icon names stay
+// literal, keeping the paths findable by the image sync.
+var imageAttributeEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", "\"", "&quot;")
+
+func escapeImageAttribute(value string) string {
+	return imageAttributeEscaper.Replace(value)
 }
 
 func renderBG3WikiSearchLink(display string, search string) string {
@@ -556,6 +589,7 @@ func renderBG3WikiSearchLink(display string, search string) string {
 func cleanHeadingName(value string) string {
 	value = imagePattern.ReplaceAllString(value, "")
 	value = wikiHeadingPattern.ReplaceAllStringFunc(value, func(raw string) string {
+		raw = strings.TrimPrefix(raw, "~")
 		display, _ := parseWikiLink(raw[2 : len(raw)-2])
 		return display
 	})

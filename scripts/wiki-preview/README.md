@@ -26,10 +26,12 @@ ones discovered by the incremental image sync. Generated files under
 `build/Wiki` are ignored while a build is in progress, then the preview sends
 one full-page reload after the completed incremental build.
 
-Added or changed Markdown files beneath `Wiki` also queue the incremental Wiki
-image sync in the background. Image checks are debounced for 750 milliseconds,
-and preview rebuilds wait for one second of quiet. At most two image syncs run
-concurrently. Existing converted images are left unchanged.
+After every rebuild, successful or not, the incremental Wiki image sync runs in
+the background over the rendered `build/Wiki` pages and `Wiki/!wikilinks.yaml`,
+so image paths built by templates are found too. Only one image sync runs at a
+time, and preview rebuilds wait for one second of quiet. Newly converted images
+land under `Wiki`, which triggers another rebuild that copies them into the
+preview. Existing converted images are left unchanged.
 
 To run the same build watcher and preview server with Docker Compose, first
 make sure `bin/ProcessTemplates` contains a Linux build of ProcessTemplates,

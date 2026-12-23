@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="4" revision="0" build="200"/>
+  <region id="ConditionErrors">
+    <node id="root">
+      <children>
+
+        <node id="ConditionErrors">
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Errors.NotEnoughMana` }}" version="1"/>
+          <attribute id="ErrorDescriptionType" type="uint8" value="0"/>
+          <attribute id="Identifier" type="FixedString" value="CE_ActionResource_Mana_False"/>
+          <attribute id="UUID" type="guid" value="4f478ae4-589f-404b-80cf-2c81a96e8d9f"/>
+        </node>
+        <node id="ConditionErrors">
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Errors.OverMaxManaPerSpell` }}" version="1"/>
+          <attribute id="ErrorDescriptionType" type="uint8" value="0"/>
+          <attribute id="Identifier" type="FixedString" value="CE_ActionResource_MaxManaPerSpell_False"/>
+          <attribute id="UUID" type="guid" value="9bc9502f-ffff-4232-8885-14c723bf8ca3"/>
+        </node>
+
+      </children>
+    </node>
+  </region>
+</save>

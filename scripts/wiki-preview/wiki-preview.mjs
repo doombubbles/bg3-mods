@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { extname, isAbsolute, join, relative, sep } from 'node:path';
+import { join, relative } from 'node:path';
 import { spawn } from 'node:child_process';
 import chokidar from 'chokidar';
 import { buildRoot, buildWiki, root } from './wiki-build.mjs';
@@ -7,14 +7,12 @@ import { buildRoot, buildWiki, root } from './wiki-build.mjs';
 const previewRoot = join(root, 'scripts', 'wiki-preview');
 const viteCli = join(previewRoot, 'node_modules', 'vite', 'bin', 'vite.js');
 const viteConfig = join(previewRoot, 'vite.config.mjs');
-const wikiSourceRoot = join(root, 'Wiki');
+const conceptRegistry = join('Wiki', '!wikilinks.yaml');
 const incrementalImageSync = join(root, 'scripts', 'sync-bg3-wiki-images-incremental.sh');
 const imageSyncCommand = process.platform === 'win32'
   ? join(root, 'bin', 'busybox.exe')
   : 'bash';
 const imageSyncCommandArgs = process.platform === 'win32' ? ['bash'] : [];
-const imageSyncConcurrency = 2;
-const imageSyncDebounceMs = 750;
 const rebuildDebounceMs = 1000;
 
 if (!existsSync(viteCli)) {
@@ -47,18 +45,18 @@ server.printUrls();
 let building = false;
 let rebuildQueued = false;
 let debounce;
-let activeImageSyncs = 0;
-const pendingImageSyncs = new Set();
-const activeImageSyncPaths = new Set();
-const imageSyncDebounces = new Map();
+let imageSyncRunning = false;
+let imageSyncQueued = false;
 const watchPaths = [
-  wikiSourceRoot,
+  join(root, 'Wiki'),
   join(root, 'DoombubblesTweaks'),
   join(root, 'WoWDeathKnight'),
   join(root, 'WoWSubclasses'),
+  join(root, 'Spellcrafting'),
   join(root, 'build', 'DoombubblesTweaks', 'Localization'),
   join(root, 'build', 'WoWDeathKnight', 'Localization'),
-  join(root, 'build', 'WoWSubclasses', 'Localization')
+  join(root, 'build', 'WoWSubclasses', 'Localization'),
+  join(root, 'build', 'Spellcrafting', 'Localization')
 ];
 
 async function rebuild() {
@@ -75,6 +73,7 @@ async function rebuild() {
     console.error(`Wiki rebuild failed: ${error.message}`);
   } finally {
     building = false;
+    syncNewImages();
     if (rebuildQueued) {
       rebuildQueued = false;
       await rebuild();
@@ -82,59 +81,40 @@ async function rebuild() {
   }
 }
 
-function runIncrementalImageSync(path) {
+function runIncrementalImageSync() {
   return new Promise((resolvePromise, reject) => {
-    const displayPath = relative(root, path);
-    console.log(`Checking ${displayPath} for new Wiki images...`);
+    console.log('Checking rendered Wiki pages for new images...');
 
     const child = spawn(
       imageSyncCommand,
-      [...imageSyncCommandArgs, incrementalImageSync, path],
+      [...imageSyncCommandArgs, incrementalImageSync, relative(root, buildRoot), conceptRegistry],
       { cwd: root, stdio: 'inherit' }
     );
     child.on('error', reject);
     child.on('exit', code => code === 0
       ? resolvePromise()
-      : reject(new Error(`Image sync for ${displayPath} exited with code ${code}`)));
+      : reject(new Error(`Image sync exited with code ${code}`)));
   });
 }
 
-function drainImageSyncQueue() {
-  while (activeImageSyncs < imageSyncConcurrency && pendingImageSyncs.size > 0) {
-    const path = [...pendingImageSyncs].find(candidate => !activeImageSyncPaths.has(candidate));
-    if (!path) {
-      return;
-    }
-
-    pendingImageSyncs.delete(path);
-    activeImageSyncs += 1;
-    activeImageSyncPaths.add(path);
-
-    runIncrementalImageSync(path)
-      .catch(error => console.error(`Incremental Wiki image sync failed: ${error.message}`))
-      .finally(() => {
-        activeImageSyncs -= 1;
-        activeImageSyncPaths.delete(path);
-        drainImageSyncQueue();
-      });
+// Scans the rendered pages so templated image paths are found, and the registry
+// because a missing registry icon fails the build. Images added under Wiki/
+// trigger the watcher, which rebuilds the pages that use them.
+function syncNewImages() {
+  if (imageSyncRunning) {
+    imageSyncQueued = true;
+    return;
   }
-}
-
-function scheduleIncrementalImageSync(path) {
-  clearTimeout(imageSyncDebounces.get(path));
-  imageSyncDebounces.set(path, setTimeout(() => {
-    imageSyncDebounces.delete(path);
-    pendingImageSyncs.add(path);
-    drainImageSyncQueue();
-  }, imageSyncDebounceMs));
-}
-
-function isWikiMarkdown(path) {
-  const wikiRelativePath = relative(wikiSourceRoot, path);
-  return extname(path).toLowerCase() === '.md'
-    && !isAbsolute(wikiRelativePath)
-    && wikiRelativePath !== '..'
-    && !wikiRelativePath.startsWith(`..${sep}`);
+  imageSyncRunning = true;
+  runIncrementalImageSync()
+    .catch(error => console.error(`Incremental Wiki image sync failed: ${error.message}`))
+    .finally(() => {
+      imageSyncRunning = false;
+      if (imageSyncQueued) {
+        imageSyncQueued = false;
+        syncNewImages();
+      }
+    });
 }
 
 const watcher = chokidar.watch(watchPaths, {
@@ -146,24 +126,14 @@ const watcher = chokidar.watch(watchPaths, {
 
 watcher.on('all', (event, path) => {
   console.log(`Wiki source changed: ${path}`);
-
-  if ((event === 'add' || event === 'change') && isWikiMarkdown(path)) {
-    scheduleIncrementalImageSync(path);
-  } else if (event === 'unlink' && isWikiMarkdown(path)) {
-    clearTimeout(imageSyncDebounces.get(path));
-    imageSyncDebounces.delete(path);
-    pendingImageSyncs.delete(path);
-  }
-
   clearTimeout(debounce);
   debounce = setTimeout(rebuild, rebuildDebounceMs);
 });
 
+syncNewImages();
+
 async function shutdown() {
   clearTimeout(debounce);
-  for (const imageSyncDebounce of imageSyncDebounces.values()) {
-    clearTimeout(imageSyncDebounce);
-  }
   await watcher.close();
   await server.close();
   process.exit(0);

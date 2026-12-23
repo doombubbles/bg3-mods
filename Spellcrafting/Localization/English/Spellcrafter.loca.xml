@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+
+  <content contentuid="{{ handle `Class.Name` }}" version="1">Spellcrafter</content>
+  <content contentuid="{{ handle `Class.Description` }}" version="1">You manipulate the Weave itself to craft and cast spells of your own design.</content>
+
+  <content contentuid="{{ handle `Subclasses.Spellslinger.Name` }}" version="1">Spellslinger</content>
+  <content contentuid="{{ handle `Subclasses.Spellslinger.Description` }}" version="1">You specialize in crafting spells to hurl magic from afar.</content>
+
+  <content contentuid="{{ handle `Subclasses.Spellblade.Name` }}" version="1">Spellblade</content>
+  <content contentuid="{{ handle `Subclasses.Spellblade.Description` }}" version="1">You specialize in crafting spells to channel power through your weapons.</content>
+
+  <content contentuid="{{ handle `Subclasses.Spellwarden.Name` }}" version="1">Spellwarden</content>
+  <content contentuid="{{ handle `Subclasses.Spellwarden.Description` }}" version="1">You specialize in crafting spells to heal and protect your allies.</content>
+  
+  <content contentuid="{{ handle `Resources.Mana.Name` }}" version="1">Mana</content>
+  <content contentuid="{{ handle `Resources.Mana.Description` }}" version="1">Magical energy spent by your crafted spells.</content>
+  <content contentuid="{{ handle `Resources.MaxManaPerSpell.Name` }}" version="1">Max Mana per {{ if $.Spellcrafter.LimitManaPerTurn }}Turn{{ else }}Spell{{ end }}</content>
+  <content contentuid="{{ handle `Resources.MaxManaPerSpell.Description` }}" version="1">{{ if $.Spellcrafter.LimitManaPerTurn }}Limits how much Mana you can spend per turn. This limit refills at the start of your turn.{{ else }}The most Mana you can spend on a single spell.{{ end }}</content>
+  <content contentuid="{{ handle `Errors.NotEnoughMana` }}" version="1">Not enough &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Errors.OverMaxManaPerSpell` }}" version="1">{{ if $.Spellcrafter.LimitManaPerTurn }}Not enough {{ if $.Spellcrafter.DisplayMaxManaPerSpell }}&lt;LSTag Type="ActionResource" Tooltip="DisplayMaxManaPerSpell"&gt;Mana left this turn&lt;/LSTag&gt;{{ else }}Mana left this turn{{ end }}.{{ else }}Costs more than your {{ if $.Spellcrafter.DisplayMaxManaPerSpell }}&lt;LSTag Type="ActionResource" Tooltip="DisplayMaxManaPerSpell"&gt;Max Mana per Spell&lt;/LSTag&gt;{{ else }}Max Mana per Spell{{ end }}.{{ end }}</content>
+
+
+
+  <content contentuid="{{ handle `Subclasses.Spellslinger.ArcaneRebound.Name` }}" version="0">Improved Delivery: Bolt and Beam</content>
+  <content contentuid="{{ handle `Subclasses.Spellslinger.ArcaneRebound.2.Name` }}" version="0">Superior Delivery: Bolt and Beam</content>
+  <content contentuid="{{ handle `Subclasses.Spellslinger.ArcaneRebound.Description` }}" version="0">Once per turn, when you miss with &lt;LSTag Type="Spell" Tooltip="Projectile_SpellcrafterBolt"&gt;Spellcraft Delivery: Bolt&lt;/LSTag&gt; or &lt;LSTag Type="Spell" Tooltip="Projectile_SpellcrafterBeam"&gt;Spellcraft Delivery: Beam&lt;/LSTag&gt;, you refund up to [1] &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; spent on the Spellcraft Base and Power.</content>
+
+  <content contentuid="{{ handle `Subclasses.Spellblade.EfficientStrike.1.Name` }}" version="1">Improved Delivery: Strike and Shoot</content>
+  <content contentuid="{{ handle `Subclasses.Spellblade.EfficientStrike.2.Name` }}" version="1">Superior Delivery: Strike and Shoot</content>
+  <content contentuid="{{ handle `Subclasses.Spellblade.EfficientStrike.Description` }}" version="1">Once per turn, when you hit with &lt;LSTag Type="Spell" Tooltip="Target_SpellcrafterStrike"&gt;Spellcraft Delivery: Strike&lt;/LSTag&gt; or miss with &lt;LSTag Type="Spell" Tooltip="Projectile_SpellcrafterShoot"&gt;Spellcraft Delivery: Shoot&lt;/LSTag&gt;, refund up to [1] &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; spent on the delivery, base, and Power.</content>
+
+  <content contentuid="{{ handle `Subclasses.Spellwarden.WardingSpellcraft.Name` }}" version="1">Warding Spellcraft</content>
+  <content contentuid="{{ handle `Subclasses.Spellwarden.WardingSpellcraft.Description` }}" version="1">You can apply Spellcraft effects onto allies even when they usually require &lt;LSTag Type="Spell" Tooltip="Shout_SpellcrafterSelf"&gt;Spellcraft Delivery: Self&lt;/LSTag&gt;.</content>
+
+  <content contentuid="{{ handle `Subclasses.Spellwarden.SpellWard.Name` }}" version="0">Spell Ward</content>
+  <content contentuid="{{ handle `Subclasses.Spellwarden.SpellWard.Description` }}" version="0">When a spell damages you or a nearby ally, you can spend [1] &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; and a &lt;LSTag Type="ActionResource" Tooltip="ReactionActionPoint"&gt;Reaction&lt;/LSTag&gt; to reduce the damage to that creature by your Spellcrafter level.</content>
+
+  <content contentuid="{{ handle `Subclasses.Spellwarden.SharedBlessings.1.Name` }}" version="0">Improved Delivery: Remote</content>
+  <content contentuid="{{ handle `Subclasses.Spellwarden.SharedBlessings.2.Name` }}" version="0">Superior Delivery: Remote</content>
+  <content contentuid="{{ handle `Subclasses.Spellwarden.SharedBlessings.Description` }}" version="0">When you cast &lt;LSTag Type="Spell" Tooltip="Target_SpellcrafterRemote"&gt;Spellcraft Delivery: Remote&lt;/LSTag&gt; using &lt;LSTag Type="Passive" Tooltip="SpellcrafterBase_Willing"&gt;Spellcraft Base: Willing&lt;/LSTag&gt; and a beneficial Spellcraft effect that costs [1] &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; or less, you can target one additional ally.</content>
+
+  
+
+  <content contentuid="{{ handle `Dice.2.Name` }}" version="1">Proficient Spellcrafting</content>
+  <content contentuid="{{ handle `Dice.3.Name` }}" version="1">Expert Spellcrafting</content>
+  <content contentuid="{{ handle `Dice.Description` }}" version="1">The base power of your damaging Spellcraft Bases increases from [1] to [2]. This doesn't apply when casting with &lt;LSTag Type="Spell" Tooltip="Target_SpellcrafterStrike"&gt;Spellcraft Delivery: Strike&lt;/LSTag&gt; or &lt;LSTag Type="Spell" Tooltip="Projectile_SpellcrafterShoot"&gt;Spellcraft Delivery: Shoot&lt;/LSTag&gt;.</content>
+  {{- range $i, $p := $.Spellcrafter.Power }}
+  <content contentuid="{{ handle `Power` (toString (add $i 1)) `Name` }}" version="1">Spellcraft Power: {{ index (list `I` `II` `III` `IV` `V` `VI`) $i }}</content>
+  <content contentuid="{{ handle `Power` (toString (add $i 1)) `Description` }}" version="1">For {{ add $i 1 }} more &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; per spell, your crafted spells deal {{ $p.Dice }} extra damage or healing. With &lt;LSTag Type="Passive" Tooltip="SpellcrafterBase_Willing"&gt;Spellcraft Base: Willing&lt;/LSTag&gt;, certain Spellcraft effects will apply upcasted versions.</content>
+  {{- end }}
+
+  <content contentuid="{{ handle `Selectors.Bases.Name` }}" version="1">Spellcraft Bases</content>
+  <content contentuid="{{ handle `Selectors.Bases.Description` }}" version="1">Learn a Spellcraft Base. Toggle it on to set the damage type and &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; of your crafted spells, or to have them deal no damage and only apply your Spellcraft Effect.</content>
+
+  {{- range $.Spellcrafter.Bases }}
+  <content contentuid="{{ handle `Bases` .Name `ToggleName` }}" version="1">Spellcraft Base: {{ .Name }}{{ if and .NoDamage (not .Friendly) }} Save{{ end }}</content>
+  {{- if not (or .NoDamage .Friendly) }}
+  <content contentuid="{{ handle `Bases` .Name `ToggleDescription` }}" version="1">Your crafted spells deal {{ .Name }} damage, and targets resist them with {{ .Save }} &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt;.</content>
+  {{- else if not .Friendly }}
+  <content contentuid="{{ handle `Bases` .Name `ToggleDescription` }}" version="1">Your crafted spells deal no damage, and targets resist them with {{ .Save }} &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throws&lt;/LSTag&gt;.</content>
+  {{- end }}
+  {{- end }}
+
+  <content contentuid="{{ handle `Bases.EffectSurcharge` }}" version="1">Crafted spells that both deal damage and apply a Spellcraft Effect cost {{ $.Spellcrafter.EffectSurcharge }} extra &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Bases.Willing.ToggleDescription` }}" version="1">Your crafted spells deal no damage, only affect allies, and have no &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Bases.Healing.ToggleDescription` }}" version="1">For {{ range $.Spellcrafter.Bases }}{{ if .Heal }}{{ .Mana }}{{ end }}{{ end }} more &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; per spell, your crafted spells heal targets, and only affect allies. Undead and Constructs can't be healed.</content>
+
+  <content contentuid="{{ handle `Selectors.Deliveries.Name` }}" version="1">Spellcraft Deliveries</content>
+  <content contentuid="{{ handle `Selectors.Deliveries.Description` }}" version="1">Learn a new way to deliver your crafted spells.</content>
+
+  <content contentuid="{{ handle `DeliveryPassives.BoltAndBeam.Name` }}" version="1">Spellcraft Delivery: Bolt and Beam</content>
+  <content contentuid="{{ handle `DeliveryPassives.BoltAndBeam.Description` }}" version="1">Hurl a bolt or shoot a ray of magic at a target. On a hit, it deals your Spellcraft base's damage, and the target must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+  <content contentuid="{{ handle `Deliveries.BoltAndBeam.OnMiss` }}" version="1">Refunds any &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; spent related to the Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Bolt.Name` }}" version="1">Spellcraft Delivery: Bolt</content>
+  <content contentuid="{{ handle `Deliveries.Bolt.Description` }}" version="1">Hurl a bolt of magic at a target. On a hit, it deals your Spellcraft base's damage, and the target must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Beam.Name` }}" version="1">Spellcraft Delivery: Beam</content>
+  <content contentuid="{{ handle `Deliveries.Beam.Description` }}" version="1">Shoot a beam of magic at a target. On a hit, it deals your Spellcraft base's damage, and the target must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Self.Name` }}" version="1">Spellcraft Delivery: Self</content>
+  <content contentuid="{{ handle `Deliveries.Self.Description` }}" version="1">Apply a crafted spell directly to yourself.</content>
+
+  <content contentuid="{{ handle `Deliveries.Remote.Name` }}" version="1">Spellcraft Delivery: Remote</content>
+  <content contentuid="{{ handle `Deliveries.Remote.Description` }}" version="1">Affect [1] different target(s) from afar, dealing your Spellcraft base's damage or healing. Targets must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Strike.Name` }}" version="1">Spellcraft Delivery: Strike</content>
+  <content contentuid="{{ handle `Deliveries.Strike.Description` }}" version="1">Make a melee weapon attack infused with magic. On a hit, it deals your Spellcraft base's damage on top of the weapon's, and the target must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+  <content contentuid="{{ handle `Deliveries.Strike.OnMiss` }}" version="1">Refunds the &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; spent.</content>
+  
+  <content contentuid="{{ handle `Deliveries.Shoot.Name` }}" version="1">Spellcraft Delivery: Shoot</content>
+  <content contentuid="{{ handle `Deliveries.Shoot.Description` }}" version="1">Make a ranged weapon attack infused with magic. On a hit, it deals your Spellcraft base's damage on top of the weapon's, and the target must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Touch.Name` }}" version="1">Spellcraft Delivery: Touch</content>
+  <content contentuid="{{ handle `Deliveries.Touch.Description` }}" version="1">Infuse your touch with magic and attempt to grasp a target. On a hit, it deals your Spellcraft base's damage, and the target must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Cone.Name` }}" version="1">Spellcraft Delivery: Cone</content>
+  <content contentuid="{{ handle `Deliveries.Cone.Description` }}" version="1">Unleash a [1] cone of magic, dealing your Spellcraft base's damage or healing. Targets must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Line.Name` }}" version="1">Spellcraft Delivery: Line</content>
+  <content contentuid="{{ handle `Deliveries.Line.Description` }}" version="1">Unleash a [1] line of magic, dealing your Spellcraft base's damage or healing. Targets must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Sphere.Name` }}" version="1">Spellcraft Delivery: Sphere</content>
+  <content contentuid="{{ handle `Deliveries.Sphere.Description` }}" version="1">Detonate a sphere of magic with a [1] radius at a point, dealing your Spellcraft base's damage or healing. Targets must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Emanation.Name` }}" version="1">Spellcraft Delivery: Emanation</content>
+  <content contentuid="{{ handle `Deliveries.Emanation.Description` }}" version="1">Release a burst of magic in a [1] radius around yourself, dealing your Spellcraft base's damage or healing. Targets must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your Spellcraft effect.</content>
+
+  <content contentuid="{{ handle `Deliveries.Glyph.Name` }}" version="1">Spellcraft Delivery: Glyph</content>
+  <content contentuid="{{ handle `Deliveries.Glyph.Description` }}" version="1">Inscribe a circle of arcane glyphs on the ground that explodes in a [1] radius when stepped on by an enemy, dealing your Spellcraft base's damage. Targets must succeed on the base's &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; or suffer your harmful Spellcraft effect. Only one glyph can be active at a time. Glyph requires Focus to be off and only works with compatible harmful effects.</content>
+
+  <content contentuid="{{ handle `Quickened.ToggleName` }}" version="0">Quickened</content>
+  <content contentuid="{{ handle `Quickened.ToggleDescription` }}" version="0">While toggled on, your Spellcraft deliveries cost a &lt;LSTag Type="ActionResource" Tooltip="BonusActionPoint"&gt;Bonus Action&lt;/LSTag&gt; instead of an &lt;LSTag Type="ActionResource" Tooltip="ActionPoint"&gt;Action&lt;/LSTag&gt; and cost [1] additional &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt;.</content>
+
+  <content contentuid="{{ handle `Focus.ToggleName` }}" version="1">Spellcraft Focus</content>
+  <content contentuid="{{ handle `Focus.ToggleDescription` }}" version="1">For {{ $.Spellcrafter.Focus.Mana }} more &lt;LSTag Type="ActionResource" Tooltip="Mana"&gt;Mana&lt;/LSTag&gt; per spell, your Spellcraft effects last much longer (usually {{ $.Spellcrafter.Focus.Turns }} turns) as long as you keep Focusing on them, which behaves like &lt;LSTag Tooltip="Concentration"&gt;Concentration&lt;/LSTag&gt;. When you lose Focus, the effect ends by the end of your next turn. You can end it immediately with &lt;LSTag Type="Spell" Tooltip="{{ $.Spellcrafter.Focus.EndSpell }}"&gt;End Focus&lt;/LSTag&gt;.</content>
+  <content contentuid="{{ handle `Focus.EndName` }}" version="1">End Focus</content>
+  <content contentuid="{{ handle `Focus.EndDescription` }}" version="1">Stop Focusing, immediately ending the Spellcraft effect you were Focusing on.</content>
+  <content contentuid="{{ handle `Focus.FocusingName` }}" version="1">Focusing</content>
+  <content contentuid="{{ handle `Focus.FocusingDescription` }}" version="1">The Spellcraft effect you applied lasts as long as you keep Focusing. Taking damage requires a {{ $.Spellcrafter.Focus.SaveAbility }} &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; (DC {{ $.Spellcrafter.Focus.DCMin }} or half the damage, whichever is higher) to keep Focusing.</content>
+
+  <content contentuid="{{ handle `Selectors.Effects.Name` }}" version="1">Spellcraft Effects</content>
+  <content contentuid="{{ handle `Selectors.Effects.Description` }}" version="1">Learn a Spellcraft effect. Toggle it on to apply it with your crafted spells for extra Mana. {{ if $.Spellcrafter.SplitEffectGroups }}You can use one beneficial and one harmful Spellcraft effect at a time.{{ else }}Only one Spellcraft effect can be used at a time.{{ end }}</content>
+
+  <content contentuid="{{ handle `Effects.SelfOnly` }}" version="1">Requires &lt;LSTag Type="Spell" Tooltip="Shout_SpellcrafterSelf"&gt;Spellcraft Delivery: Self&lt;/LSTag&gt;, unless you have &lt;LSTag Type="Passive" Tooltip="SpellwardenWardingSpellcraft"&gt;Warding Spellcraft&lt;/LSTag&gt;.</content>
+
+  {{- with include "SpellcrafterEffectLoca" `Webbed` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Enwebbed</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="SPELLCRAFTER_WEBBED"&gt;Enwebbed&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Strength &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Blinded` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Blindness</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="BLINDNESS"&gt;Blinded&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Constitution &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `HoldPerson` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Hold Person</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}humanoid enemies are &lt;LSTag Type="Status" Tooltip="HOLD_PERSON"&gt;Held&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Blessed` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Bless</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are &lt;LSTag Type="Status" Tooltip="BLESS"&gt;Blessed&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Silenced` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Silenced</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="SILENCED"&gt;Silenced&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `FaerieFire` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Faerie Fire</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are afflicted with &lt;LSTag Type="Status" Tooltip="FAERIE_FIRE"&gt;Faerie Fire&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Poisoned` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Poisoned</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="POISONED"&gt;Poisoned&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Burning` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Burning</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies &lt;LSTag Type="Status" Tooltip="BURNING"&gt;Burn&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Bane` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Bane</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are afflicted with &lt;LSTag Type="Status" Tooltip="BANE"&gt;Bane&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `HideousLaughter` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Hideous Laughter</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies with 4 or less Intelligence are overcome by &lt;LSTag Type="Status" Tooltip="HIDEOUS_LAUGHTER"&gt;Hideous Laughter&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns and whenever they take damage, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Thunderwave` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Thunderwave</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are pushed {{ .Turns }} away from you.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Heroism` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Heroism</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="HEROISM"&gt;Heroism&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Blur` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Blurred</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are &lt;LSTag Type="Status" Tooltip="BLUR"&gt;Blurred&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Enlarge` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Enlarged</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are &lt;LSTag Type="Status" Tooltip="ENLARGE"&gt;Enlarged&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Reduce` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Reduced</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="REDUCE"&gt;Reduced&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `CrownOfMadness` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Crown of Madness</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}humanoid enemies are afflicted with &lt;LSTag Type="Status" Tooltip="CROWN_OF_MADNESS"&gt;Crown of Madness&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `ChillTouch` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Bone Chilled</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are afflicted with &lt;LSTag Type="Status" Tooltip="CHILL_TOUCH"&gt;Bone Chilled&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `ShockingGrasp` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Shocking Grasp</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are afflicted with &lt;LSTag Type="Status" Tooltip="SHOCKING_GRASP"&gt;Shocking Grasp&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Wet` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Wet</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="WET"&gt;Wet&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Frightened` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Frightened</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="FRIGHTENED"&gt;Frightened&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Prone` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Prone</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are knocked &lt;LSTag Type="Status" Tooltip="PRONE"&gt;Prone&lt;/LSTag&gt;.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `ShieldOfFaith` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Shield of Faith</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are protected by &lt;LSTag Type="Status" Tooltip="SHIELD_OF_FAITH"&gt;Shield of Faith&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `BladeWard` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Blade Ward</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are protected by &lt;LSTag Type="Status" Tooltip="BLADE_WARD"&gt;Blade Ward&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  {{- end }}
+
+  {{- /* Longstrider is disabled for now.
+  {{- with include "SpellcrafterEffectLoca" `Longstrider` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Longstrider</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="LONGSTRIDER"&gt;Longstrider&lt;/LSTag&gt; until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+  {{- end }}
+  */}}
+
+  {{- with include "SpellcrafterEffectLoca" `Sanctuary` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Sanctuary</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are given &lt;LSTag Type="Status" Tooltip="SANCTUARY"&gt;Sanctuary&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `DivineFavor` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Divine Favour</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="DIVINE_FAVOR"&gt;Divine Favor&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `ProtectionFromEvilAndGood` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Protection from Evil and Good</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="PROTECTION_FROM_EVIL_AND_GOOD"&gt;Protection from Evil and Good&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `CalmEmotions` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Calmed</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are &lt;LSTag Type="Status" Tooltip="CALM_EMOTIONS"&gt;Calmed&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `AcidArrow` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Melf's Acid Arrow</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are coated in &lt;LSTag Type="Status" Tooltip="ACID_ARROW"&gt;Acid&lt;/LSTag&gt; for {{ .Turns }} turns.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `RayOfEnfeeblement` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Feeble</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="RAY_OF_ENFEEBLEMENT"&gt;Enfeebled&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Constitution &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Slow` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Slowed</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="SLOW"&gt;Slowed&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `FalseLife` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: False Life</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="FALSE_LIFE"&gt;False Life&lt;/LSTag&gt; until their next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;. With &lt;LSTag Type="Passive" Tooltip="SpellcrafterBase_Willing"&gt;Spellcraft Base: Willing&lt;/LSTag&gt;, &lt;LSTag Type="Passive" Tooltip="SpellcrafterPower_1"&gt;Spellcraft Power&lt;/LSTag&gt; upcasts it by 1 level per tier.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `ProtectionFromPoison` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Protection from Poison</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="PROTECTION_FROM_POISON"&gt;Protection from Poison&lt;/LSTag&gt; until their next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `ArmorOfAgathys` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Armour of Agathys</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are shielded by &lt;LSTag Type="Status" Tooltip="ARMOR_OF_AGATHYS"&gt;Armour of Agathys&lt;/LSTag&gt; until their next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;. With &lt;LSTag Type="Passive" Tooltip="SpellcrafterBase_Willing"&gt;Spellcraft Base: Willing&lt;/LSTag&gt;, &lt;LSTag Type="Passive" Tooltip="SpellcrafterPower_1"&gt;Spellcraft Power&lt;/LSTag&gt; upcasts it by 1 level per tier.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Aid` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Aid</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are given &lt;LSTag Type="Status" Tooltip="AID"&gt;Aid&lt;/LSTag&gt; until their next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;. With &lt;LSTag Type="Passive" Tooltip="SpellcrafterBase_Willing"&gt;Spellcraft Base: Willing&lt;/LSTag&gt;, &lt;LSTag Type="Passive" Tooltip="SpellcrafterPower_1"&gt;Spellcraft Power&lt;/LSTag&gt; upcasts it by 1 level per tier.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Barkskin` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Barkskin</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="BARKSKIN"&gt;Barkskin&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Invisibility` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Invisible</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies become &lt;LSTag Type="Status" Tooltip="INVISIBILITY"&gt;Invisible&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `BeaconOfHope` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Beacon of Hope</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="BEACON_OF_HOPE"&gt;Beacon of Hope&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Feared` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Fearful</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="FEARED"&gt;Feared&lt;/LSTag&gt; for {{ .Turns }} turns. If they end their turn unable to see you, they make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt;, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Confusion` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Confused</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="CONFUSION"&gt;Confused&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Fly` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Flight</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are able to &lt;LSTag Type="Status" Tooltip="FLY"&gt;Fly&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Haste` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Hastened</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are &lt;LSTag Type="Status" Tooltip="HASTE"&gt;Hastened&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. When it ends, they become &lt;LSTag Type="Status" Tooltip="HASTE_LETHARGY"&gt;Lethargic&lt;/LSTag&gt;.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `FreedomOfMovement` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Freedom of Movement</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="FREEDOM_OF_MOVEMENT"&gt;Freedom of Movement&lt;/LSTag&gt; until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `GreaterInvisibility` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Greater Invisibility</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are granted &lt;LSTag Type="Status" Tooltip="GREATER_INVISIBILITY"&gt;Greater Invisibility&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `DeathWard` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Death Ward</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are protected by &lt;LSTag Type="Status" Tooltip="DEATH_WARD"&gt;Death Ward&lt;/LSTag&gt; until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `HoldMonster` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Hold Monster</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="HOLD_MONSTER"&gt;Held&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. Undead are immune. They make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- /* Irresistible Dance is disabled for now.
+  {{- with include "SpellcrafterEffectLoca" `IrresistibleDance` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Otto's Irresistible Dance</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are charmed into an &lt;LSTag Type="Status" Tooltip="IRRESISTIBLE_DANCE"&gt;Irresistible Dance&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}. They make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt; at the end of their turns, removing the condition on a success.</content>
+  {{- end }}
+  */}}
+
+  {{- with include "SpellcrafterEffectLoca" `Sleeping` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Sleeping</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are put to &lt;LSTag Type="Status" Tooltip="SLEEP"&gt;Sleep&lt;/LSTag&gt; for {{ .Turns }} turns. Taking damage wakes them. Undead are immune.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `CompelledDuel` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Compelled Duel</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are forced into a &lt;LSTag Type="Status" Tooltip="COMPELLED_DUEL"&gt;Compelled Duel&lt;/LSTag&gt; with you for {{ .Turns }} turns{{ .Focus }}. They can't attack creatures other than you.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `MageArmor` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Mage Armour</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies not wearing armour are granted &lt;LSTag Type="Status" Tooltip="MAGE_ARMOR"&gt;Mage Armour&lt;/LSTag&gt; until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `MirrorImage` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Mirror Image</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are surrounded by three &lt;LSTag Type="Status" Tooltip="MIRROR_IMAGE_1"&gt;Mirror Images&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Polymorphed` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Polymorphed</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}enemies are &lt;LSTag Type="Status" Tooltip="POLYMORPH_SHEEP"&gt;Polymorphed&lt;/LSTag&gt; into a sheep for {{ .Turns }} turns{{ .Focus }}.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `Dominated` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Dominated</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}humanoid enemies are &lt;LSTag Type="Status" Tooltip="DOMINATE_PERSON"&gt;Dominated&lt;/LSTag&gt; for {{ .Turns }} turns{{ .Focus }}, fighting alongside you. Undead are immune. Whenever they take damage, they make a Wisdom &lt;LSTag Tooltip="SavingThrow"&gt;Saving Throw&lt;/LSTag&gt;, removing the condition on a success.</content>
+  {{- end }}
+
+  {{- with include "SpellcrafterEffectLoca" `HeroesFeast` | fromJson }}
+  <content contentuid="{{ handle `Effects` .Name `ToggleName` }}" version="1">Spellcraft Effect: Thoroughly Stuffed</content>
+  <content contentuid="{{ handle `Effects` .Name `ToggleDescription` }}" version="1">{{ .For }}allies are &lt;LSTag Type="Status" Tooltip="HEROES_FEAST"&gt;Thoroughly Stuffed&lt;/LSTag&gt; by a Heroes' Feast until your next &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+  {{- end }}
+
+</contentList>

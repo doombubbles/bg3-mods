@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="5" revision="0" build="600"/>
+    <region id="TooltipExtraTexts">
+        <node id="root">
+            <children>
+                <node id="TooltipExtraTexts">
+                    <attribute id="Text" type="TranslatedString" handle="{{ handle `Deliveries.Strike.OnMiss` }}" version="1"/>
+                    <attribute id="UUID" type="guid" value="{{ uuid `Deliveries.Strike.OnMiss` }}"/>
+                </node>
+                <node id="TooltipExtraTexts">
+                    <attribute id="Text" type="TranslatedString" handle="{{ handle `Deliveries.BoltAndBeam.OnMiss` }}" version="0"/>
+                    <attribute id="UUID" type="guid" value="{{ uuid `Deliveries.BoltAndBeam.OnMiss` }}"/>
+                </node>
+            </children>
+        </node>
+    </region>
+</save>

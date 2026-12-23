@@ -3,32 +3,24 @@
 set -e
 
 MODE="full"
-SOURCE_FILE=""
 
 if [ "${1:-}" = "--incremental" ]; then
-    if [ "$#" -ne 2 ]; then
-        echo "Usage: $0 --incremental <markdown-file>" >&2
+    shift
+    if [ "$#" -eq 0 ]; then
+        echo "Usage: $0 --incremental <markdown-file-or-directory>..." >&2
         exit 1
     fi
 
     MODE="incremental"
-    SOURCE_FILE="$2"
-
-    if [ ! -f "$SOURCE_FILE" ]; then
-        echo "Markdown source file does not exist: $SOURCE_FILE" >&2
-        exit 1
-    fi
-
-    case "$SOURCE_FILE" in
-        *.md)
-            ;;
-        *)
-            echo "Incremental image sync requires one Markdown (.md) file" >&2
+    INCREMENTAL_SOURCES="$*"
+    for SCAN_PATH in "$@"; do
+        if [ ! -e "$SCAN_PATH" ]; then
+            echo "Image sync source does not exist: $SCAN_PATH" >&2
             exit 1
-            ;;
-    esac
+        fi
+    done
 elif [ "$#" -ne 0 ]; then
-    echo "Usage: $0 [--incremental <markdown-file>]" >&2
+    echo "Usage: $0 [--incremental <markdown-file-or-directory>...]" >&2
     exit 1
 fi
 
@@ -38,6 +30,9 @@ CONTROLLER_COLOR_OVERRIDES_FILE="./scripts/bg3-wiki-controller-color-overrides.y
 ATLAS_WORK_DIR="$TMP/bg3-mods-wiki-atlas-work-$$"
 MOD_IMAGE_WORK_DIR="$TMP/bg3-mods-wiki-mod-image-work-$$"
 INCREMENTAL_WORK_DIR="$TMP/bg3-mods-wiki-incremental-work-$$"
+SCAN_TEXT_FILE="$TMP/bg3-mods-wiki-image-refs-$$.txt"
+RENDERED_WIKI="./build/Wiki"
+CONCEPT_REGISTRY="$WIKI_SOURCES/!wikilinks.yaml"
 MOD_IMAGE_TARGET_DIR="$WIKI_SOURCES/images"
 LEGACY_TARGET_DIR="$WIKI_SOURCES/images/_bg3"
 LEGACY_SKILL_TARGET_DIR="./Wiki/skills_png"
@@ -46,19 +41,36 @@ cleanup_work_dirs() {
     rm -rf "$ATLAS_WORK_DIR"
     rm -rf "$MOD_IMAGE_WORK_DIR"
     rm -rf "$INCREMENTAL_WORK_DIR"
+    rm -f "$SCAN_TEXT_FILE"
 }
 
 trap cleanup_work_dirs EXIT
 
+# Image paths may be built by templates, so references are read from the
+# rendered pages. The concept registry is also read so its icons exist before
+# the first build, which fails on missing registry icons.
 if [ "$MODE" = "incremental" ]; then
-    IMAGE_PATHS=$(grep -hoE \
-        '(Game|Gustav_Textures)/[A-Za-z0-9_./-]+\.png|Icons/Textures/[A-Za-z0-9_./-]+\.png' \
-        "$SOURCE_FILE" | sort -u || true)
-    MOD_IMAGE_PATHS=$(grep -hoE 'images/[A-Za-z0-9_./-]+\.png' \
-        "$SOURCE_FILE" | sort -u || true)
-    LEGACY_IMAGE_REFS=$(grep -hoE 'https://bg3\.wiki/w/images/[^"'"'"' )>]+' \
-        "$SOURCE_FILE" | sort -u || true)
+    find "$@" -type f \( -name '*.md' -o -name '*.yaml' \) -exec cat {} \; > "$SCAN_TEXT_FILE"
+    BG3_IMAGE_TARGET_ROOT="$INCREMENTAL_WORK_DIR"
+else
+    if [ -z "$(find "$RENDERED_WIKI" -type f -name '*.md' 2> /dev/null | head -n 1)" ]; then
+        echo "No rendered Wiki pages in $RENDERED_WIKI; run Process Wiki before a full image sync" >&2
+        exit 1
+    fi
+    find "$RENDERED_WIKI" -type f -name '*.md' -exec cat {} \; > "$SCAN_TEXT_FILE"
+    cat "$CONCEPT_REGISTRY" >> "$SCAN_TEXT_FILE"
+    BG3_IMAGE_TARGET_ROOT="$WIKI_SOURCES"
+fi
 
+IMAGE_PATHS=$(grep -oE \
+    "(Game|Gustav_Textures)/[A-Za-z0-9_.'/-]+\.png|Icons/Textures/[A-Za-z0-9_.'/-]+\.png" \
+    "$SCAN_TEXT_FILE" | sort -u || true)
+MOD_IMAGE_PATHS=$(grep -oE "images/[A-Za-z0-9_.'/-]+\.png" \
+    "$SCAN_TEXT_FILE" | sort -u || true)
+LEGACY_IMAGE_REFS=$(grep -oE 'https://bg3\.wiki/w/images/[^"'"'"' )>]+' \
+    "$SCAN_TEXT_FILE" | sort -u || true)
+
+if [ "$MODE" = "incremental" ]; then
     IMAGE_PATHS=$(printf '%s\n' "$IMAGE_PATHS" | while IFS= read -r WIKI_PATH; do
         [ -n "$WIKI_PATH" ] || continue
         [ -f "$WIKI_SOURCES/$WIKI_PATH" ] || printf '%s\n' "$WIKI_PATH"
@@ -67,21 +79,6 @@ if [ "$MODE" = "incremental" ]; then
         [ -n "$WIKI_PATH" ] || continue
         [ -f "$WIKI_SOURCES/$WIKI_PATH" ] || printf '%s\n' "$WIKI_PATH"
     done)
-
-    BG3_IMAGE_TARGET_ROOT="$INCREMENTAL_WORK_DIR"
-else
-    IMAGE_PATHS=$(find "$WIKI_SOURCES" -type f \( -name '*.md' -o -name '*.tpl' -o -name '*.yaml' \) \
-        -exec grep -hoE '(Game|Gustav_Textures)/[A-Za-z0-9_./-]+\.png|Icons/Textures/[A-Za-z0-9_./-]+\.png' {} \; \
-        | sort -u)
-
-    MOD_IMAGE_PATHS=$(find "$WIKI_SOURCES" -type f \( -name '*.md' -o -name '*.tpl' -o -name '*.yaml' \) \
-        -exec grep -hoE 'images/[A-Za-z0-9_./-]+\.png' {} \; \
-        | sort -u)
-
-    LEGACY_IMAGE_REFS=$(find "$WIKI_SOURCES" -type f \( -name '*.md' -o -name '*.tpl' -o -name '*.yaml' \) \
-        -exec grep -hoE 'https://bg3\.wiki/w/images/[^"'"'"' )>]+' {} \; | sort -u || true)
-
-    BG3_IMAGE_TARGET_ROOT="$WIKI_SOURCES"
 fi
 
 CONTROLLER_COLOR_OVERRIDES=$(sed -n 's/^[[:space:]]*-[[:space:]]*//p' \
@@ -99,7 +96,7 @@ if [ "$MODE" = "full" ] && [ -z "$IMAGE_PATHS" ]; then
 fi
 
 if [ "$MODE" = "incremental" ] && [ -z "$IMAGE_PATHS" ] && [ -z "$MOD_IMAGE_PATHS" ]; then
-    echo "No new Wiki images to sync from $SOURCE_FILE"
+    echo "No new Wiki images to sync from $INCREMENTAL_SOURCES"
     exit 0
 fi
 
@@ -459,7 +456,7 @@ if [ "$MODE" = "incremental" ]; then
         fi
     done
 
-    echo "Finished adding new Wiki images referenced by $SOURCE_FILE"
+    echo "Finished adding new Wiki images referenced by $INCREMENTAL_SOURCES"
 else
     rm -rf "$MOD_IMAGE_TARGET_DIR"
     mv "$MOD_IMAGE_WORK_DIR" "$MOD_IMAGE_TARGET_DIR"

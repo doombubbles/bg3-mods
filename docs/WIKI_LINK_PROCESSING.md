@@ -115,17 +115,27 @@ Keep destinations and icon choices centralized rather than adding another VS Cod
 
 It turns terms embedded inside localized strings into Wiki-compatible links and icons. Do not normally wrap hand-authored prose in `wikify`; write named concepts directly with `[[Concept]]` instead.
 
-## Image synchronization
+For localization that already tags the terms to link, use `linkLocalizedTerms`:
 
-`scripts/sync-bg3-wiki-images.sh` reads all source Markdown, snippets, templates, and the concept registry. It manages `Wiki/Game`, `Wiki/Gustav_Textures`, and `Wiki/Icons`, expanding each compact package path back to its full location beneath `UnpackedData` while copying, converting, and removing unused output. It also manages `Wiki/images` by resolving `images/...` references against each mod's `Mods/*/GUI/Assets` directory and converting only the referenced custom DDS files. Conflicting sources at the same relative path fail the sync unless their contents are identical.
-
-For an additive update while authoring one page, run:
-
-```sh
-npm --prefix scripts/wiki-preview run bash -- scripts/sync-bg3-wiki-images-incremental.sh Wiki/Page-Name.md
+```md
+{{ loca "ModName" "Feature.Description" "1 turn" | linkLocalizedTerms }}
 ```
 
-This scans only the specified Markdown file. Images that already exist under `Wiki/` are skipped before conversion, and the script only copies newly converted images into place. It does not remove or replace existing image outputs; use the full sync when stale images need to be pruned.
+`loca` reads a named localization key in the given mod, accepts optional format arguments, and reports missing text as a build error. `linkLocalizedTerms` converts the bold tooltip labels into links. It checks the concept registry and rendered headings, then uses BG3 Wiki search for labels with no match. Put aliases for shortened tooltip labels in `localizationAliases` in `!wikilinks.yaml`, using a page or `Page#Heading` as the target. These aliases apply only to localization links.
+
+## Image synchronization
+
+`scripts/sync-bg3-wiki-images.sh` reads the rendered pages under `build/Wiki` and the concept registry `Wiki/!wikilinks.yaml`. Reading rendered output finds image paths built by templates, such as `Game/ControllerUIIcons/skills_png/{{ .ToggleIcon }}.png`. The registry is read as well because a missing registry icon fails the build that would otherwise reveal it. Run Process Wiki first: the full sync refuses to run without rendered pages, and stale rendered output can prune images that newer pages use. It manages `Wiki/Game`, `Wiki/Gustav_Textures`, and `Wiki/Icons`, expanding each compact package path back to its full location beneath `UnpackedData` while copying, converting, and removing unused output. It also manages `Wiki/images` by resolving `images/...` references against each mod's `Mods/*/GUI/Assets` directory and converting only the referenced custom DDS files. Conflicting sources at the same relative path fail the sync unless their contents are identical.
+
+For an additive update while authoring, run:
+
+```sh
+npm --prefix scripts/wiki-preview run bash -- scripts/sync-bg3-wiki-images-incremental.sh build/Wiki/Page-Name.md
+```
+
+This scans only the given Markdown or YAML files, or every such file beneath given directories. Pass rendered pages under `build/Wiki` when image paths are templated; a source page works when its paths are written literally. The Wiki preview runs this automatically over `build/Wiki` and the registry after each rebuild. Images that already exist under `Wiki/` are skipped before conversion, and the script only copies newly converted images into place. It does not remove or replace existing image outputs; use the full sync when stale images need to be pruned.
+
+Image paths may contain apostrophes, as in `Spell_Enchantment_Tasha'sHideousLaughter.png`. ProcessTemplates writes image attributes in double quotes and leaves apostrophes unescaped so the sync can find them in rendered output.
 
 For referenced `Game/ControllerUIIcons/skills_png` icons explicitly listed in `scripts/bg3-wiki-controller-color-overrides.yaml`, the syncer uses ImageMagick to combine the matching tooltip texture's RGB channels with the controller alpha channel. This restores authored colors without reintroducing the tooltip texture's faded lower edge. The list is deliberately opt-in because matching filenames do not guarantee compatible artwork.
 
@@ -140,4 +150,4 @@ The compact syntax can replace:
 - static prose passed through `wikify` only to add known links or icons;
 - most image-only VS Code snippets.
 
-`wikify` is still needed for localized `get`/`getf` results. Bespoke HTML layout, nonstandard image sizes or alignment, tooltip markup, and parameter substitution remain outside this syntax.
+Use `wikify` or `linkLocalizedTerms` when localization needs links. Bespoke HTML layout, nonstandard image sizes or alignment, tooltip markup, and parameter substitution remain outside this syntax.

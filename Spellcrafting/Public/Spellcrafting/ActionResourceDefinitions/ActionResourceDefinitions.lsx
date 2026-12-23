@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="0" revision="9" build="326"/>
+  <region id="ActionResourceDefinitions">
+    <node id="root">
+      <children>
+
+        <node id="ActionResourceDefinition">
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Resources.Mana.Name` }}" version="1"/>
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Resources.Mana.Description` }}" version="1"/>
+          <attribute id="MaxLevel" type="uint32" value="0"/>
+          <attribute id="Name" type="FixedString" value="Mana"/>
+          <attribute id="ReplenishType" type="FixedString" value="Rest"/>
+          <attribute id="ShowOnActionResourcePanel" type="bool" value="true"/>
+          <attribute id="UUID" type="guid" value="e25cbba5-6465-4bfa-8492-fd2490040a95"/>
+        </node>
+
+        {{- if $.Spellcrafter.DisplayMaxManaPerSpell }}
+        <node id="ActionResourceDefinition">
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Resources.MaxManaPerSpell.Name` }}" version="1"/>
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Resources.MaxManaPerSpell.Description` }}" version="1"/>
+          <attribute id="MaxLevel" type="uint32" value="0"/>
+          <attribute id="Name" type="FixedString" value="DisplayMaxManaPerSpell"/>
+          <attribute id="ShowOnActionResourcePanel" type="bool" value="true"/>
+          <attribute id="UUID" type="guid" value="1f949244-228a-4582-8467-661574eb3849"/>
+        </node>
+        {{- end }}
+
+        <node id="ActionResourceDefinition">
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Resources.MaxManaPerSpell.Name` }}" version="1"/>
+          <attribute id="IsHidden" type="bool" value="true"/>
+          <attribute id="MaxLevel" type="uint32" value="0"/>
+          <attribute id="Name" type="FixedString" value="MaxManaPerSpell"/>
+          <attribute id="ReplenishType" type="FixedString" value="{{ if $.Spellcrafter.LimitManaPerTurn }}Turn{{ else }}Rest{{ end }}"/>
+          <attribute id="ShowOnActionResourcePanel" type="bool" value="false"/>
+          <attribute id="UUID" type="guid" value="696aafca-d888-4c6b-974f-ce541bd5335b"/>
+        </node>
+
+      </children>
+    </node>
+  </region>
+</save>

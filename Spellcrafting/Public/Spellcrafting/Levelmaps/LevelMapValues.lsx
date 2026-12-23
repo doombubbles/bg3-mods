@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="2" revision="0" build="100"/>
+  <region id="LevelMapValues">
+    <node id="root">
+      <children>
+        <node id="LevelMapSeries">
+          <attribute id="FallbackValue" type="LSString" value="{{ (index $.Spellcrafter.DiceLevels 0).Dice }}"/>
+{{- range $.Spellcrafter.DiceLevels }}
+          <attribute id="Level{{ .Level }}" type="LSString" value="{{ .Dice }}"/>
+{{- end }}
+          <attribute id="Name" type="FixedString" value="SpellcrafterDice"/>
+          <attribute id="PreferredClassUUID" type="guid" value="443dc347-0f16-44bd-b094-84c0c770bc95"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `LevelMaps` `SpellcrafterDice` }}"/>
+        </node>
+      </children>
+    </node>
+  </region>
+</save>

@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="0" revision="9" build="330"/>
+  <region id="Progressions">
+    <node id="root">
+      <children>
+{{- $sc := $.Spellcrafter }}
+{{- $firstSubclassEffectLevel := int (include "SpellcrafterFirstSubclassEffectLevel" $sc) }}
+{{- $startingEffects := int $sc.StartingEffects }}
+{{- $effectsPerLevel := int $sc.EffectsPerLevel }}
+{{- $sharedEffectSelectors := dict }}
+{{- range $level := untilStep 1 (int (min 13 $firstSubclassEffectLevel)) 1 }}
+  {{- $effectCount := ternary $startingEffects $effectsPerLevel (eq $level 1) }}
+  {{- if gt $effectCount 0 }}
+    {{- $levelKey := toString $level }}
+    {{- $selector := printf ";SelectPassives(%s,%d,SpellcraftEffects)" (uuid "EffectLists" $levelKey) $effectCount }}
+    {{- $_ := set $sharedEffectSelectors $levelKey $selector }}
+  {{- end }}
+{{- end }}
+
+<node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }};ProficiencyBonus(SavingThrow,Intelligence);ProficiencyBonus(SavingThrow,Constitution);Proficiency(SimpleWeapons)"/>
+          <attribute id="Level" type="uint8" value="1"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterManaSync;SpellcrafterManaRestoration;SpellcrafterFocusConcentration;SpellcrafterFocusIncapacitated;SpellcrafterBase_Willing;SpellcrafterDelivery_Remote;SpellcrafterDelivery_Self;SpellcrafterFocus;SpellcrafterPower_1"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectSkills(9f3a9f8d-f645-40b5-b36f-fb079b7b805e,2);SelectAbilityBonus(b9149c8e-52c8-46e5-9cb6-fc39301c05fe,AbilityBonus,2,1);SelectPassives({{ uuid `BaseLists` `1` }},3,SpellcraftBases){{ get $sharedEffectSelectors "1" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="37a725f9-5ac6-4d08-94fc-f6a5c71515ef"/>
+          <children>
+            <node id="SubClasses">
+              <children>
+                {{- range $sc.SubclassNames }}
+                <node id="SubClass">
+                  <attribute id="Object" type="guid" value="{{ uuid `Subclasses` . `ClassDescription` }}"/>
+                </node>
+                {{- end }}
+              </children>
+            </node>
+          </children>
+        </node>
+
+<node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="IsMulticlass" type="bool" value="true"/>
+          <attribute id="Level" type="uint8" value="1"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterManaSync;SpellcrafterManaRestoration;SpellcrafterFocusConcentration;SpellcrafterFocusIncapacitated;SpellcrafterBase_Willing;SpellcrafterDelivery_Remote;SpellcrafterDelivery_Self;SpellcrafterFocus;SpellcrafterPower_1"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `1` }},3,SpellcraftBases){{ get $sharedEffectSelectors "1" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="9f9a3c58-6a00-4165-9fae-f993ae9e285c"/>
+          <children>
+            <node id="SubClasses">
+              <children>
+                {{- range $sc.SubclassNames }}
+                <node id="SubClass">
+                  <attribute id="Object" type="guid" value="{{ uuid `Subclasses` . `ClassDescription` }}"/>
+                </node>
+                {{- end }}
+              </children>
+            </node>
+          </children>
+        </node>
+
+<node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="2"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `1` }},1,SpellcraftBases){{ get $sharedEffectSelectors "2" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="7286f63d-3bb4-48c7-a967-a333148ae6e5"/>
+        </node>
+        <node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="3"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterPower_2"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `1` }},1,SpellcraftBases);SelectPassives({{ uuid `DeliveryLists` `1` }},1,SpellcraftDeliveries){{ get $sharedEffectSelectors "3" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="caf1a6bb-f4bd-44dd-85f1-578c861c746b"/>
+        </node>
+        <node id="Progression">
+          <attribute id="AllowImprovement" type="bool" value="true"/>
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="4"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `1` }},1,SpellcraftBases){{ get $sharedEffectSelectors "4" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="66d065f1-c308-40d4-8330-5bb46cdc993a"/>
+        </node>
+        <node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="5"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterPower_3;SpellcrafterDice_2"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `5` }},1,SpellcraftBases);SelectPassives({{ uuid `DeliveryLists` `5` }},1,SpellcraftDeliveries){{ get $sharedEffectSelectors "5" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="b87492f1-f850-4a7e-b5ea-6bee76c1ebfe"/>
+        </node>
+        <node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="6"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `5` }},1,SpellcraftBases){{ get $sharedEffectSelectors "6" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="2144ee66-49ba-432d-a109-b84d67b36a94"/>
+        </node>
+        <node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="7"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterPower_4"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `7` }},1,SpellcraftBases);SelectPassives({{ uuid `DeliveryLists` `5` }},1,SpellcraftDeliveries){{ get $sharedEffectSelectors "7" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="a3669bc6-b993-4c4d-9ee8-8da24e1cf999"/>
+        </node>
+        <node id="Progression">
+          <attribute id="AllowImprovement" type="bool" value="true"/>
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="8"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `7` }},1,SpellcraftBases){{ get $sharedEffectSelectors "8" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="054cab20-91f8-4ae0-b421-1b5a668835ce"/>
+        </node>
+        <node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="9"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterPower_5"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `9` }},1,SpellcraftBases);SelectPassives({{ uuid `DeliveryLists` `5` }},1,SpellcraftDeliveries){{ get $sharedEffectSelectors "9" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="510cec0d-3c99-45d7-b72c-8bbb9538b944"/>
+        </node>
+        <node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="10"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterDice_3"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `9` }},1,SpellcraftBases){{ get $sharedEffectSelectors "10" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="1534f6b0-e02d-4884-9426-4e2ed435556d"/>
+        </node>
+        <node id="Progression">
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="11"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="PassivesAdded" type="LSString" value="SpellcrafterPower_6"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `9` }},1,SpellcraftBases);SelectPassives({{ uuid `DeliveryLists` `5` }},1,SpellcraftDeliveries){{ get $sharedEffectSelectors "11" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="27b1c47f-b28f-4e34-961d-6a76d40bd523"/>
+        </node>
+        <node id="Progression">
+          <attribute id="AllowImprovement" type="bool" value="true"/>
+          <attribute id="Boosts" type="LSString" value="ActionResource(Mana,{{ $.Spellcrafter.ManaPerLevel }},0);{{ include `ManaLimitBoosts` $.Spellcrafter.MaxManaPerSpellPerLevel }}"/>
+          <attribute id="Level" type="uint8" value="12"/>
+          <attribute id="Name" type="LSString" value="Spellcrafter"/>
+          <attribute id="ProgressionType" type="uint8" value="0"/>
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `BaseLists` `9` }},1,SpellcraftBases){{ get $sharedEffectSelectors "12" }}"/>
+          <attribute id="TableUUID" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="UUID" type="guid" value="0a1f9db9-e25c-4f41-9b4c-2a678aa4437f"/>
+        </node>
+
+{{- $featuresBySubclass := dict
+  "Spellslinger" (dict
+    "1" (dict "PassivesAdded" "SpellcrafterDelivery_BoltAndBeam")
+    "5" (dict "PassivesAdded" "SpellslingerCounterspell;SpellslingerArcaneRebound")
+    "7" (dict "PassivesAdded" "SpellslingerCounterspell_4")
+    "9" (dict "PassivesAdded" "SpellslingerCounterspell_5")
+    "10" (dict "PassivesAdded" "SpellslingerArcaneRebound_2" "PassivesRemoved" "SpellslingerArcaneRebound")
+    "11" (dict "PassivesAdded" "SpellslingerCounterspell_6"))
+  "Spellblade" (dict
+    "1" (dict "Boosts" "Proficiency(LightArmor);Proficiency(MartialWeapons)" "PassivesAdded" "SpellcrafterDelivery_Strike;SpellcrafterDelivery_Shoot")
+    "5" (dict "PassivesAdded" "ExtraAttack;SpellbladeEfficientStrike")
+    "10" (dict "PassivesAdded" "SpellbladeEfficientStrike_2" "PassivesRemoved" "SpellbladeEfficientStrike"))
+  "Spellwarden" (dict
+    "1" (dict "Boosts" "Proficiency(MediumArmor);Proficiency(Shields);Proficiency(SimpleWeapons)" "PassivesAdded" "SpellcrafterBase_Healing;SpellwardenWardingSpellcraft")
+    "5" (dict "PassivesAdded" "SpellwardenSpellWard;SpellwardenSharedBlessings")
+    "10" (dict "PassivesAdded" "SpellwardenSharedBlessings_2" "PassivesRemoved" "SpellwardenSharedBlessings"))
+}}
+{{- range $subclass := $sc.SubclassNames }}
+{{- range $level := untilStep 1 13 1 }}
+{{- $levelKey := toString $level }}
+{{- $features := index $featuresBySubclass $subclass $levelKey | default dict }}
+{{- $effectCount := ternary $startingEffects $effectsPerLevel (eq $level 1) }}
+{{- $selectEffects := and (ge $level $firstSubclassEffectLevel) (gt $effectCount 0) }}
+{{- if or $features $selectEffects }}
+
+        <node id="Progression">
+          {{- with $features.Boosts }}
+          <attribute id="Boosts" type="LSString" value="{{ . }}"/>
+          {{- end }}
+          <attribute id="Level" type="uint8" value="{{ $level }}"/>
+          <attribute id="Name" type="LSString" value="{{ $subclass }}"/>
+          {{- with $features.PassivesAdded }}
+          <attribute id="PassivesAdded" type="LSString" value="{{ . }}"/>
+          {{- end }}
+          {{- with $features.PassivesRemoved }}
+          <attribute id="PassivesRemoved" type="LSString" value="{{ . }}"/>
+          {{- end }}
+          <attribute id="ProgressionType" type="uint8" value="1"/>
+          {{- if $selectEffects }}
+          <attribute id="Selectors" type="LSString" value="SelectPassives({{ uuid `EffectLists` $subclass $levelKey }},{{ $effectCount }},SpellcraftEffects)"/>
+          {{- end }}
+          <attribute id="TableUUID" type="guid" value="{{ uuid `Subclasses` $subclass `ProgressionTable` }}"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Subclasses` $subclass `Progression` $levelKey }}"/>
+        </node>
+{{- end }}
+{{- end }}
+{{- end }}
+
+      </children>
+    </node>
+  </region>
+</save>

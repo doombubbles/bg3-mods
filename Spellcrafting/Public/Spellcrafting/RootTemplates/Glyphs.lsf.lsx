@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<save>
+  <version major="4" minor="0" revision="6" build="5" />
+  <region id="Templates">
+    <node id="Templates">
+      <children>
+{{- $g := $.Spellcrafter.Deliveries.Glyph }}
+{{- range $e := $.Spellcrafter.Bases }}{{ if not $e.Friendly }}
+        <node id="GameObjects">
+          <attribute id="LevelName" type="FixedString" value="" />
+          <attribute id="MapKey" type="FixedString" value="{{ uuid "Deliveries.Glyph.Templates" $e.Name }}" />
+          <attribute id="Name" type="LSString" value="Spellcrafter_Glyph_{{ $e.Name }}" />
+          <attribute id="ParentTemplateId" type="FixedString" value="{{ index $g.Variants (ternary $e.Name (ternary $g.NoDamageDefault $g.Default (not (not $e.NoDamage))) (hasKey $g.Variants $e.Name)) }}" />
+          <attribute id="Type" type="FixedString" value="item" />
+          <children>
+            <node id="ConstellationConfigGlobalParameters">
+              <children>
+                <node id="ConstellationConfigParameter">
+                  <attribute id="Name" type="LSString" value="Projectile" />
+                  <children>
+                    <node id="Value">
+                      <children>
+                        <node id="Scalar">
+                          <children>
+                            <node id="Scalar">
+                              <children>
+                                <node id="String">
+                                  <attribute id="String" type="LSString" value="Projectile_SpellcrafterGlyph_{{ $e.Name }}_Trap" />
+                                </node>
+                              </children>
+                            </node>
+                          </children>
+                        </node>
+                      </children>
+                    </node>
+                  </children>
+                </node>
+              </children>
+            </node>
+          </children>
+        </node>
+{{- end }}{{ end }}
+      </children>
+    </node>
+  </region>
+</save>

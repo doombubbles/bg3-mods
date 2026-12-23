@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="0" revision="9" build="330"/>
+  <region id="PassiveLists">
+    <node id="root">
+      <children>
+{{- $sc := $.Spellcrafter }}
+{{- $deliveryLevels := list }}
+{{- $learnableDeliveries := omit $sc.Deliveries "Remote" "Self" "Strike" "Shoot" }}
+{{- range $learnableDeliveries }}
+  {{- $deliveryLevels = append $deliveryLevels (int (.Level | default 1)) }}
+{{- end }}
+{{- $maxLevel := 12 }}
+{{- range $sc.Effects }}
+  {{- $maxLevel = max $maxLevel (int .Level) }}
+{{- end }}
+{{- $firstSubclassEffectLevel := int (include "SpellcrafterFirstSubclassEffectLevel" $sc) }}
+{{- range $level := untilStep 1 (int (add $maxLevel 1)) 1 }}
+{{- $owners := list "" }}
+{{- if ge $level $firstSubclassEffectLevel }}{{ $owners = $sc.SubclassNames }}{{ end }}
+{{- range $subclass := $owners }}
+{{- $ids := list }}
+{{- range $sc.Effects }}
+  {{- if and (le (int .Level) $level) (or (not (hasKey . "Subclasses")) (has $subclass .Subclasses)) }}
+    {{- $ids = append $ids (print "SpellcrafterEffect_" .Name) }}
+  {{- end }}
+{{- end }}
+        <node id="PassiveList">
+          <attribute id="Name" type="FixedString" value="{{ $subclass | default "Spellcrafter" }} Effects at level {{ $level }}"/>
+          <attribute id="Passives" type="LSString" value="{{ join `,` $ids }}"/>
+          <attribute id="UUID" type="guid" value="{{ if $subclass }}{{ uuid `EffectLists` $subclass (toString $level) }}{{ else }}{{ uuid `EffectLists` (toString $level) }}{{ end }}"/>
+        </node>
+{{- end }}
+{{- end }}
+{{- $baseLevels := list }}
+{{- range $sc.Bases }}
+  {{- if not .Friendly }}
+    {{- $baseLevels = append $baseLevels (int (.Level | default 1)) }}
+  {{- end }}
+{{- end }}
+{{- range $level := $baseLevels | uniq | sortAlpha }}
+{{- $bases := list }}
+{{- range $sc.Bases }}
+  {{- if and (not .Friendly) (le (int (.Level | default 1)) (int $level)) }}
+    {{- $bases = append $bases (print "SpellcrafterBase_" .Name) }}
+  {{- end }}
+{{- end }}
+        <node id="PassiveList">
+          <attribute id="Name" type="FixedString" value="Spellcrafter bases at level {{ $level }}"/>
+          <attribute id="Passives" type="LSString" value="{{ join `,` $bases }}"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `BaseLists` (toString $level) }}"/>
+        </node>
+{{- end }}
+{{- range $level := $deliveryLevels | uniq | sortAlpha }}
+{{- $deliveries := list }}
+{{- range $name, $delivery := $learnableDeliveries }}
+  {{- if le (int ($delivery.Level | default 1)) (int $level) }}
+    {{- $deliveries = append $deliveries (print "SpellcrafterDelivery_" ($delivery.Passive | default $name)) }}
+  {{- end }}
+{{- end }}
+        <node id="PassiveList">
+          <attribute id="Name" type="FixedString" value="Spellcrafter deliveries at level {{ $level }}"/>
+          <attribute id="Passives" type="LSString" value="{{ join `,` ($deliveries | uniq) }}"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `DeliveryLists` (toString $level) }}"/>
+        </node>
+{{- end }}
+      </children>
+    </node>
+  </region>
+</save>

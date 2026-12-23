@@ -1,0 +1,9 @@
+{{- $sc := $.Spellcrafter -}}
+{{ range $i, $d := rest $sc.DiceLevels }}
+new entry "SpellcrafterDice_{{ add $i 2 }}"
+type "PassiveData"
+data "DisplayName" "{{ handle "Dice" (toString (add $i 2)) "Name" }};1"
+data "Description" "{{ handle "Dice.Description" }};1"
+data "DescriptionParams" "{{ (index $sc.DiceLevels $i).Dice }};{{ $d.Dice }}"
+data "Icon" "{{ $sc.Deliveries.Remote.Icon }}"
+{{ end }}

@@ -99,3 +99,14 @@
 {{- $count := $raw | trimPrefix "LevelMapValue(" | trimSuffix "HolyDie)" -}}
 [[{{ $count }}d4 | {{ if eq $count "1" }}Holy Die{{ else }}{{ $count }} Holy Die{{ end }}]]
 {{- end -}}
+
+{{- define "spellcraftBaseEntry" -}}
+{{- $icon := ternary (printf "images/ControllerIcons/skills_png/%s.png" .ToggleIcon) (printf "Game/ControllerUIIcons/skills_png/%s.png" .ToggleIcon) (contains "Spellcrafter" .ToggleIcon) }}
+![[{{ $icon }}]]
+
+### {{ loca "Spellcrafting" (printf "Bases.%s.ToggleName" .Name) }}
+
+{{ if not .Friendly }}- Available at Level {{ .Level | default 1 }}
+{{ end -}}
+- {{ loca "Spellcrafting" (printf "Bases.%s.ToggleDescription" .Name) | linkLocalizedTerms }}
+{{- end -}}

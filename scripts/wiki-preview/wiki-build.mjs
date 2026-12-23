@@ -18,7 +18,9 @@ const processTemplateArgs = [
   '-v', 'WoWDeathKnight',
   '-v', 'build/WoWDeathKnight/Localization',
   '-v', 'WoWSubclasses',
-  '-v', 'build/WoWSubclasses/Localization'
+  '-v', 'build/WoWSubclasses/Localization',
+  '-v', 'Spellcrafting',
+  '-v', 'build/Spellcrafting/Localization'
 ];
 
 function run(command, args) {

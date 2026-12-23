@@ -1,0 +1,6 @@
+Version: 1.0.0.0
+Name: Spellcrafting
+Author: doombubbles
+Description: >-
+  Adds the Spellcrafter class, an Intelligence-based caster that casts customized spells with Mana instead of Spell Slots.
+PublishHandle: 6615877 # TODO SET THIS TO THE REAL PUBLISHED MOD ID

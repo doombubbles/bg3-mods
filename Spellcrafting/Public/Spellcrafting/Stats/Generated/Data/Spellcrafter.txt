@@ -1,0 +1,91 @@
+{{- $sc := $.Spellcrafter -}}
+{{- $manaBits := $sc.ManaBits -}}
+{{- $syncResources := list -}}
+{{- if not $sc.LimitManaPerTurn -}}
+  {{- $syncResources = append $syncResources "MaxManaPerSpell" -}}
+{{- end -}}
+{{- if $sc.DisplayMaxManaPerSpell -}}
+  {{- $syncResources = append $syncResources "DisplayMaxManaPerSpell" -}}
+{{- end -}}
+{{- $syncPoolArg := ternary ",'MaxManaPerSpell'" "" $sc.LimitManaPerTurn -}}
+
+new entry "SpellcrafterManaSync"
+type "PassiveData"
+data "DisplayName" ""
+data "Description" ""
+data "Properties" "IsHidden"
+{{- if $syncResources }}
+data "StatsFunctorContext" "OnCreate;OnLongRest;OnShortRest;OnCastResolved;OnActionResourcesChanged"
+{{- $sync := list }}
+{{- range $resource := $syncResources }}
+  {{- range $bit := $manaBits }}
+    {{- $sync = append $sync (printf "IF(ManaBelowPoolBit('%s',%v%s)):RestoreResource(%s,%v,0)" $resource $bit $syncPoolArg $resource $bit) }}
+  {{- end }}
+  {{- range $bit := $manaBits }}
+    {{- $sync = append $sync (printf "IF(ManaAbovePoolBit('%s',%v%s)):UseActionResource(%s,%v)" $resource $bit $syncPoolArg $resource $bit) }}
+  {{- end }}
+{{- end }}
+data "StatsFunctors" "{{ join ";" $sync }};"
+{{- end }}
+
+// The tutorial's restoration and Potion of Greater Restoration act as a long rest, which is when Mana refills.
+new entry "SpellcrafterManaRestoration"
+type "PassiveData"
+data "DisplayName" ""
+data "Description" ""
+data "Properties" "IsHidden"
+data "StatsFunctorContext" "OnStatusApplied"
+data "Conditions" "StatusId('TUT_RESTORATION') or StatusId('ALCH_POTION_REST_SLEEP_GREATER_RESTORATION')"
+data "StatsFunctors" "RestoreResource(Mana,100%,0)"
+
+// Applied for 1 turn, since a 0-turn status on a non-hostile target doesn't trigger the caster's OnStatusApply effect
+// passives; each passive removes it once it has fired.
+new entry "SPELLCRAFTER_SPELL_HIT"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_SPELL_HIT"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+
+{{- if $sc.DebugStatuses }}
+new entry "SPELLCRAFTER_DEBUG_APPLY_FIRED"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_DEBUG_APPLY_FIRED"
+{{- end }}
+
+new entry "SPELLCRAFTER_HIT_VFX_NEUTRAL"
+type "StatusData"
+data "StatusType" "EFFECT"
+data "DisplayName" ""
+data "Description" ""
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "StatusEffect" "7217d9c4-6a37-461e-856c-a936aefa313e"
+
+// SpellFail runs before the cast's cost is paid, so restoring Mana there is lost at full Mana; the refund happens when
+// this status is removed instead, after the cost.
+{{ range $wname := keys $sc.Deliveries | sortAlpha }}{{ $w := index $sc.Deliveries $wname }}{{ if $w.RefundOnMiss }}
+new entry "SPELLCRAFTER_{{ upper $wname }}_REFUND"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_{{ upper $wname }}_REFUND"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnRemoveFunctors" "{{ range $i, $b := $sc.ManaBits }}{{ if $i }};{{ end }}{{ include "SpellcrafterManaRefund" (list $b (printf "SpellcrafterRefundBit(%d,%v)" (int ($w.Mana | default 0)) $b)) }}{{ end }}"
+{{ end }}{{ end }}
+
+// Capture the refund amount at SpellFail and restore it after the cast's cost is paid.
+{{ range $bit := $manaBits }}
+new entry "SPELLCRAFTER_RANGED_MISS_REFUND_{{ $bit }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_RANGED_MISS_REFUND_{{ $bit }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnRemoveFunctors" "{{ include "SpellcrafterManaRefund" (list $bit) }}"
+{{ end }}

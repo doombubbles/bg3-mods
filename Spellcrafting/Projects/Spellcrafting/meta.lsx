@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="8" revision="0" build="500"/>
+    <region id="MetaData">
+        <node id="root">
+            <attribute id="GameProject" type="LSString" value=""/>
+            <attribute id="Module" type="LSString" value="2f24122c-2815-0fbb-3b4e-55fb65150886"/>
+            <attribute id="Name" type="LSString" value="Spellcrafting"/>
+            <attribute id="UUID" type="LSString" value="2bbd3898-7f0f-0c90-3998-714521e4614b"/>
+            <attribute id="UpdatedDependencies" type="bool" value="true"/>
+            <children>
+                <node id="Categories"/>
+            </children>
+        </node>
+    </region>
+</save>

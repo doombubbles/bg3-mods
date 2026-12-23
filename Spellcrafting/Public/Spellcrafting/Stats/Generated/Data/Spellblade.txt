@@ -1,0 +1,32 @@
+{{- $sc := $.Spellcrafter -}}
+{{- $strike := $sc.Deliveries.Strike -}}
+
+// A refund rather than a cost discount, since a negative cost variant doesn't lower the cost in game.
+{{ range $i, $r := $strike.SpellbladeRefunds }}
+new entry "SpellbladeEfficientStrike{{ if $i }}_{{ add $i 1 }}{{ end }}"
+type "PassiveData"
+data "DisplayName" "{{ handle "Subclasses.Spellblade.EfficientStrike" (toString (add $i 1)) "Name" }};1"
+data "Description" "{{ handle "Subclasses.Spellblade.EfficientStrike.Description" }};1"
+data "DescriptionParams" "{{ $r }}"
+data "Icon" "{{ $strike.Icon }}"
+{{ end }}
+
+// Refunds on removal, which comes after the cost is paid, so the refund isn't lost at full Mana.
+{{ range $wname, $w := $sc.Deliveries }}{{ if $w.SpellbladeRefundOn }}
+new entry "SPELLBLADE_EFFICIENT_{{ upper $wname }}_SPEND"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLBLADE_EFFICIENT_{{ upper $wname }}_SPEND"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnRemoveFunctors" "{{ range $b := $sc.ManaBits }}{{ include "SpellcrafterManaRefund" (list $b (printf "SpellbladeRefundBit(%v,%v)" $w.Mana $b)) }};{{ end }}ApplyStatus(SELF,SPELLBLADE_EFFICIENT_STRIKE_USED,100,1)"
+{{ end }}{{ end }}
+
+new entry "SPELLBLADE_EFFICIENT_STRIKE_USED"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLBLADE_EFFICIENT_STRIKE_USED"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"

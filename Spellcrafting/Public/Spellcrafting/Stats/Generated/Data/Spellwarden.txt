@@ -1,0 +1,47 @@
+new entry "SpellwardenWardingSpellcraft"
+type "PassiveData"
+data "DisplayName" "{{ handle "Subclasses.Spellwarden.WardingSpellcraft.Name" }};1"
+data "Description" "{{ handle "Subclasses.Spellwarden.WardingSpellcraft.Description" }};1"
+data "Icon" "Spell_Abjuration_WardingBond"
+
+new entry "SpellwardenSpellWard"
+type "PassiveData"
+data "DisplayName" "{{ handle "Subclasses.Spellwarden.SpellWard.Name" }};0"
+data "Description" "{{ handle "Subclasses.Spellwarden.SpellWard.Description" }};0"
+data "DescriptionParams" "{{ $.Spellcrafter.SpellWardMana }}"
+data "Icon" "Spell_Shield"
+data "Boosts" "UnlockInterrupt(Interrupt_SpellwardenSpellWard)"
+
+new entry "Interrupt_SpellwardenSpellWard"
+type "InterruptData"
+data "DisplayName" "{{ handle "Subclasses.Spellwarden.SpellWard.Name" }};0"
+data "Description" "{{ handle "Subclasses.Spellwarden.SpellWard.Description" }};0"
+data "DescriptionParams" "{{ $.Spellcrafter.SpellWardMana }}"
+data "Icon" "Spell_Shield"
+data "InterruptContext" "OnPreDamage"
+data "InterruptContextScope" "Nearby"
+data "Container" "YesNoDecision"
+data "Conditions" "IsAbleToReact(context.Observer) and Character(context.Target) and (Self(context.Target,context.Observer) or Ally(context.Target,context.Observer)) and HasSpellFlag(SpellFlags.Spell)"
+// Resolve the reactor's Spellcrafter level explicitly. The attack source and the warded target can both be different creatures.
+data "Properties" "{{ range $level := untilStep 5 13 1 }}IF(ClassLevelHigherOrEqualThan({{ $level }},'Spellcrafter',context.Observer){{ if lt $level 12 }} and not ClassLevelHigherOrEqualThan({{ add $level 1 }},'Spellcrafter',context.Observer){{ end }}):AdjustRoll(OBSERVER_TARGET,-{{ $level }},All);{{ end }}UseSpell(OBSERVER_TARGET,Target_SpellwardenSpellWard_Interrupt,true,true,true)"
+data "Cost" "ReactionActionPoint:1;{{ include "ManaCost" $.Spellcrafter.SpellWardMana }}"
+data "InterruptDefaultValue" "Ask;Enabled"
+
+new entry "Target_SpellwardenSpellWard_Interrupt"
+type "SpellData"
+data "SpellType" "Target"
+using "Target_ProjectedWard_Interrupt"
+data "Icon" "Spell_Shield"
+data "DisplayName" "{{ handle "Subclasses.Spellwarden.SpellWard.Name" }};0"
+data "Description" "{{ handle "Subclasses.Spellwarden.SpellWard.Description" }};0"
+data "DescriptionParams" "{{ $.Spellcrafter.SpellWardMana }}"
+
+{{ range $i, $cap := $.Spellcrafter.SharedBlessingsManaCaps }}
+{{- $tier := toString (add $i 1) }}
+new entry "SpellwardenSharedBlessings{{ if $i }}_{{ $tier }}{{ end }}"
+type "PassiveData"
+data "DisplayName" "{{ handle "Subclasses.Spellwarden.SharedBlessings" $tier "Name" }};0"
+data "Description" "{{ handle "Subclasses.Spellwarden.SharedBlessings.Description" }};0"
+data "DescriptionParams" "{{ $cap }}"
+data "Icon" "{{ $.Spellcrafter.Deliveries.Remote.Icon }}"
+{{ end }}

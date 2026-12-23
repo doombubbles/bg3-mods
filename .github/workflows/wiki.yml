@@ -29,8 +29,11 @@ jobs:
       - name: Process WoWDeathKnight
         run: ./bin/ProcessTemplates.exe -s WoWDeathKnight -d build/WoWDeathKnight
 
+      - name: Process Spellcrafting
+        run: ./bin/ProcessTemplates.exe -s Spellcrafting -d build/Spellcrafting
+
       - name: Process Wiki Templates
-        run: ./bin/ProcessTemplates.exe -s Wiki -d build/Wiki -v DoombubblesTweaks -v build/DoombubblesTweaks/Localization -v WoWDeathKnight -v build/WoWDeathKnight/Localization -v WoWSubclasses -v build/WoWSubclasses/Localization
+        run: ./bin/ProcessTemplates.exe -s Wiki -d build/Wiki -v DoombubblesTweaks -v build/DoombubblesTweaks/Localization -v WoWDeathKnight -v build/WoWDeathKnight/Localization -v WoWSubclasses -v build/WoWSubclasses/Localization -v Spellcrafting -v build/Spellcrafting/Localization
 
       - name: Upload to Wiki
         uses: Andrew-Chen-Wang/github-wiki-action@v4

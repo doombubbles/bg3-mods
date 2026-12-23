@@ -45,7 +45,11 @@
         "-v",
         "WoWSubclasses",
         "-v",
-        "build/WoWSubclasses/Localization"
+        "build/WoWSubclasses/Localization",
+        "-v",
+        "Spellcrafting",
+        "-v",
+        "build/Spellcrafting/Localization"
       ],
       "group": "build",
       "presentation": {
@@ -151,7 +155,8 @@
         "WoWDeathKnight",
         "WoWSubclasses",
         "DoombubblesREL",
-        "DoombubblesDifficulty"
+        "DoombubblesDifficulty",
+        "Spellcrafting"
       ]
     }
   ]

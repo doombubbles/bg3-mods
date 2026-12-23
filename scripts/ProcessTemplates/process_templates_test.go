@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -84,7 +85,7 @@ func TestExpandWikiLinksUsesLocalHeadingAndIcon(t *testing.T) {
 	if !changed {
 		t.Fatal("expected wikilink expansion")
 	}
-	want := "Use [<img src='images/MortalStrike.png' height='25' align='top' alt='Mortal Strike' />Mortal Strike](<#mortal-strike>) now."
+	want := "Use [<img src=\"images/MortalStrike.png\" height=\"25\" align=\"top\" alt=\"Mortal Strike\" />Mortal Strike](<#mortal-strike>) now."
 	requireEqual(t, got, want)
 }
 
@@ -96,6 +97,31 @@ func TestExpandWikiLinksLeavesUnresolvedLinkBold(t *testing.T) {
 		t.Fatal("expected wikilink expansion")
 	}
 	requireEqual(t, got, "Use **Missing Ability**.")
+}
+
+func TestLocalizedWikiLinksUseAliasesAndSearchFallback(t *testing.T) {
+	index := newWikiIndex()
+	index.LocalizationAliases["focus"] = "Spellcraft Focus"
+	index.Headings["spellcraft focus"] = []wikiTarget{
+		{Name: "Spellcraft Focus", Page: "Class", Anchor: "spellcraft-focus"},
+	}
+	index.Concepts["saving throw"] = wikiTarget{Href: "https://bg3.wiki/wiki/Saving_throw"}
+
+	text := linkLocalizedTerms("Keep **Focus** with a **Saving Throw** against **Calmed**.")
+	got, _ := mustExpandWikiLinks(t, text, "Class", index)
+	requireEqual(t, got, "Keep [Focus](<#spellcraft-focus>) with a [Saving Throw](<https://bg3.wiki/wiki/Saving_throw>) against "+renderBG3WikiSearchLink("Calmed", "Calmed")+".")
+}
+
+func TestNamedLocalizationFormatsTextAndRejectsMissingKeys(t *testing.T) {
+	values := Values{locaHandle("Mod", "Feature.Description"): "Costs %s Mana."}
+	got, err := namedLocalization(values, "Mod", "Feature.Description", "1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireEqual(t, got, "Costs 1 Mana.")
+	if _, err := namedLocalization(values, "OtherMod", "Feature.Description"); err == nil {
+		t.Fatal("expected an error for missing localization")
+	}
 }
 
 func TestExpandWikiLinksUsesFullPageTargetForLocalHeading(t *testing.T) {
@@ -171,7 +197,7 @@ func TestExpandWikiLinksSupportsBuiltInConcept(t *testing.T) {
 	index.Concepts[normalizeWikiName("Action Point")] = target
 	index.Concepts[normalizeWikiName("Action")] = target
 	got, _ := mustExpandWikiLinks(t, "Spend an [[Action]].", "Page", index)
-	want := "Spend an [<img src='Game/ActionResources_c/Icons/c_ico_AP.png' height='25' align='top' alt='Action Point' />Action](<https://bg3.wiki/wiki/Action>)."
+	want := "Spend an [<img src=\"Game/ActionResources_c/Icons/c_ico_AP.png\" height=\"25\" align=\"top\" alt=\"Action Point\" />Action](<https://bg3.wiki/wiki/Action>)."
 	requireEqual(t, got, want)
 }
 
@@ -226,7 +252,7 @@ func TestExpandWikiLinkUsesConfiguredIconPath(t *testing.T) {
 	index := newWikiIndex()
 	index.Concepts[normalizeWikiName("Test Feature")] = wikiTarget{Name: "Test Feature", Href: "Test-Page", Icons: []string{"Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png"}}
 	got, _ := mustExpandWikiLinks(t, "[[Test Feature]]", "Page", index)
-	want := "[<img src='Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png' height='25' align='top' alt='Test Feature' />Test Feature](<Test-Page>)"
+	want := "[<img src=\"Game/ControllerUIIcons/skills_png/PassiveFeature_Test.png\" height=\"25\" align=\"top\" alt=\"Test Feature\" />Test Feature](<Test-Page>)"
 	requireEqual(t, got, want)
 }
 
@@ -240,7 +266,7 @@ func TestExpandWikiLinkUsesMultipleConfiguredIcons(t *testing.T) {
 	index.Concepts[normalizeWikiName("Any Rune")] = target
 	index.Concepts[normalizeWikiName("Any Runes")] = target
 	got, _ := mustExpandWikiLinks(t, "Spend [[Any Runes]].", "Page", index)
-	want := "Spend [<img src='images/BloodRune.png' height='25' align='top' alt='Any Rune' /><img src='images/FrostRune.png' height='25' align='top' alt='Any Rune' /><img src='images/UnholyRune.png' height='25' align='top' alt='Any Rune' />Any Runes](<Death-Knight#rune-casting>)."
+	want := "Spend [<img src=\"images/BloodRune.png\" height=\"25\" align=\"top\" alt=\"Any Rune\" /><img src=\"images/FrostRune.png\" height=\"25\" align=\"top\" alt=\"Any Rune\" /><img src=\"images/UnholyRune.png\" height=\"25\" align=\"top\" alt=\"Any Rune\" />Any Runes](<Death-Knight#rune-casting>)."
 	requireEqual(t, got, want)
 }
 
@@ -324,8 +350,14 @@ func TestPaladinDieHelper(t *testing.T) {
 		"rootValues": func() Values {
 			return values
 		},
+		"loca": func(mod, key string, args ...interface{}) (string, error) {
+			localization, _ := values["loca"].(Values)
+			return namedLocalization(localization, mod, key, args...)
+		},
+		"linkLocalizedTerms": linkLocalizedTerms,
 	}
 	tmpl.Funcs(sprig.FuncMap()).Funcs(funcMap)
+	tmpl.Funcs(template.FuncMap{"include": include(tmpl)})
 
 	helpersPath := filepath.Join("..", "..", "Wiki", "!helpers.tpl")
 	helpers, err := os.ReadFile(helpersPath)
@@ -381,4 +413,20 @@ func TestSharedTemplatesAreVisibleToEarlierFilesAndTakePositionalArgs(t *testing
 		t.Fatal(err)
 	}
 	requireEqual(t, out.String(), "x-y|z")
+}
+
+func TestEmptyFileDoesNotRepeatPreviousFile(t *testing.T) {
+	tmpl := template.New("template")
+	first, err := renderFile(tmpl, "Misc.txt", "content", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireEqual(t, first.String(), "content")
+	for i, text := range []string{"", "\n  \n"} {
+		empty, err := renderFile(tmpl, fmt.Sprintf("Empty%d.txt", i), text, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		requireEqual(t, empty.String(), text)
+	}
 }

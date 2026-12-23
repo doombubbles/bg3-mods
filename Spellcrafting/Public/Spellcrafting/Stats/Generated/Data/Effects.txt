@@ -1,0 +1,163 @@
+{{- $sc := $.Spellcrafter -}}
+{{- $focus := $sc.Focus }}
+// Trackers on a focused creature: the caster's turn start and end, and its own turn start (which still ticks once the
+// caster is dead). Removing OWNER_START ends the effect and the other trackers.
+{{- $trackers := list
+  (dict "Id" "SOURCE_START" "Tick" "StartTurn" "WithSource" true)
+  (dict "Id" "SOURCE_END" "Tick" "EndTurn" "WithSource" true)
+  (dict "Id" "OWNER_START" "Tick" "StartTurn" "Link" true)
+}}
+
+{{ range $fx := $sc.Effects }}
+{{- $id := upper $fx.Name }}
+{{- $dur := $fx.Duration | default $sc.EffectDuration }}
+{{- $focusable := include "SpellcrafterFocusable" $fx }}
+{{- $fd := include "SpellcrafterFocusDuration" $fx }}
+{{- $stack := ternary (print "_" (upper (toString $fx.Target))) "" (and $sc.SplitEffectGroups (not (empty $fx.Target))) }}
+{{- $conds := list "StatusId('SPELLCRAFTER_SPELL_HIT')" }}
+{{- if eq $fx.Target "Ally" }}{{ $conds = append $conds "(Ally() or Self())" }}{{ else if eq $fx.Target "Enemy" }}{{ $conds = append $conds "not Ally() and not Self()" }}{{ end }}
+{{- with $fx.Condition }}{{ $conds = append $conds (print "(" . ")") }}{{ end }}
+{{- $statuses := concat ($fx.ExtraStatuses | default list) (list $fx.Status) }}
+new entry "SpellcrafterEffect_{{ $fx.Name }}"
+type "PassiveData"
+data "DisplayName" "{{ handle "Effects" $fx.Name "ToggleName" }};1"
+data "Description" "{{ handle "Effects" $fx.Name "ToggleDescription" }};1"
+{{- if $fx.SelfOnly }}
+data "ExtraDescription" "{{ handle "Effects.SelfOnly" }};1"
+{{- end }}
+data "Icon" "{{ $fx.ToggleIcon }}"
+data "Properties" "IsToggled;ToggledDefaultAddToHotbar{{ if $sc.TemporaryToggles }};Temporary{{ end }}"
+{{- $boosts := list }}
+{{- if gt (int $fx.Mana) 0 }}
+data "TooltipUseCosts" "Mana:{{ $fx.Mana }}"
+{{- $boosts = append $boosts (printf "UnlockSpellVariant(SpellcrafterSpellCheck(),%s,ModifyTooltipDescription())" (include "ModifyManaCost" $fx.Mana)) }}
+{{- end }}
+{{- if eq $fx.Target "Ally" }}
+  {{- $sharedBlessings := list }}
+  {{- range $i, $cap := $sc.SharedBlessingsManaCaps }}
+    {{- if le (int $fx.Mana) (int $cap) }}
+      {{- $suffix := ternary "" (print "_" (add $i 1)) (eq $i 0) }}
+      {{- $sharedBlessings = append $sharedBlessings (printf "HasPassive('SpellwardenSharedBlessings%s',context.Source)" $suffix) }}
+    {{- end }}
+  {{- end }}
+  {{- if $sharedBlessings }}
+    {{- $boosts = append $boosts (printf "IF(%s):UnlockSpellVariant(SpellcrafterWillingTargetSpellCheck(),ModifyNumberOfTargets(AdditiveBase,1,false),ModifyTooltipDescription())" (join " or " $sharedBlessings)) }}
+  {{- end }}
+{{- end }}
+{{- /* EffectSurcharge is charged once per spell, so with split groups Ally effects only add it while no Enemy effect is on. */}}
+{{- if gt (int $sc.EffectSurcharge) 0 }}
+{{- $check := ternary "SpellcrafterAllyEffectSurchargeSpellCheck()" "SpellcrafterSurchargeSpellCheck()" (and $sc.SplitEffectGroups (eq $fx.Target "Ally")) }}
+{{- $boosts = append $boosts (printf "UnlockSpellVariant(%s,%s,ModifyTooltipDescription())" $check (include "ModifyManaCost" $sc.EffectSurcharge)) }}
+{{- end }}
+data "ToggleOnFunctors" "ApplyStatus(SELF,SPELLCRAFTER_EFFECT_{{ $id }},100,-1)"
+data "ToggleOffFunctors" "RemoveStatus(SELF,SPELLCRAFTER_EFFECT_{{ $id }})"
+data "ToggleGroup" "SpellcrafterEffect{{ if $sc.SplitEffectGroups }}{{ $fx.Target }}{{ end }}"
+
+new entry "SPELLCRAFTER_EFFECT_{{ $id }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_EFFECT_{{ $id }}"
+data "Passives" "SpellcrafterEffect_{{ $fx.Name }}_Apply"
+data "Boosts" "{{ join ";" $boosts }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "IgnoreResting;DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+{{- include "SpellcrafterVariantRefresh" (print "SPELLCRAFTER_EFFECT_" $id) }}
+data "StatusGroups" "SG_RemoveOnRespec"
+
+new entry "SpellcrafterEffect_{{ $fx.Name }}_Apply"
+type "PassiveData"
+data "DisplayName" ""
+data "Description" ""
+data "Properties" "IsHidden"
+data "StatsFunctorContext" "OnStatusApply"
+data "Conditions" "{{ join " and " $conds }}"
+{{- $functors := list }}
+{{- if $sc.DebugStatuses }}
+  {{- $functors = append $functors "ApplyStatus(SPELLCRAFTER_DEBUG_APPLY_FIRED,100,0)" }}
+{{- end }}
+{{- with $fx.Functor }}
+  {{- $functors = append $functors . }}
+{{- end }}
+{{- if $focusable }}
+  {{- $focusOn := "IF(HasStatus('SPELLCRAFTER_FOCUS',context.Source)):" }}
+  {{- $focusOff := "IF(not HasStatus('SPELLCRAFTER_FOCUS',context.Source)):" }}
+  {{- $functors = append $functors (include "SpellcrafterApplyStatuses" (dict "Prefix" $focusOff "Statuses" $statuses "Duration" $dur)) }}
+  {{- $functors = append $functors (printf "%sApplyStatus(SELF,SPELLCRAFTER_FOCUSING_%s,100,%s)" $focusOn $id $fd) }}
+  {{- range $trackers }}
+    {{- if .Link }}
+      {{- $functors = append $functors (printf "%sApplyStatus(SPELLCRAFTER_FOCUSED_%s_%s,100,%s)" $focusOn $id .Id $fd) }}
+    {{- end }}
+  {{- end }}
+  {{- $functors = append $functors (include "SpellcrafterApplyStatuses" (dict "Prefix" $focusOn "Statuses" $statuses "Duration" $fd)) }}
+  {{- range $trackers }}
+    {{- if not .Link }}
+      {{- $functors = append $functors (printf "%sApplyStatus(SPELLCRAFTER_FOCUSED_%s_%s,100,%s)" $focusOn $id .Id $fd) }}
+    {{- end }}
+  {{- end }}
+{{- else if $fx.Status }}
+  {{- $prefix := ternary "IF(not SpellcrafterUpcastPowered()):" "" (not (empty $fx.PowerStatuses)) }}
+  {{- $functors = append $functors (include "SpellcrafterApplyStatuses" (dict "Prefix" $prefix "Statuses" $statuses "Duration" $dur)) }}
+{{- end }}
+{{- range $i, $status := $fx.PowerStatuses }}
+  {{- $functors = append $functors (printf "IF(SpellcrafterUpcastBase() and HasStatus('SPELLCRAFTER_POWER_%d',context.Source)):ApplyStatus(%s,100,%v)" (add $i 1) $status $dur) }}
+{{- end }}
+{{- if $fx.ApplyEffect }}
+  {{- $functors = append $functors (printf "ApplyStatus(SPELLCRAFTER_EFFECT_VFX_%s,100,1)" $id) }}
+{{- end }}
+{{- $functors = append $functors "RemoveStatus(SPELLCRAFTER_SPELL_HIT)" }}
+data "StatsFunctors" "{{ join ";" $functors }}"
+
+{{- with $fx.ApplyEffect }}
+new entry "SPELLCRAFTER_EFFECT_VFX_{{ $id }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_EFFECT_VFX_{{ $id }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "ApplyEffect" "{{ . }}"
+{{- end }}
+
+{{- if $focusable }}
+new entry "SPELLCRAFTER_FOCUSING_{{ $id }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" "{{ handle "Focus.FocusingName" }};1"
+data "Description" "{{ handle "Focus.FocusingDescription" }};1"
+data "Icon" "{{ $fx.ToggleIcon }}"
+data "StackId" "SPELLCRAFTER_FOCUSING{{ $stack }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead" }}"
+data "StatusGroups" "SG_RemoveOnRespec"
+data "Boosts" "UnlockSpell({{ $focus.EndSpell }})"
+
+{{ range $t := $trackers }}
+new entry "SPELLCRAFTER_FOCUSED_{{ $id }}_{{ $t.Id }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_FOCUSED_{{ $id }}_{{ $t.Id }}"
+data "TickType" "{{ $t.Tick }}"
+data "TickFunctors" "IF(SpellcrafterFocusEnded('SPELLCRAFTER_FOCUSING_{{ $id }}')):RemoveStatus(SPELLCRAFTER_FOCUSED_{{ $id }}_OWNER_START)"
+{{- if $t.Link }}
+data "RemoveEvents" "OnStatusApplied;OnSourceDeath"
+data "RemoveConditions" "SpellcrafterFocusEnded('SPELLCRAFTER_FOCUSING_{{ $id }}') or HasStatus('SPELLCRAFTER_FOCUS_END',context.Target,context.Source)"
+data "OnRemoveFunctors" "{{ range $i, $s := $statuses }}{{ if $i }};{{ end }}RemoveStatus({{ $s }}){{ end }}{{ range $o := $trackers }}{{ if not $o.Link }};RemoveStatus(SPELLCRAFTER_FOCUSED_{{ $id }}_{{ $o.Id }}){{ end }}{{ end }}"
+{{- end }}
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" (print "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" (ternary ";TickingWithSource" "" (not $t.Link))) }}"
+{{ end }}
+{{- end }}
+{{ end }}
+
+
+new entry "SPELLCRAFTER_WEBBED"
+type "StatusData"
+data "StatusType" "BOOST"
+using "WEB"
+data "StackId" "SPELLCRAFTER_WEBBED"
+data "TickType" "EndTurn"
+data "RemoveConditions" "SavingThrow(Ability.Strength, SourceSpellDC())"
+data "RemoveEvents" "OnTurn"
+data "StatusPropertyFlags" "InitiateCombat;OverheadOnTurn"
+data "StatusGroups" "SG_Restrained;SG_Condition"

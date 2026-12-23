@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="3" revision="0" build="300"/>
+  <region id="SpellLists">
+    <node id="root">
+      <children>
+
+        <node id="SpellList">
+          <attribute id="Name" type="FixedString" value="Spellcrafter class spells"/>
+          <attribute id="Spells" type="LSString" value=""/>
+          <attribute id="UUID" type="guid" value="f4c0946e-518b-40a8-8306-74f39058a8a0"/>
+        </node>
+
+      </children>
+    </node>
+  </region>
+</save>

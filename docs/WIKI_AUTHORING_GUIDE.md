@@ -427,7 +427,7 @@ These controller variants preserve the unfaded icon artwork better than the corr
 Icons/Textures/Icons/Icons_Skills.DDS/Status_Restrained.png
 ```
 
-Run the BG3 Wiki image sync script after introducing a new `Game/`, `Gustav_Textures/`, or `Icons/` image reference.
+Run the BG3 Wiki image sync script after introducing a new `Game/`, `Gustav_Textures/`, `Icons/`, or `images/` reference. The sync reads the rendered pages, so run Process Wiki first; the build only fails on missing registry icons, which the sync reads directly from `!wikilinks.yaml`. The Wiki preview runs the incremental sync automatically after each rebuild. See [Image synchronization](WIKI_LINK_PROCESSING.md#image-synchronization).
 
 During sync, controller icons listed in `scripts/bg3-wiki-controller-color-overrides.yaml` receive the matching tooltip texture's RGB channels while retaining the controller texture's alpha channel. This preserves the controller icon's unfaded shape while restoring colors that the game would otherwise apply at runtime. Add icons to this opt-in list only after visually confirming that the controller and tooltip artwork align.
 
@@ -501,7 +501,9 @@ bin/ProcessTemplates.exe \
   -v WoWDeathKnight \
   -v build/WoWDeathKnight/Localization \
   -v WoWSubclasses \
-  -v build/WoWSubclasses/Localization
+  -v build/WoWSubclasses/Localization \
+  -v Spellcrafting \
+  -v build/Spellcrafting/Localization
 ```
 
 Keep this command equivalent to the task in `.vscode/tasks.json`; do not substitute a partial template or Markdown check. The task renders the complete Wiki with the mod sources and rendered localization directories it depends on. If those localization builds are stale, regenerate them before treating the Wiki output as validated.

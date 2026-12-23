@@ -1,0 +1,115 @@
+{{- $sc := $.Spellcrafter -}}
+{{- $focus := $sc.Focus -}}
+
+new entry "SpellcrafterFocus"
+type "PassiveData"
+data "DisplayName" "{{ handle "Focus.ToggleName" }};1"
+data "Description" "{{ handle "Focus.ToggleDescription" }};1"
+data "Icon" "PassiveFeature_IronMind"
+data "Properties" "IsToggled;ToggledDefaultAddToHotbar{{ if $sc.TemporaryToggles }};Temporary{{ end }}"
+data "TooltipUseCosts" "Mana:{{ $focus.Mana }}"
+data "EnabledConditions" "SpellcrafterFocusableEffectActive()"
+data "EnabledContext" "OnStatusApplied;OnStatusRemoved"
+data "ToggleOnFunctors" "ApplyStatus(SELF,SPELLCRAFTER_FOCUS,100,-1)"
+data "ToggleOffFunctors" "RemoveStatus(SELF,SPELLCRAFTER_FOCUS)"
+
+new entry "SPELLCRAFTER_FOCUS"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_FOCUS"
+data "Boosts" "UnlockSpellVariant(SpellcrafterSpellCheck(),{{ include "ModifyManaCost" $focus.Mana }},ModifyTooltipDescription())"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "IgnoreResting;DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+{{- include "SpellcrafterVariantRefresh" "SPELLCRAFTER_FOCUS" }}
+data "StatusGroups" "SG_RemoveOnRespec"
+
+// The blank FOCUS_LOST statuses outrank Focusing in its stack to replace it, then are removed so they can't block new Focusing.
+new entry "SPELLCRAFTER_FOCUS_BREAK"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_FOCUS_BREAK"
+data "TickType" "EndTurn"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnApplyFunctors" "{{ range $i, $s := include "SpellcrafterFocusStacks" . | splitList ";" }}{{ if $i }};{{ end }}ApplyStatus(SELF,SPELLCRAFTER_FOCUS_LOST{{ $s }},100,1);RemoveStatus(SELF,SPELLCRAFTER_FOCUS_LOST{{ $s }}){{ end }}"
+
+// Applied and removed straight away: just landing makes the link trackers re-check their RemoveConditions.
+new entry "SPELLCRAFTER_FOCUS_END"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_FOCUS_END"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+
+{{ range include "SpellcrafterFocusStacks" . | splitList ";" }}
+new entry "SPELLCRAFTER_FOCUS_LOST{{ . }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_FOCUSING{{ . }}"
+data "StackPriority" "1"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+{{ end }}
+
+{{- $endRadius := 50 }}
+{{- $endIcon := "PassiveFeature_MageSlayer_BreakConcentration" }}
+// A spell cast without any animation fails (MissingAnimations); this is Shout_ProduceFlame_Dismiss's.
+{{- $endAnimation := "dd86aa43-8189-4d9f-9a5c-454b5fe4a197,,;,,;c0513845-6e0e-42e8-9a8c-baa5e2b6ead6,,;fbf20742-9dbf-475b-9ff5-42e4b08064ad,,;cc5b0caf-3ed1-4711-a50d-11dc3f1fdc6a,,;,,;1715b877-4512-472e-9bd0-fd568a112e90,,;,,;,," }}
+
+new entry "{{ $focus.EndSpell }}"
+type "SpellData"
+data "SpellType" "Shout"
+data "Level" "0"
+data "SpellSchool" "Enchantment"
+data "AreaRadius" "{{ $endRadius }}"
+data "SpellProperties" "ApplyStatus(SELF,SPELLCRAFTER_FOCUS_BREAK,100,1)"
+data "SpellSuccess" "ApplyStatus(SPELLCRAFTER_FOCUS_END,100,1);RemoveStatus(SPELLCRAFTER_FOCUS_END)"
+data "TargetConditions" "SpellcrafterFocusedBy()"
+data "Icon" "{{ $endIcon }}"
+data "SpellAnimation" "{{ $endAnimation }}"
+data "DisplayName" "{{ handle "Focus.EndName" }};1"
+data "Description" "{{ handle "Focus.EndDescription" }};1"
+data "CastTextEvent" "Cast"
+data "VerbalIntent" "Utility"
+data "SpellFlags" "IgnoreSilence;Temporary"
+data "HitAnimationType" "None"
+
+new entry "{{ $focus.EndSpell }}_Pulse"
+type "SpellData"
+data "SpellType" "Shout"
+data "Level" "0"
+data "SpellSchool" "Enchantment"
+data "AreaRadius" "{{ $endRadius }}"
+data "SpellSuccess" "ApplyStatus(SPELLCRAFTER_FOCUS_END,100,1);RemoveStatus(SPELLCRAFTER_FOCUS_END)"
+data "TargetConditions" "SpellcrafterFocusedBy()"
+data "Icon" "{{ $endIcon }}"
+data "SpellAnimation" "{{ $endAnimation }}"
+data "DisplayName" "{{ handle "Focus.EndName" }};1"
+data "Description" "{{ handle "Focus.EndDescription" }};1"
+data "VerbalIntent" "Utility"
+data "SpellFlags" "IgnoreSilence"
+data "HitAnimationType" "None"
+
+new entry "SpellcrafterFocusConcentration"
+type "PassiveData"
+data "DisplayName" ""
+data "Description" ""
+data "Properties" "IsHidden"
+data "StatsFunctorContext" "OnDamaged"
+data "Conditions" "SpellcrafterFocusing() and TotalDamageDoneGreaterThan(0)"
+// UseSpell only works from passives, not status functors.
+data "StatsFunctors" "IF(not SpellcrafterConcentrationSave()):ApplyStatus(SELF,SPELLCRAFTER_FOCUS_BREAK,100,1);IF(HasStatus('SPELLCRAFTER_FOCUS_BREAK',context.Source)):UseSpell(SELF,{{ $focus.EndSpell }}_Pulse,true,true,true)"
+
+// Catches incapacitation that didn't come with damage.
+new entry "SpellcrafterFocusIncapacitated"
+type "PassiveData"
+data "DisplayName" ""
+data "Description" ""
+data "Properties" "IsHidden"
+data "StatsFunctorContext" "OnTurn"
+data "Conditions" "SpellcrafterFocusing() and SpellcrafterIncapacitated(context.Source)"
+data "StatsFunctors" "ApplyStatus(SELF,SPELLCRAFTER_FOCUS_BREAK,100,1);UseSpell(SELF,{{ $focus.EndSpell }}_Pulse,true,true,true)"

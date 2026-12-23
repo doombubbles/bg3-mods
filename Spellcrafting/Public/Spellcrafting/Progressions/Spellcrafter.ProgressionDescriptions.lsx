@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+  <version major="4" minor="0" revision="9" build="322"/>
+  <region id="ProgressionDescriptions">
+    <node id="root">
+      <children>
+
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Class.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Class.Name` }}" version="1"/>
+          <attribute id="ProgressionTableId" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="Type" type="FixedString" value="Spellcrafter"/>
+          <attribute id="UUID" type="guid" value="e087fb21-e4e8-4413-ad50-43e0f6f45423"/>
+        </node>
+
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Resources.Mana.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Resources.Mana.Name` }}" version="1"/>
+          <attribute id="ParamMatch" type="FixedString" value="0:Mana"/>
+          <attribute id="ProgressionTableId" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="Type" type="FixedString" value="ActionResource"/>
+          <attribute id="UUID" type="guid" value="d162bdc6-2641-4bc8-a1bc-a34532c46209"/>
+        </node>
+
+        {{- if $.Spellcrafter.DisplayMaxManaPerSpell }}
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Resources.MaxManaPerSpell.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Resources.MaxManaPerSpell.Name` }}" version="1"/>
+          <attribute id="ParamMatch" type="FixedString" value="0:DisplayMaxManaPerSpell"/>
+          <attribute id="ProgressionTableId" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="Type" type="FixedString" value="ActionResource"/>
+          <attribute id="UUID" type="guid" value="f171a829-a451-4977-93ad-db822c41787a"/>
+        </node>
+        {{- end }}
+
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Selectors.Bases.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Selectors.Bases.Name` }}" version="1"/>
+          <attribute id="ProgressionTableId" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="SelectorId" type="FixedString" value="SpellcraftBases"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Selectors` `Bases` `ProgressionDescription` }}"/>
+        </node>
+
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Selectors.Deliveries.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Selectors.Deliveries.Name` }}" version="1"/>
+          <attribute id="ProgressionTableId" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="SelectorId" type="FixedString" value="SpellcraftDeliveries"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Selectors` `Deliveries` `ProgressionDescription` }}"/>
+        </node>
+
+{{- $sc := $.Spellcrafter }}
+{{- $firstSubclassEffectLevel := int (include "SpellcrafterFirstSubclassEffectLevel" $sc) }}
+{{- if gt $firstSubclassEffectLevel 1 }}
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Selectors.Effects.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Selectors.Effects.Name` }}" version="1"/>
+          <attribute id="ProgressionTableId" type="guid" value="b02c172c-6a61-4069-969a-d6c94a9778fd"/>
+          <attribute id="SelectorId" type="FixedString" value="SpellcraftEffects"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Selectors` `Effects` `ProgressionDescription` }}"/>
+        </node>
+{{- end }}
+{{- if le $firstSubclassEffectLevel 12 }}
+{{- range $subclass := $sc.SubclassNames }}
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Selectors.Effects.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Selectors.Effects.Name` }}" version="1"/>
+          <attribute id="ProgressionTableId" type="guid" value="{{ uuid `Subclasses` $subclass `ProgressionTable` }}"/>
+          <attribute id="SelectorId" type="FixedString" value="SpellcraftEffects"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Selectors` `Effects` `ProgressionDescription` $subclass }}"/>
+        </node>
+{{- end }}
+{{- end }}
+
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Subclasses.Spellslinger.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Subclasses.Spellslinger.Name` }}" version="1"/>
+          <attribute id="ExactMatch" type="FixedString" value="Spellslinger"/>
+          <attribute id="ProgressionTableId" type="guid" value="{{ uuid `Subclasses` `Spellslinger` `ProgressionTable` }}"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Subclasses` `Spellslinger` `ProgressionDescription` }}"/>
+        </node>
+
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Subclasses.Spellblade.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Subclasses.Spellblade.Name` }}" version="1"/>
+          <attribute id="ExactMatch" type="FixedString" value="Spellblade"/>
+          <attribute id="ProgressionTableId" type="guid" value="{{ uuid `Subclasses` `Spellblade` `ProgressionTable` }}"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Subclasses` `Spellblade` `ProgressionDescription` }}"/>
+        </node>
+
+        <node id="ProgressionDescription">
+          <attribute id="Description" type="TranslatedString" handle="{{ handle `Subclasses.Spellwarden.Description` }}" version="1"/>
+          <attribute id="DisplayName" type="TranslatedString" handle="{{ handle `Subclasses.Spellwarden.Name` }}" version="1"/>
+          <attribute id="ExactMatch" type="FixedString" value="Spellwarden"/>
+          <attribute id="ProgressionTableId" type="guid" value="{{ uuid `Subclasses` `Spellwarden` `ProgressionTable` }}"/>
+          <attribute id="UUID" type="guid" value="{{ uuid `Subclasses` `Spellwarden` `ProgressionDescription` }}"/>
+        </node>
+
+      </children>
+    </node>
+  </region>
+</save>

@@ -1,0 +1,206 @@
+{{- $sc := $.Spellcrafter -}}
+{{- $g := $sc.Deliveries.Glyph -}}
+{{- /* The glyph casts the explosion, so snapshot the caster's dice, Power, and effect on placement. */}}
+{{- $snapshot := list }}
+{{- range $i, $band := $sc.DiceLevels }}
+  {{- $levelCheck := list }}
+  {{- if gt (int $band.Level) 1 }}
+    {{- $levelCheck = append $levelCheck (printf "ClassLevelHigherOrEqualThan(%d,'Spellcrafter',context.Source)" (int $band.Level)) }}
+  {{- end }}
+  {{- if lt (add $i 1) (len $sc.DiceLevels) }}
+    {{- $nextBand := index $sc.DiceLevels (add $i 1) }}
+    {{- $levelCheck = append $levelCheck (printf "not ClassLevelHigherOrEqualThan(%d,'Spellcrafter',context.Source)" (int $nextBand.Level)) }}
+  {{- end }}
+  {{- $snapshot = append $snapshot (dict
+    "Id" (print "SPELLCRAFTER_GLYPH_DICE_" (add $i 1))
+    "Cond" (join " and " $levelCheck | default "true")
+    "Stack" "SPELLCRAFTER_GLYPH_DICE"
+  ) }}
+{{- end }}
+
+{{- $snapshot = append $snapshot (dict "Id" "SPELLCRAFTER_GLYPH_POWER_0" "Cond" "not SpellcrafterPowered()" "Stack" "SPELLCRAFTER_GLYPH_POWER") }}
+{{- range $i, $_ := $sc.Power }}
+  {{- $tier := add $i 1 }}
+  {{- $snapshot = append $snapshot (dict
+    "Id" (print "SPELLCRAFTER_GLYPH_POWER_" $tier)
+    "Cond" (printf "HasStatus('SPELLCRAFTER_POWER_%d',context.Source)" $tier)
+    "Stack" "SPELLCRAFTER_GLYPH_POWER"
+  ) }}
+{{- end }}
+
+{{- $effects := list }}
+{{- $snapshot = append $snapshot (dict "Id" "SPELLCRAFTER_GLYPH_EFFECT_NONE" "Cond" "not SpellcrafterGlyphEffectActive()" "Stack" "SPELLCRAFTER_GLYPH_EFFECT") }}
+{{- range $sc.Effects }}
+  {{- if include "SpellcrafterGlyphEffect" . }}
+    {{- $effects = append $effects . }}
+    {{- $snapshot = append $snapshot (dict
+      "Id" (print "SPELLCRAFTER_GLYPH_EFFECT_" (upper .Name))
+      "Cond" (printf "HasStatus('SPELLCRAFTER_EFFECT_%s',context.Source)" (upper .Name))
+      "Stack" "SPELLCRAFTER_GLYPH_EFFECT"
+    ) }}
+  {{- end }}
+{{- end }}
+
+{{- /* Split the functors across short-lived statuses to stay within the Toolkit's stats field size. */}}
+{{- $bake := list }}
+{{- range $snapshot }}
+  {{- $bake = append $bake (printf "IF(%s):ApplyStatus(%s,100,-1)" .Cond .Id) }}
+{{- end }}
+{{- $bakeChunks := (include "SpellcrafterFunctorChunks" $bake | fromJson).Chunks }}
+{{- $placeGlyph := list }}
+{{- range $i, $_ := $bakeChunks }}
+  {{- $placeGlyph = append $placeGlyph (printf "ApplyStatus(SELF,SPELLCRAFTER_GLYPH_BAKE_%d,100,0)" (add $i 1)) }}
+{{- end }}
+
+{{- $hitLines := list }}
+{{- range $effects }}
+  {{- $conditions := list (printf "SpellcrafterGlyphEffect('%s')" (upper .Name)) }}
+  {{- with .Condition }}
+    {{- $conditions = append $conditions (print "(" . ")") }}
+  {{- end }}
+  {{- $hitLines = append $hitLines (include "SpellcrafterApplyStatuses" (dict
+    "Prefix" (printf "IF(%s):" (join " and " $conditions))
+    "Statuses" (concat (.ExtraStatuses | default list) (list .Status))
+    "Duration" (.Duration | default $sc.EffectDuration)
+  )) }}
+{{- end }}
+{{- $hitChunks := (include "SpellcrafterFunctorChunks" $hitLines | fromJson).Chunks }}
+{{- $applyEffects := list }}
+{{- range $i, $_ := $hitChunks }}
+  {{- $applyEffects = append $applyEffects (printf "IF(not SpellcrafterGlyphHas('SPELLCRAFTER_GLYPH_EFFECT_NONE')):ApplyStatus(SPELLCRAFTER_GLYPH_HIT_%d,100,0)" (add $i 1)) }}
+{{- end }}
+
+new entry "{{ $g.Spell }}"
+type "SpellData"
+data "SpellType" "Target"
+data "Level" "0"
+data "SpellSchool" "Abjuration"
+data "ContainerSpells" ""
+data "TargetRadius" "{{ $g.TargetRadius }}"
+data "AreaRadius" "{{ $g.AreaRadius }}"
+data "Icon" "{{ $g.Icon }}"
+data "DisplayName" "{{ handle "Deliveries.Glyph.Name" }};1"
+data "Description" "{{ handle "Deliveries.Glyph.Description" }};1"
+data "DescriptionParams" "Distance({{ $g.AreaRadius }})"
+data "PreviewCursor" "Cast"
+data "CastTextEvent" "Cast"
+data "UseCosts" "ActionPoint:1"
+data "RequirementConditions" "not SpellcrafterGlyphBlocked()"
+data "SpellAnimation" "{{ $g.SpellAnimation }}"
+data "VerbalIntent" "Damage"
+data "SpellFlags" "HasVerbalComponent;HasSomaticComponent;IsSpell;IsLinkedSpellContainer;CannotTargetItems"
+{{- range $snapshot }}
+
+new entry "{{ .Id }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "{{ .Stack }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "StatusGroups" "SG_RemoveOnRespec"
+{{- end }}
+{{- range $i, $functors := $bakeChunks }}
+
+new entry "SPELLCRAFTER_GLYPH_BAKE_{{ add $i 1 }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_GLYPH_BAKE_{{ add $i 1 }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnRemoveFunctors" "{{ $functors }}"
+{{- end }}
+{{- range $i, $functors := $hitChunks }}
+
+new entry "SPELLCRAFTER_GLYPH_HIT_{{ add $i 1 }}"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_GLYPH_HIT_{{ add $i 1 }}"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+data "OnRemoveFunctors" "{{ $functors }}"
+{{- end }}
+{{ range $e := $sc.Bases }}{{ if include "SpellcrafterDeliveryAllowed" (list $e "Glyph") }}
+{{- $name := $e.Name }}
+{{- $variant := $g.Default }}
+{{- if hasKey $g.Variants $name }}
+  {{- $variant = $name }}
+{{- else if $e.NoDamage }}
+  {{- $variant = $g.NoDamageDefault }}
+{{- end }}
+
+{{- $hit := list }}
+{{- $half := list }}
+{{- if not $e.NoDamage }}
+  {{- range $di, $band := $sc.DiceLevels }}
+    {{- range $pi, $power := prepend $sc.Power dict }}
+      {{- $dice := $band.Dice }}
+      {{- with $power.Dice }}
+        {{- $baseDice := splitList "d" $band.Dice }}
+        {{- $powerDice := splitList "d" . }}
+        {{- $sides := index $baseDice 1 }}
+        {{- if eq $sides (index $powerDice 1) }}
+          {{- $dice = printf "%dd%s" (add (index $baseDice 0) (index $powerDice 0)) $sides }}
+        {{- else }}
+          {{- $dice = printf "%s+%s" $band.Dice . }}
+        {{- end }}
+      {{- end }}
+      {{- $condition := printf "IF(SpellcrafterGlyphDamage(%d,%d)):" (add $di 1) $pi }}
+      {{- $halfDice := ternary (printf "(%s)" $dice) $dice (contains "+" $dice) }}
+      {{- $hit = append $hit (printf "%sDealDamage(%s,%s,Magical)" $condition $dice $name) }}
+      {{- $half = append $half (printf "%sDealDamage(%s/2,%s,Magical)" $condition $halfDice $name) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+new entry "{{ $g.Spell }}_{{ $name }}"
+type "SpellData"
+data "SpellType" "Target"
+using "Target_GlyphOfWarding_{{ $variant }}"
+data "SpellContainerID" "{{ $g.Spell }}"
+data "Level" "0"
+data "TargetRadius" "{{ $g.TargetRadius }}"
+data "AreaRadius" "{{ $g.AreaRadius }}"
+data "SpellProperties" "{{ range $placeGlyph }}{{ . }};{{ end }}GROUND:Summon({{ uuid "Deliveries.Glyph.Templates" $name }},UntilLongRest,Projectile_AiHelper_Summon_Weak,,{{ $g.StackId }},EXPLOSIVE_RUNES,,,,,true)"
+data "Icon" "{{ include "SpellcrafterSpellIcon" (list "Glyph" $e) }}"
+data "DisplayName" "{{ handle "Deliveries.Glyph.Name" }};1"
+data "Description" "{{ handle "Deliveries.Glyph.Description" }};1"
+data "DescriptionParams" "Distance({{ $g.AreaRadius }})"
+data "TooltipDamageList" ""
+data "TooltipStatusApply" ""
+data "TooltipUpcastDescription" ""
+data "TooltipUpcastDescriptionParams" ""
+data "TooltipPermanentWarnings" ""
+data "TooltipAttackSave" "{{ $e.Save }}"
+data "TooltipOnSave" "{{ if not $e.NoDamage }}f762efbb-f8f1-493e-b248-2de1567b4bd2{{ end }}"
+data "UseCosts" "ActionPoint:1;{{ include "ManaCost" (add (int $g.Mana) (int ($e.Mana | default 0))) }}"
+data "RequirementConditions" "not SpellcrafterGlyphBlocked(){{ if $e.NoDamage }} and SpellcrafterGlyphEffectActive(){{ end }}"
+{{- if $e.NoDamage }}
+data "VerbalIntent" "Control"
+data "DamageType" ""
+{{- else }}
+data "VerbalIntent" "Damage"
+data "DamageType" "{{ $name }}"
+{{- end }}
+
+new entry "Projectile_SpellcrafterGlyph_{{ $name }}_Trap"
+type "SpellData"
+data "SpellType" "Projectile"
+using "Projectile_GlyphOfWarding_{{ $variant }}_Trap"
+data "Level" "0"
+data "DisplayName" "{{ handle "Deliveries.Glyph.Name" }};1"
+data "Description" "{{ handle "Deliveries.Glyph.Description" }};1"
+data "DescriptionParams" ""
+data "SpellProperties" ""
+data "SpellRoll" "not SavingThrow(Ability.{{ $e.Save }}, CalculateSpellDC(context.PreferredCastingAbility, GetSummoner(context.Source)))"
+data "SpellSuccess" "{{ join ";" (concat $hit $applyEffects) }}"
+data "SpellFail" "{{ join ";" $half }}"
+data "TooltipDamageList" ""
+data "TooltipStatusApply" ""
+data "TooltipAttackSave" "{{ $e.Save }}"
+data "TooltipOnSave" "{{ if not $e.NoDamage }}f762efbb-f8f1-493e-b248-2de1567b4bd2{{ end }}"
+data "VerbalIntent" "{{ ternary "Control" "Damage" (not (not $e.NoDamage)) }}"
+data "DamageType" "{{ if not $e.NoDamage }}{{ $name }}{{ end }}"
+{{ end }}{{ end }}

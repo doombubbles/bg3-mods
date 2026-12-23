@@ -1,0 +1,24 @@
+{{- $sc := $.Spellcrafter -}}
+
+// Prototype toggle, available to grant for testing.
+new entry "SpellcrafterQuickened"
+type "PassiveData"
+data "DisplayName" "{{ handle "Quickened.ToggleName" }};0"
+data "Description" "{{ handle "Quickened.ToggleDescription" }};0"
+data "DescriptionParams" "{{ $sc.QuickenedMana }}"
+data "Icon" "Skill_Sorcerer_Passive_Metamagic_QuickenedSpell"
+data "Properties" "IsToggled;ToggledDefaultAddToHotbar{{ if $sc.TemporaryToggles }};Temporary{{ end }}"
+data "TooltipUseCosts" "Mana:{{ $sc.QuickenedMana }}"
+data "ToggleOnFunctors" "ApplyStatus(SELF,SPELLCRAFTER_QUICKENED,100,-1)"
+data "ToggleOffFunctors" "RemoveStatus(SELF,SPELLCRAFTER_QUICKENED)"
+
+new entry "SPELLCRAFTER_QUICKENED"
+type "StatusData"
+data "StatusType" "BOOST"
+data "DisplayName" ""
+data "Description" ""
+data "StackId" "SPELLCRAFTER_QUICKENED"
+data "Boosts" "UnlockSpellVariant(SpellcrafterSpellCheck(),ModifyUseCosts(Replace,BonusActionPoint,1,0,ActionPoint),{{ include "ModifyManaCost" $sc.QuickenedMana }},ModifyTooltipDescription())"
+data "StatusPropertyFlags" "{{ include "SpellcrafterStatusFlags" "IgnoreResting;DisableOverhead;DisableCombatlog;DisablePortraitIndicator" }}"
+{{- include "SpellcrafterVariantRefresh" "SPELLCRAFTER_QUICKENED" }}
+data "StatusGroups" "SG_RemoveOnRespec"

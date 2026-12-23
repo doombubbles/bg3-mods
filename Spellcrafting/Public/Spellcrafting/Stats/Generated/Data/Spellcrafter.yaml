@@ -1,0 +1,949 @@
+ManaPerLevel: 5
+MaxManaPerSpellPerLevel: 1
+LimitManaPerTurn: false
+StartingEffects: 2
+EffectsPerLevel: 1
+
+DisplayMaxManaPerSpell: true
+StrikePowerCap: false
+TemporaryToggles: false
+DebugStatuses: false
+SplitEffectGroups: false
+SpellslingerMissRefunds: [1, 2]
+SpellWardMana: 2
+SharedBlessingsManaCaps: [1, 2]
+QuickenedMana: 3
+
+ManaBits: [64, 32, 16, 8, 4, 2, 1]
+
+DiceLevels:
+  - Level: 1
+    Dice: 1d8
+  - Level: 5
+    Dice: 2d8
+  - Level: 10
+    Dice: 3d8
+BaseDice: LevelMapValue(SpellcrafterDice)
+
+Power:
+  - Dice: 1d8
+  - Dice: 2d8
+  - Dice: 3d8
+  - Dice: 4d8
+  - Dice: 5d8
+  - Dice: 6d8
+
+Bases:
+  - Name: Willing
+    Friendly: true
+    NoDamage: true
+    UpcastEffects: true
+    IconPalette: Buff
+    ToggleIcon: Passive_Spellcrafter_Willing
+    Spells:
+      Remote: &neutralRemote
+        PrepareSound: Spell_Prepare_Control_Gen_L1to3_01
+        PrepareLoopSound: Spell_Prepare_Control_Gen_L1to3_01_Loop
+        CastSound: Spell_Cast_Control_Friends_L0
+        TargetSound: Spell_Impact_Control_Friends_L0
+        HitAnimationType: None
+        PrepareEffect: 2fa6b127-6f8a-4150-8be6-6f62b7a85911
+        CastEffect: d2ef6b50-243f-478d-85c6-892086a1477e
+  - Name: Fire
+    Save: Dexterity
+    ToggleIcon: GenericIcon_DamageType_Fire
+    Spells:
+      Bolt:
+        Trajectories: 792ba497-a6ea-46bc-81cb-deb78e4dd9d3
+        PrepareEffect: c88e9cfa-df92-477a-ae75-cbfb932350b4
+        CastEffect: e235ca47-1bf5-4587-9475-cf191b6005f9
+        PrepareSound: Spell_Prepare_Damage_Fire_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Fire_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Fire_FireBolt_L1to3
+        HitAnimationType: MagicalDamage_External
+      Beam:
+        Trajectories: 76dc68a0-5bc5-4ffc-be02-547f690af36b
+        PrepareEffect: c88e9cfa-df92-477a-ae75-cbfb932350b4
+        CastEffect: 4481fb37-77c2-4b70-8675-01638932c01b
+        PrepareSound: Spell_Prepare_Damage_Fire_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Fire_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Fire_ScorchingRay_L0
+        HitAnimationType: MagicalDamage_External
+      Remote:
+        PrepareEffect: c88e9cfa-df92-477a-ae75-cbfb932350b4
+        CastEffect: 488a0639-98c3-4c5f-83d2-3fe055f8e310
+        TargetEffect: f97febdd-7f77-4ca0-9a05-13e8bd5772e0
+        PrepareSound: Spell_Prepare_Damage_Fire_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Fire_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Buff_HellishRebukeTrigger_L1to3
+        HitAnimationType: MagicalDamage_External
+  - Name: Cold
+    Save: Constitution
+    ToggleIcon: GenericIcon_DamageType_Cold
+    Spells:
+      Bolt:
+        Trajectories: 32fab210-8c88-4fe2-a33c-ade6a9c880b7
+        PrepareEffect: cc7c02e9-b4f2-4c4d-bb4a-7526d7bef885
+        CastEffect: 31fdeb9c-f917-4fc5-a0ac-93993a17cab4
+        CastSound: Spell_Cast_Damage_Ice_ChromaticOrbIce_L1to3
+      Beam:
+        Trajectories: 47ac1e9a-3b62-4010-bde9-0dc602edd114
+        PrepareEffect: ee97e6e4-90a1-4181-b7fa-f6fe8b2af2d0
+        CastEffect: f3d3763c-1cbb-4d7a-94da-d9f703b7d67a
+        CastSound: Spell_Cast_Damage_Ice_RayOfFrost_L0
+      Remote:
+        PrepareEffect: ee97e6e4-90a1-4181-b7fa-f6fe8b2af2d0
+        TargetEffect: 7d30207d-4c3f-4f01-8e50-aaff803e1992
+        CastSound: Spell_Cast_Damage_Ice_RayOfFrost_L0
+        TargetSound: Spell_Impact_Damage_Ice_ConeOfCold_L4to5
+  - Name: Lightning
+    Save: Dexterity
+    ToggleIcon: GenericIcon_DamageType_Lightning
+    Spells:
+      Bolt:
+        Trajectories: 7a2eea92-5a51-408d-ac76-c45098c87d93
+        PrepareEffect: a0aead53-5047-4b0f-a31f-ecc89e5599c0
+        CastEffect: fa7b3b8f-3187-45c2-9895-f1ce4c432679
+        CastSound: Spell_Cast_Damage_Lightning_ChromaticOrbLightning_L1to3
+        HitAnimationType: MagicalDamage_Electric
+      Beam:
+        Trajectories: f3e80d36-e158-4e4a-b79b-07e5d794ae32
+        PrepareEffect: 77241e8c-ae8d-4402-92d8-a871ce64d86f
+        CastEffect: 6f4ad0bd-c5ce-4350-9865-c0ef858fd444
+        PrepareSound: Spell_Prepare_Damage_Lightning_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Lightning_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Lightning_WitchBolt_L1to3
+        HitAnimationType: MagicalDamage_Electric
+      Remote:
+        PrepareEffect: 77241e8c-ae8d-4402-92d8-a871ce64d86f
+        CastEffect: 73847931-e8eb-47eb-99c0-0e2d66ccff6e
+        TargetEffect: b36662fc-f694-447d-bedf-f600b8dd277f
+        PrepareSound: Spell_Prepare_Damage_Lightning_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Lightning_Gen_L1to3_Loop
+        CastSound: Spell_Passive_Cast_WrathOfTheStorm_Lightning
+        TargetSound: Spell_Passive_Impact_WrathOfTheStorm_Lightning
+        HitAnimationType: MagicalDamage_Electric
+  - Name: Thunder
+    Save: Constitution
+    ToggleIcon: GenericIcon_DamageType_Thunder
+    Spells:
+      Bolt:
+        Trajectories: c7cd4b0a-2b2e-47ae-a4e8-849ad5d448f8
+        PrepareEffect: db5705a1-824d-42a3-8d09-2352b9cd4af9
+        CastEffect: 2b284468-04a1-4730-a5c0-8ce54afbd937
+        CastSound: Spell_Cast_Damage_Thunder_ChromaticOrbThunder_L1to3
+      Remote:
+        PrepareEffect: db5705a1-824d-42a3-8d09-2352b9cd4af9
+        CastEffect: 14b37124-6550-4671-8602-7f1349dba9f8
+        TargetEffect: e04b2226-50e5-47ec-888e-4008193fb9ea
+        CastSound: Spell_Passive_Cast_WrathOfTheStorm_Thunder
+        TargetSound: Spell_Passive_Impact_WrathOfTheStorm_Thunder
+        HitAnimationType: MagicalDamage_External
+  - Name: Acid
+    Save: Dexterity
+    ToggleIcon: GenericIcon_DamageType_Acid
+    Spells:
+      Bolt:
+        Trajectories: 45e6cc9f-7ec9-4e1b-aa2f-95568173ed40
+        PrepareEffect: 41193b01-e0c2-4945-ba40-7c3464b71bc0
+        CastEffect: 53ceb907-6389-4e52-a459-7536665f7e2b
+        PrepareSound: Spell_Prepare_Damage_Acid_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Acid_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Acid_MelfsAcidArrow_L1to3
+        HitAnimationType: MagicalDamage_External
+      Remote:
+        PrepareEffect: 17173dd6-e330-4769-b6bd-d757689e7f9a
+        TargetEffect: fa3eaf23-5a9a-47a0-bc24-eb03d85d4d7a
+        PrepareSound: Spell_Prepare_Damage_Acid_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Acid_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Acid_ChromaticOrbAcid_L1to3
+        HitAnimationType: MagicalDamage_External
+  - Name: Poison
+    Save: Constitution
+    ToggleIcon: GenericIcon_DamageType_Poison
+    Spells:
+      Bolt:
+        Trajectories: 8c7bb016-4706-45b0-bcf4-5b59011ced12
+        PrepareEffect: 92a96bf8-28c7-4565-8ceb-7cd02978b1ee
+        CastEffect: ecd2a765-5888-42bc-bc88-7bb2303e82b7
+        CastSound: Spell_Cast_Damage_Poison_ChromaticOrbPoison_L1to3
+        HitAnimationType: MagicalDamage_Internal
+      Beam:
+        Trajectories: 781dbc16-4d57-4296-95f5-d07410c8a51b
+        PrepareEffect: 61249cfa-bb68-4fd4-9517-b527fe7dbdce
+        CastEffect: 27d54d30-6c5a-485e-bef8-b7be656ec00c
+        CastSound: Spell_Cast_Damage_Poison_RayOfSickness_L1to3
+        HitAnimationType: MagicalDamage_Internal
+      Remote:
+        PrepareEffect: 61249cfa-bb68-4fd4-9517-b527fe7dbdce
+        TargetEffect: 41c997d7-a298-482c-befb-bdedc4c78d3e
+        CastSound: Spell_Cast_Damage_Poison_RayOfSickness_L1to3
+        HitAnimationType: MagicalDamage_Internal
+  - Name: Radiant
+    Save: Dexterity
+    ToggleIcon: GenericIcon_DamageType_Radiant
+    Spells:
+      Bolt:
+        Trajectories: c63c4527-1bdf-4635-ad59-7d7e2f666fa3
+        PrepareEffect: 51422dfb-bc78-42aa-8c63-67e17535d77e
+        CastEffect: 79a465b8-6054-47f8-92e4-9c340f96dd77
+        PrepareSound: Spell_Prepare_Damage_Radiant_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Radiant_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Radiant_GuidingBolt_L1to3
+        HitAnimationType: MagicalDamage_External
+      Remote:
+        PrepareEffect: be75ea00-f753-4d9e-ab04-4993691d099c
+        CastEffect: 2f784038-2bea-49ba-b7c1-7b128b16b167
+        TargetEffect: 78c8a29a-cd3d-40a2-ba01-41d0ec4ccd74
+        CastSound: Spell_Cast_Damage_Radiant_SacredFlame_L1to3
+        TargetSound: Spell_Impact_Damage_Radiant_SacredFlame_L1to3
+        HitAnimationType: MagicalDamage_External
+  - Name: Necrotic
+    Save: Constitution
+    ToggleIcon: GenericIcon_DamageType_Necrotic
+    Spells:
+      Bolt:
+        Trajectories: d357c5e0-984d-4ed2-a4aa-613fd40e1230
+        PrepareEffect: 6b2a861b-a5d1-466b-bee9-95131e8e73ba
+        CastEffect: c8464eda-530a-4cad-b5c6-8e21f76fcd38
+        PrepareSound: Spell_Prepare_Damage_Necrotic_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Necrotic_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Necrotic_Blight_L1to3
+        HitAnimationType: MagicalDamage_Internal
+      Beam:
+        Trajectories: b698791a-4cd0-4469-b207-1022bca279e1
+        PrepareEffect: 6b2a861b-a5d1-466b-bee9-95131e8e73ba
+        CastEffect: c8464eda-530a-4cad-b5c6-8e21f76fcd38
+        PrepareSound: Spell_Prepare_Damage_Necrotic_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Necrotic_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Necrotic_Blight_L1to3
+        HitAnimationType: MagicalDamage_Internal
+      Remote:
+        PrepareEffect: ec80b3cd-29fd-40d2-a41a-b703db1b6f8e
+        CastEffect: 0d00be21-dd30-4b42-b5a0-afc6271033bc
+        TargetEffect: 475c57b5-0822-4d84-b546-822a70333387
+        PrepareSound: Spell_Prepare_Damage_Necrotic_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Necrotic_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Necrotic_Blight_L1to3
+        TargetSound: Spell_Impact_Damage_Necrotic_Blight_L1to3
+        HitAnimationType: MagicalDamage_Internal
+  - Name: Psychic
+    Save: Intelligence
+    ToggleIcon: GenericIcon_DamageType_Psychic
+    Spells:
+      Bolt:
+        Trajectories: 3350e26c-5db3-4ec0-bd96-83e232441d04
+        PrepareEffect: 752219e2-351d-46ea-9448-3a714b3d3acc
+        CastEffect: bd2fc245-5645-452f-a2cd-d158b751bbe4
+        CastSound: Spell_Cast_Damage_Psychic_DissonantWhispers_L1to3
+        HitAnimationType: MagicalDamage_Psychic
+      Beam:
+        Trajectories: c0cd820b-c32c-4ffa-b4b0-5cde60ecc2ae
+        PrepareEffect: 752219e2-351d-46ea-9448-3a714b3d3acc
+        CastEffect: bd2fc245-5645-452f-a2cd-d158b751bbe4
+        CastSound: Spell_Cast_Damage_Psychic_DissonantWhispers_L1to3
+        HitAnimationType: MagicalDamage_Psychic
+      Remote:
+        PrepareEffect: 752219e2-351d-46ea-9448-3a714b3d3acc
+        CastEffect: bd2fc245-5645-452f-a2cd-d158b751bbe4
+        TargetEffect: a0aee53a-d702-4901-9bb3-7cf08e214346
+        CastSound: Spell_Cast_Damage_Psychic_DissonantWhispers_L1to3
+        TargetSound: Spell_Impact_Damage_Psychic_DissonantWhispers_L1to3
+        HitAnimationType: MagicalDamage_Psychic
+  - Name: Force
+    Save: Strength
+    ToggleIcon: GenericIcon_DamageType_Force
+    Spells:
+      Bolt:
+        Trajectories: 348013df-7958-4ca9-ac9f-80337e054bee
+        PrepareEffect: f9785481-e126-4499-b00e-f36fa02cd196
+        CastEffect: 655f8b6b-f392-4c5d-8d74-d2a9df5f8f9d
+        PrepareSound: Spell_Prepare_Damage_Force_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Force_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Force_MagicMissile_L1to3
+        HitAnimationType: MagicalDamage_External
+      Beam:
+        Trajectories: 3eaf2c46-46a9-4b52-8e05-fae7dc4e548b
+        PrepareEffect: cb1c210a-6674-4184-a61c-fcc172b3667e
+        CastEffect: 8c57a806-472f-4d78-8226-0bba510103bd
+        PrepareSound: Spell_Prepare_Damage_Force_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Force_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Force_EldritchBlast_L1to3
+        HitAnimationType: MagicalDamage_External
+      Remote:
+        PrepareEffect: f9785481-e126-4499-b00e-f36fa02cd196
+        CastEffect: 655f8b6b-f392-4c5d-8d74-d2a9df5f8f9d
+        TargetEffect: 0b722789-69c4-41f6-9fdf-aa0a41fca581
+        PrepareSound: Spell_Prepare_Damage_Force_Gen_L1to3
+        PrepareLoopSound: Spell_Prepare_Damage_Force_Gen_L1to3_Loop
+        CastSound: Spell_Cast_Damage_Force_MagicMissile_L1to3
+        TargetSound: Spell_Impact_Tadpole_PsionicPull_L1to3
+        HitAnimationType: MagicalDamage_External
+  - Name: Bludgeoning
+    Save: Dexterity
+    IconPalette: Physical
+    ToggleIcon: GenericIcon_DamageType_Physical
+    Spells:
+      Remote:
+        <<: *neutralRemote
+        HitAnimationType: PhysicalDamage
+  - Name: Piercing
+    Save: Dexterity
+    IconPalette: Physical
+    ToggleIcon: GenericIcon_DamageType_Physical
+    Spells:
+      Remote:
+        <<: *neutralRemote
+        HitAnimationType: PhysicalDamage
+  - Name: Slashing
+    Save: Dexterity
+    IconPalette: Physical
+    ToggleIcon: GenericIcon_DamageType_Physical
+    Spells:
+      Remote:
+        <<: *neutralRemote
+        HitAnimationType: PhysicalDamage
+  - Name: Strength
+    Save: Strength
+    NoDamage: true
+    IconPalette: Control
+    ToggleIcon: Passive_Spellcrafter_Strength
+    Spells:
+      Remote: *neutralRemote
+  - Name: Dexterity
+    Save: Dexterity
+    NoDamage: true
+    IconPalette: Control
+    ToggleIcon: Passive_Spellcrafter_Dexterity
+    Spells:
+      Remote: *neutralRemote
+  - Name: Constitution
+    Save: Constitution
+    NoDamage: true
+    IconPalette: Control
+    ToggleIcon: Passive_Spellcrafter_Constitution
+    Spells:
+      Remote: *neutralRemote
+  - Name: Intelligence
+    Save: Intelligence
+    NoDamage: true
+    Level: 7
+    IconPalette: Control
+    ToggleIcon: Passive_Spellcrafter_Intelligence
+    Spells:
+      Remote: *neutralRemote
+  - Name: Wisdom
+    Save: Wisdom
+    NoDamage: true
+    Level: 5
+    IconPalette: Control
+    ToggleIcon: Passive_Spellcrafter_Wisdom
+    Spells:
+      Remote: *neutralRemote
+  - Name: Charisma
+    Save: Charisma
+    NoDamage: true
+    Level: 9
+    IconPalette: Control
+    ToggleIcon: Passive_Spellcrafter_Charisma
+    Spells:
+      Remote: *neutralRemote
+  - Name: Healing
+    Friendly: true
+    Heal: true
+    Dice: 1d8
+    Mana: 1
+    ToggleIcon: Spell_Evocation_CureWounds
+    Spells:
+      Remote:
+        CastSound: Spell_Cast_Healing_CureWounds_L1to3
+        TargetSound: Spell_Impact_Healing_CureWounds_L1to3
+        HitAnimationType: MagicalNonDamage
+        PrepareEffect: 96a51ac8-2e7e-4718-bb62-dcfd18964a02
+        CastEffect: ce5a1256-d5c8-45b5-98fc-ee9a16e3673c
+        TargetEffect: d16a93f4-ddb5-4175-9b3f-22eced19ff02
+
+Deliveries:
+  Bolt:
+    Passive: BoltAndBeam
+    PassiveIcon: true
+    Spell: Projectile_SpellcrafterBolt
+    TargetRadius: 18
+    Icon: Action_Spellcrafter_Bolt_Utility
+    Animation: "3ff87abf-1ea1-4c32-aadf-c822d74c7dc0,,;,,;38cdb41c-2eec-4e03-bb31-83cff0346c35,,;85414f5f-b448-4dda-9370-1b6c4b38b561,,;d8925ce4-d6d9-400c-92f5-ad772ef7f178,,;,,;eadedcce-d01b-4fbb-a1ae-d218f13aa5d6,,;,,;,,"
+  Beam:
+    Passive: BoltAndBeam
+    Spell: Projectile_SpellcrafterBeam
+    TargetRadius: 18
+    Icon: Action_Spellcrafter_Beam_Utility
+    Animation: "3ff87abf-1ea1-4c32-aadf-c822d74c7dc0,,;,,;cd5e5d4a-38e1-4d4d-b346-3fbc1e4c3c90,,;141f48d9-9615-496a-8737-9240f0dba60d,,;d8925ce4-d6d9-400c-92f5-ad772ef7f178,,;,,;eadedcce-d01b-4fbb-a1ae-d218f13aa5d6,,;,,;,,"
+  Remote:
+    Spell: Target_SpellcrafterRemote
+    TargetRadius: 18
+    Icon: Action_Spellcrafter_Remote_Utility
+    Sizes:
+      - Id: 1
+        Mana: 0
+        Targets: 1
+      - Id: 2
+        Mana: 1
+        Targets: 2
+      - Id: 3
+        Mana: 2
+        Targets: 3
+  Self:
+    Spell: Shout_SpellcrafterSelf
+    Icon: Action_Spellcrafter_Self_Utility
+    FriendlyOnly: true
+    CastSound: "Action_Cast_SecondWind"
+    TargetSound: "Action_Impact_SecondWind"
+    SpellAnimation: "9122eb08-93f1-4010-a275-f5ae3ec7c76e,,;,,;9fb11cca-02d4-4d2f-955f-2826c0553b17,,;5103d398-d8de-4aa4-9633-db2e1b7f6254,,;5301d674-b7da-47b6-b4cf-2802ba33a9e9,,;,,;86b3cf93-21fb-4a3d-bed9-97d0a567d084,,;,,;,,"
+    SpellStyleGroup: "Class"
+    PrepareEffect: "bd833cb2-2d28-4533-bfdf-67e4f77dd10f"
+    CastEffect: "bc392fbd-4ca6-4066-954b-169eb0b963e0"
+  Strike:
+    Spell: Target_SpellcrafterStrike
+    Icon: Action_Spellcrafter_Strike_Utility
+    Hostile: true
+    Mana: 1
+    RefundOnMiss: true
+    Dice: 1d8
+    MaxDice: 5
+    SpellbladeRefunds: [1, 2]
+    SpellbladeRefundOn: Hit
+    Animation: "5dbfc67e-a1f4-4a91-b398-4df1ad989c49,,;6f957f78-322e-465f-b314-27299a98add7,,;63c0501c-14aa-467c-8980-45ed023ab15d,,;e6af1757-da0b-4640-8ce5-ea559816d2b0,,;08e862c4-75d3-489d-bdb2-b2f95031373e,,;3ed0eebd-86d0-4902-bcea-e0b039e9ad1f,,;0b07883a-08b8-43b6-ac18-84dc9e84ff50,,;,,;,,"
+  Shoot:
+    Spell: Projectile_SpellcrafterShoot
+    Icon: Action_Spellcrafter_Shoot_Utility
+    Hostile: true
+    Ranged: true
+    Mana: 1
+    RefundEffectOnMiss: true
+    SpellbladeRefundOn: Miss
+    Dice: 1d8
+    MaxDice: 5
+    Animation: "73afb4e5-8cfe-4479-95cf-16889597fee3,,;7e67bfd0-2fc2-4d10-bed5-cfda9e660de5,,;eb054308-7fce-4b85-bf4c-7a0031fda7ac,,;0b0dc35b-4953-45c0-a9eb-8d3fef5e798a,,;6ec808e1-e128-44ef-9361-a713bf86de8f,,;b2e9c771-3497-444c-b360-23b4441985a1,,;f920a0a6-f257-4ce4-8d17-2dcaa7bb7bbb,,;,,;,,"
+    Trajectories:
+      Default: 4a843990-17fe-42b3-a5d5-1fd0f4e01d0b
+      Radiant: 8646984b-91d6-47b8-afd5-0a3eebe3d447
+      Cold: 8e198b86-857f-431b-9c83-d22b4bd5cc80
+      Fire: 883a8131-e7bc-47d9-91ba-37c41934519b
+      Lightning: 491e0a36-d709-4825-a081-c6b7cbaa4775
+      Thunder: 51c34a4d-0a1b-43c0-84f2-c20df649f081
+      Poison: 8b7ee574-0a63-486d-ac01-5ddb4c765d28
+      Acid: 1cee65a9-20fa-4b5f-9e38-c31035bdec76,142ec2e2-0288-509e-0dde-93e7a53c79f9,c8ebf2a3-074b-e643-c017-c5c1be4f8092
+      Necrotic: 0ec803e3-b962-4e96-bfcf-d2221fdddba3,d35f5172-26c5-d00c-b3aa-80625773099c,26908cea-3340-e0bb-88c1-1e473dcab618
+  Touch:
+    Spell: Target_SpellcrafterTouch
+    Icon: Action_Spellcrafter_Touch_Utility
+    Hostile: true
+    RefundOnMiss: true
+    Animation: "3ff87abf-1ea1-4c32-aadf-c822d74c7dc0,,;,,;c17a3562-3758-4c4a-96e8-790cebed1df4,,;a8012b19-b279-45ec-89b0-86a1b73ad584,,;d8925ce4-d6d9-400c-92f5-ad772ef7f178,,;,,;eadedcce-d01b-4fbb-a1ae-d218f13aa5d6,,;,,;,,"
+  # Distances are whole meters, since the fields are ConstantInt.
+  Cone:
+    Spell: Zone_SpellcrafterCone
+    Icon: Action_Spellcrafter_Cone_Utility
+    VisualsFrom: Remote
+    SpellType: Zone
+    SpellAnimation: "3ff87abf-1ea1-4c32-aadf-c822d74c7dc0,,;,,;5e7e63e1-0e69-46e7-ade7-fe3dadcc9184,,;e9ad50df-e7f1-43a0-b782-4c08f92b0f5a,,;d8925ce4-d6d9-400c-92f5-ad772ef7f178,,;,,;eadedcce-d01b-4fbb-a1ae-d218f13aa5d6,,;,,;,,"
+    Shape: Cone
+    Angle: 60
+    Sizes:
+      - Id: 1
+        Mana: 2
+        Range: 5
+      - Id: 2
+        Mana: 3
+        Range: 7
+      - Id: 3
+        Mana: 4
+        Range: 9
+  Line:
+    Spell: Zone_SpellcrafterLine
+    Icon: Action_Spellcrafter_Line_Utility
+    VisualsFrom: Remote
+    SpellType: Zone
+    SpellAnimation: "3ff87abf-1ea1-4c32-aadf-c822d74c7dc0,,;,,;cd5e5d4a-38e1-4d4d-b346-3fbc1e4c3c90,,;141f48d9-9615-496a-8737-9240f0dba60d,,;d8925ce4-d6d9-400c-92f5-ad772ef7f178,,;,,;eadedcce-d01b-4fbb-a1ae-d218f13aa5d6,,;,,;,,"
+    Shape: Square
+    FrontOffset: -2
+    Base: 2
+    Sizes:
+      - Id: 1
+        Mana: 2
+        Range: 9
+      - Id: 2
+        Mana: 3
+        Range: 15
+      - Id: 3
+        Mana: 4
+        Range: 21
+  Sphere:
+    Spell: Target_SpellcrafterSphere
+    TargetRadius: 18
+    Icon: Action_Spellcrafter_Sphere_Utility
+    VisualsFrom: Remote
+    SpellType: Target
+    SpellAnimation: "3ff87abf-1ea1-4c32-aadf-c822d74c7dc0,,;,,;39daf365-ec06-49a8-81f3-9032640699d7,,;5c400e93-0266-499c-a2e1-75d53358460f,,;d8925ce4-d6d9-400c-92f5-ad772ef7f178,,;,,;eadedcce-d01b-4fbb-a1ae-d218f13aa5d6,,;,,;,,"
+    Sizes:
+      - Id: 1
+        Mana: 2
+        AreaRadius: 2
+      - Id: 2
+        Mana: 3
+        AreaRadius: 4
+      - Id: 3
+        Mana: 4
+        AreaRadius: 6
+  Emanation:
+    Spell: Shout_SpellcrafterEmanation
+    Icon: Action_Spellcrafter_Emanation_Utility
+    VisualsFrom: Remote
+    SpellType: Shout
+    SpellAnimation: "03496c4a-49e0-4132-b585-3e5ecd1ad8e5,,;,,;09ae2f11-f5b4-42f5-ae16-687a5b57d500,,;10caea0e-c949-4d91-8ab7-3b50019dd054,,;a9682ef9-5d9e-4ac0-8144-2c7fe6eb868c,,;,,;32fb4d91-7fde-4b05-9144-ea87b9a4284a,,;,,;,,"
+    Sizes:
+      - Id: 1
+        Mana: 1
+        AreaRadius: 2
+      - Id: 2
+        Mana: 2
+        AreaRadius: 4
+      - Id: 3
+        Mana: 3
+        AreaRadius: 6
+  Glyph:
+    Spell: Target_SpellcrafterGlyph
+    Icon: Action_Spellcrafter_Glyph_Utility
+    Hostile: true
+    Level: 5
+    Mana: 3
+    TargetRadius: 9
+    AreaRadius: 4
+    StackId: SpellcrafterGlyphStack
+    SpellAnimation: "554a18f7-952e-494a-b301-7702a85d4bc9,,;,,;7abe77ed-9c77-4eac-872c-5b8caed070b6,,;cb171bda-f065-4520-b470-e447f678ba1f,,;22dfbbf4-f417-4c84-b39e-2039315961e6,,;,,;5bfbe9f9-4fc3-4f26-b112-43d404db6a89,,;,,;,,"
+    Default: Detonation
+    NoDamageDefault: Sleep
+    Variants:
+      Acid: 8cba7397-8623-4793-81ce-0ca7987dc813
+      Cold: 850f19a5-5548-4d19-a04f-faf618152407
+      Fire: 08f18dbc-f862-48c2-afcc-036f2e82b2a6
+      Lightning: 0ab48ea9-84ed-43e8-8dde-b90797dba3a5
+      Thunder: 2a452d78-853d-4aee-ab9e-0d36d7003f7c
+      Sleep: 181cdccc-80ea-43c7-8ca7-3ba0214f26f3
+      Detonation: 747689bc-762c-4ebc-98cf-7305431a114f
+
+# Statuses tick at the end of the target's turn, so 2 always outlasts the caster's next turn.
+EffectDuration: 2
+
+Focus:
+  Mana: 1
+  EndSpell: Shout_SpellcrafterEndFocus
+  Turns: 10
+  SaveAbility: Constitution
+  DCMin: 10
+  DCDivisor: 2
+
+EffectSurcharge: 1
+
+SubclassNames: [Spellslinger, Spellblade, Spellwarden]
+
+# Omit Subclasses to offer an effect to everyone. Use Subclasses: [Spellblade, Spellwarden]
+# to limit it to those subclasses, or Subclasses: [] to exclude it from all effect choices.
+# SelfOnly effects require Self delivery unless the caster has Warding Spellcraft.
+Effects:
+  - Name: Webbed
+    Mana: 1
+    Level: 3
+    Status: SPELLCRAFTER_WEBBED
+    Target: Enemy
+    ToggleIcon: Spell_Conjuration_Web
+  - Name: Blessed
+    Mana: 0
+    Level: 1
+    Status: BLESS
+    Target: Ally
+    ToggleIcon: Spell_Enchantment_Bless
+  - Name: Silenced
+    Mana: 0
+    Level: 3
+    Status: SILENCED
+    Target: Enemy
+    ToggleIcon: "Spell_Illusion_Silence"
+  - Name: FaerieFire
+    Mana: 0
+    Level: 1
+    Status: FAERIE_FIRE
+    Target: Enemy
+    ToggleIcon: "Spell_Evocation_FaerieFire"
+  - Name: Poisoned
+    Mana: 1
+    Level: 1
+    Status: POISONED
+    FocusDuration: 2
+    Target: Enemy
+    ToggleIcon: "Spell_Evocation_ChromaticOrb_Poison"
+  - Name: Burning
+    Mana: 0
+    Level: 1
+    Status: BURNING
+    FocusDuration: 2
+    Target: Enemy
+    ToggleIcon: "Spell_Evocation_ChromaticOrb_Fire"
+  - Name: Bane
+    Mana: 0
+    Level: 1
+    Status: BANE
+    Target: Enemy
+    ToggleIcon: "Spell_Enchantment_Bane"
+  - Name: Thunderwave
+    Mana: 0
+    Level: 1
+    Functor: Force(4.5)
+    DurationParam: Distance(4.5)
+    Target: Enemy
+    ToggleIcon: "Spell_Evocation_Thunderwave"
+  - Name: ChillTouch
+    Mana: 0
+    Level: 1
+    Status: CHILL_TOUCH
+    FocusDuration: 1
+    Target: Enemy
+    ApplyEffect: 8502b53e-d2d7-4ec5-aa3b-e85f3be86991
+    ToggleIcon: Spell_Necromancy_ChillTouch
+  - Name: ShockingGrasp
+    Mana: 0
+    Level: 1
+    Status: SHOCKING_GRASP
+    FocusDuration: 1
+    Target: Enemy
+    ToggleIcon: Spell_Evocation_ShockingGrasp
+  - Name: Wet
+    Mana: 0
+    Level: 1
+    Status: WET
+    FocusDuration: 3
+    Target: Enemy
+    ToggleIcon: Spell_Transmutation_CreateWater
+  - Name: Frightened
+    Mana: 1
+    Level: 1
+    Status: FRIGHTENED
+    FocusDuration: 2
+    Target: Enemy
+    ApplyEffect: 7217d9c4-6a37-461e-856c-a936aefa313e
+    ToggleIcon: Spell_Enchantment_DissonantWhispers
+  - Name: Prone
+    Mana: 1
+    Level: 1
+    Status: PRONE
+    FocusDuration: 2
+    Target: Enemy
+    ToggleIcon: Spell_Evocation_ThunderousSmite
+  - Name: ShieldOfFaith
+    Mana: 2
+    Level: 1
+    Status: SHIELD_OF_FAITH
+    Duration: 10
+    FocusDuration: -1
+    Target: Ally
+    ToggleIcon: Spell_Abjuration_ShieldOfFaith
+  - Name: BladeWard
+    Mana: 0
+    Level: 1
+    Status: BLADE_WARD
+    FocusDuration: 2
+    Target: Ally
+    SelfOnly: true
+    ToggleIcon: Spell_Abjuration_BladeWard
+  # Disabled for now.
+  # - Name: Longstrider
+  #   Mana: 0
+  #   Level: 1
+  #   Status: LONGSTRIDER
+  #   Duration: -1
+  #   Target: Ally
+  #   ToggleIcon: Spell_Transmutation_Longstrider
+  - Name: Sanctuary
+    Mana: 2
+    Level: 1
+    Subclasses: [Spellwarden]
+    Status: SANCTUARY
+    Target: Ally
+    Condition: "not HasStatus('SANCTUARY_BLOCK')"
+    ToggleIcon: Spell_Abjuration_Sanctuary
+  - Name: DivineFavor
+    Mana: 2
+    Level: 1
+    Subclasses: [Spellblade, Spellwarden]
+    Status: DIVINE_FAVOR
+    FocusDuration: 3
+    Target: Ally
+    SelfOnly: true
+    ToggleIcon: Spell_Evocation_DivineFavor
+  - Name: ProtectionFromEvilAndGood
+    Mana: 2
+    Level: 1
+    Status: PROTECTION_FROM_EVIL_AND_GOOD
+    Duration: 10
+    FocusDuration: -1
+    Target: Ally
+    ToggleIcon: Spell_Abjuration_ProtectionFromEvilAndGood
+  - Name: CalmEmotions
+    Mana: 1
+    Level: 3
+    Status: CALM_EMOTIONS
+    Target: Ally
+    ApplyEffect: 7217d9c4-6a37-461e-856c-a936aefa313e
+    ToggleIcon: Spell_Enchantment_CalmEmotions
+  - Name: Blinded
+    Mana: 3
+    Level: 3
+    Status: BLINDNESS
+    Target: Enemy
+    ToggleIcon: Spell_Necromancy_Blindness
+  - Name: HideousLaughter
+    Mana: 2
+    Level: 3
+    Status: HIDEOUS_LAUGHTER
+    Target: Enemy
+    Condition: IntelligenceGreaterThan(4)
+    ToggleIcon: "Spell_Enchantment_Tasha'sHideousLaughter"
+  - Name: Heroism
+    Mana: 2
+    Level: 3
+    Status: HEROISM
+    Target: Ally
+    ToggleIcon: "Spell_Enchantment_Heroism"
+  - Name: Blur
+    Mana: 3
+    Level: 3
+    Status: BLUR
+    Target: Ally
+    SelfOnly: true
+    ToggleIcon: "Spell_Illusion_Blur"
+  - Name: Enlarge
+    Mana: 3
+    Level: 3
+    Status: ENLARGE
+    Target: Ally
+    ToggleIcon: "Spell_Transmutation_Enlarge"
+  - Name: Reduce
+    Mana: 3
+    Level: 3
+    Status: REDUCE
+    Target: Enemy
+    ToggleIcon: "Spell_Transmutation_Reduce"
+  - Name: CrownOfMadness
+    Mana: 3
+    Level: 3
+    Status: CROWN_OF_MADNESS
+    FocusDuration: 3
+    Target: Enemy
+    Condition: Tagged('HUMANOID') and not Tagged('UNDEAD')
+    ToggleIcon: "Spell_Enchantment_CrownOfMadness"
+  - Name: HoldPerson
+    Mana: 3
+    Level: 3
+    Status: HOLD_PERSON
+    Target: Enemy
+    Condition: Tagged('HUMANOID') and not Tagged('UNDEAD')
+    ApplyEffect: 7217d9c4-6a37-461e-856c-a936aefa313e
+    ToggleIcon: Spell_Enchantment_HoldPerson
+  - Name: AcidArrow
+    Mana: 2
+    Level: 3
+    Status: ACID_ARROW
+    FocusDuration: 1
+    Target: Enemy
+    ApplyEffect: 7217d9c4-6a37-461e-856c-a936aefa313e
+    ToggleIcon: Spell_Evocation_MelfsAcidArrow
+  - Name: RayOfEnfeeblement
+    Mana: 3
+    Level: 3
+    Status: RAY_OF_ENFEEBLEMENT
+    Target: Enemy
+    ToggleIcon: Spell_Necromancy_RayOfInfeeblement
+  - Name: Slow
+    Mana: 2
+    Level: 5
+    Subclasses: [Spellslinger]
+    Status: SLOW
+    Target: Enemy
+    ToggleIcon: Spell_Transmutation_Slow
+  - Name: FalseLife
+    Mana: 2
+    Level: 3
+    Status: FALSE_LIFE
+    Duration: -1
+    PowerStatuses: [FALSE_LIFE_2, FALSE_LIFE_3, FALSE_LIFE_4, FALSE_LIFE_5, FALSE_LIFE_6]
+    Target: Ally
+    SelfOnly: true
+    ApplyEffect: 89f2d0ac-9295-4657-bfa6-fb6d61adf59c
+    ToggleIcon: Spell_Necromancy_FalseLife
+  - Name: ProtectionFromPoison
+    Mana: 3
+    Level: 3
+    Status: PROTECTION_FROM_POISON
+    Duration: -1
+    Target: Ally
+    ToggleIcon: Spell_Abjuration_ProtectionFromPoison
+  - Name: ArmorOfAgathys
+    Mana: 2
+    Level: 3
+    Status: ARMOR_OF_AGATHYS
+    Duration: -1
+    PowerStatuses: [ARMOR_OF_AGATHYS_2, ARMOR_OF_AGATHYS_3, ARMOR_OF_AGATHYS_4, ARMOR_OF_AGATHYS_5, ARMOR_OF_AGATHYS_6]
+    Target: Ally
+    SelfOnly: true
+    ToggleIcon: Spell_Abjuration_ArmorOfAgathys
+  - Name: Aid
+    Mana: 1
+    Level: 3
+    Status: AID
+    Duration: -1
+    PowerStatuses: [AID_3, AID_4, AID_5, AID_6]
+    Target: Ally
+    ToggleIcon: Spell_Abjuration_Aid
+  - Name: Barkskin
+    Mana: 3
+    Level: 3
+    Status: BARKSKIN
+    Duration: 10
+    FocusDuration: -1
+    Target: Ally
+    ToggleIcon: Spell_Transmutation_Barkskin
+  - Name: Invisibility
+    Mana: 3
+    Level: 3
+    Status: INVISIBILITY
+    Duration: 10
+    FocusDuration: -1
+    Target: Ally
+    ToggleIcon: Spell_Illusion_Invisibility
+  - Name: BeaconOfHope
+    Mana: 2
+    Level: 5
+    Subclasses: [Spellwarden]
+    Status: BEACON_OF_HOPE
+    Target: Ally
+    ToggleIcon: Spell_Abjuration_BeaconOfHope
+  - Name: Feared
+    Mana: 2
+    Level: 5
+    Status: FEARED
+    FocusDuration: 2
+    Target: Enemy
+    ToggleIcon: Spell_Illusion_Fear
+  - Name: Confusion
+    Mana: 3
+    Level: 7
+    Status: CONFUSION
+    FocusDuration: 3
+    Target: Enemy
+    ToggleIcon: Spell_Enchantment_Confusion
+  - Name: Fly
+    Mana: 4
+    Level: 5
+    Status: FLY
+    Target: Ally
+    Condition: "not Tagged('INNATE_FLYER')"
+    ToggleIcon: Spell_Transmutation_Fly
+  - Name: Haste
+    Mana: 4
+    Level: 5
+    Status: HASTE
+    Target: Ally
+    ToggleIcon: Spell_Transmutation_Haste
+  - Name: FreedomOfMovement
+    Mana: 5
+    Level: 7
+    Status: FREEDOM_OF_MOVEMENT
+    Duration: -1
+    Target: Ally
+    ToggleIcon: Spell_Abjuration_FreedomOfMovement
+  - Name: GreaterInvisibility
+    Mana: 5
+    Level: 7
+    Status: GREATER_INVISIBILITY
+    Target: Ally
+    ToggleIcon: Spell_Illusion_GreaterInvisibility
+  - Name: DeathWard
+    Mana: 5
+    Level: 7
+    Subclasses: [Spellwarden]
+    Status: DEATH_WARD
+    Duration: -1
+    Target: Ally
+    ToggleIcon: Spell_Abjuration_DeathWard
+  - Name: HoldMonster
+    Mana: 6
+    Level: 9
+    Status: HOLD_MONSTER
+    Target: Enemy
+    Condition: "not Tagged('UNDEAD')"
+    ToggleIcon: Spell_Enchantment_HoldMonster
+  # Disabled pending a decision on the initial saving throw.
+  # - Name: IrresistibleDance
+  #   Mana: 7
+  #   Level: 11
+  #   Status: IRRESISTIBLE_DANCE
+  #   Target: Enemy
+  #   Condition: "not IsImmuneToStatus('SG_Charmed')"
+  #   ToggleIcon: Spell_OttosIrresistibleDance
+  - Name: Sleeping
+    Mana: 1
+    Level: 1
+    Status: SLEEP
+    FocusDuration: 2
+    Target: Enemy
+    Condition: "not Tagged('UNDEAD')"
+    ToggleIcon: Spell_Enchantment_Sleep
+  - Name: CompelledDuel
+    Mana: 2
+    Level: 1
+    Subclasses: [Spellblade, Spellwarden]
+    Status: COMPELLED_DUEL
+    FocusDuration: 3
+    Target: Enemy
+    NoGlyph: true
+    ToggleIcon: Spell_Enchantment_CompelledDuel
+  - Name: MageArmor
+    Mana: 1
+    Level: 1
+    Status: MAGE_ARMOR
+    Duration: -1
+    Target: Ally
+    Condition: "not WearingArmor()"
+    ToggleIcon: Spell_Abjuration_MageArmor
+  - Name: MirrorImage
+    Mana: 3
+    Level: 3
+    Status: MIRROR_IMAGE_1
+    ExtraStatuses: [MIRROR_IMAGE_3, MIRROR_IMAGE_2]
+    Target: Ally
+    SelfOnly: true
+    ToggleIcon: Spell_Illusion_MirrorImage
+  - Name: Polymorphed
+    Mana: 5
+    Level: 7
+    Status: POLYMORPH_SHEEP
+    FocusDuration: 5
+    Target: Enemy
+    Condition: "not IsImmuneToStatus('SG_Polymorph')"
+    ToggleIcon: Spell_Transmutation_Polymorph
+  - Name: Dominated
+    Mana: 6
+    Level: 9
+    Subclasses: [Spellslinger]
+    Status: DOMINATE_PERSON
+    Target: Enemy
+    NoGlyph: true
+    Condition: Tagged('HUMANOID') and not Tagged('UNDEAD')
+    ToggleIcon: Spell_Enchantment_DominatePerson
+  - Name: HeroesFeast
+    Mana: 5
+    Level: 11
+    Subclasses: [Spellwarden]
+    Status: HEROES_FEAST
+    Duration: -1
+    Target: Ally
+    ToggleIcon: Spell_Conjuration_HeroesFeast
