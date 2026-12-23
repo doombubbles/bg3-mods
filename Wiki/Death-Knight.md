@@ -30,11 +30,10 @@ The Death Knight subclasses are:
 <table>
   <tbody>
     <tr>
-      <th colspan="42"><div align="center">Death Knight Class Progression</div></th>
+      <th colspan="7"><div align="center">Death Knight Class Progression</div></th>
     </tr>
     <tr>
       <th><div align="center">Level</div></th>
-      <th><div align="center">Proficiency<br/>Bonus</div></th>
       <th><div align="center">Features</div></th>
       <th><div align="center">Spells<br/>Known</div></th>
       <th><div align="center">1st<br/>Rune</div></th>
@@ -44,7 +43,6 @@ The Death Knight subclasses are:
     </tr>
     <tr>
       <td>[[1st | #level-1]]</td>
-      <td rowspan="4"><div align="center">+2</div></td>
       <td>
         [[Rune Casting | #rune-casting]],
         [[Lichborne | #level-1]]
@@ -90,7 +88,6 @@ The Death Knight subclasses are:
     </tr>
     <tr>
       <td>[[5th | #level-5]]</td>
-      <td rowspan="4"><div align="center">+3</div></td>
       <td>
         [[Extra Attack]]
       </td>
@@ -132,7 +129,6 @@ The Death Knight subclasses are:
     </tr>
     <tr>
       <td>[[9th | #level-9]]</td>
-      <td rowspan="4"><div align="center">+4</div></td>
       <td>
         [[Will of the Necropolis | #will-of-the-necropolis]]
       </td>
@@ -174,8 +170,6 @@ The Death Knight subclasses are:
     </tr>
   </tbody>
 </table>
-
-**Note**: ?[[Proficiency bonus]] is based on ?[[character level]], not class level. It's included in the table for convenience.
 
 ## Class Information
 

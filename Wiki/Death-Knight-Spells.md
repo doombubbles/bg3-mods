@@ -330,7 +330,7 @@
 - Cast ?[[Hunger of Hadar]] as a 3rd level "spell"
 
 
-![[images/ControllerIcons/skills_png/Spell_Conjuration_SpiritGuardians_Necrotic.png]]
+![[images/Tooltips/Icons/Spell_Conjuration_SpiritGuardians_Necrotic.png]]
 
 #### Unholy Aura
 - Costs 1 [[Action]], 3 [[Unholy Runes]]
