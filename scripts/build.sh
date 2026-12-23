@@ -57,35 +57,39 @@ fi
 # Copy to Toolkit
 
 rm -rf "$BG3_DATA/Generated/$MODNAME"
-if [ -d "./output/$MODNAME/Generated" ]; then
+rm -rf "$BG3_DATA/Generated/Public/$MODNAME"
+if [ -d "./output/$MODNAME/Generated/Public/$MODNAME" ]; then
+  mkdir -p "$BG3_DATA/Generated/Public/$MODNAME"
+  cp -rl "./output/$MODNAME/Generated/Public/$MODNAME/." "$BG3_DATA/Generated/Public/$MODNAME"
+elif [ -d "./output/$MODNAME/Generated" ]; then
   mkdir -p "$BG3_DATA/Generated/$MODNAME"
-  cp -r "./output/$MODNAME/Generated/." "$BG3_DATA/Generated/$MODNAME"
+  cp -rl "./output/$MODNAME/Generated/." "$BG3_DATA/Generated/$MODNAME"
 fi
 
 rm -rf "$BG3_DATA/Mods/$MODNAME"
 mkdir -p "$BG3_DATA/Mods/$MODNAME"
-cp -r "./output/$MODNAME/Mods/$MODNAME/." "$BG3_DATA/Mods/$MODNAME"
+cp -rl "./output/$MODNAME/Mods/$MODNAME/." "$BG3_DATA/Mods/$MODNAME"
 if [ -d "./output/$MODNAME/Localization" ]; then
-  cp -r "./output/$MODNAME/Localization" "$BG3_DATA/Mods/$MODNAME"
+  cp -rl "./output/$MODNAME/Localization" "$BG3_DATA/Mods/$MODNAME"
 fi
 if [ -d "./output/$MODNAME/Scripts" ]; then
-  cp -r "./output/$MODNAME/Scripts" "$BG3_DATA/Mods/$MODNAME"
+  cp -rl "./output/$MODNAME/Scripts" "$BG3_DATA/Mods/$MODNAME"
 fi
 if [ -d "./output/$MODNAME/Public/Game" ]; then
-  cp -r "./output/$MODNAME/Public/Game/." "$BG3_DATA/Mods/$MODNAME"
+  cp -rl "./output/$MODNAME/Public/Game/." "$BG3_DATA/Mods/$MODNAME"
 fi
 if [ -d "./output/$MODNAME/Globals" ]; then
-  cp -r "./output/$MODNAME/Globals" "$BG3_DATA/Mods/$MODNAME"
+  cp -rl "./output/$MODNAME/Globals" "$BG3_DATA/Mods/$MODNAME"
 fi
 # cp -r "$BG3_DATA/Mods/$MODNAME/GUI/Assets" "$BG3_DATA/Mods/$MODNAME/GUI/AssetsLowRes"
 
 rm -rf "$BG3_DATA/Public/$MODNAME"
 mkdir -p "$BG3_DATA/Public/"
-cp -r "./output/$MODNAME/Public/$MODNAME" "$BG3_DATA/Public"
+cp -rl "./output/$MODNAME/Public/$MODNAME" "$BG3_DATA/Public"
 
 rm -rf "$BG3_DATA/Projects/$MODNAME"
 mkdir -p "$BG3_DATA/Projects/"
-cp -r "./output/$MODNAME/Projects/$MODNAME" "$BG3_DATA/Projects"
+cp -rl "./output/$MODNAME/Projects/$MODNAME" "$BG3_DATA/Projects"
 
 if [ "$MODE" = "--toolkit" ]; then
   mkdir -p ./output/.toolkit-installs

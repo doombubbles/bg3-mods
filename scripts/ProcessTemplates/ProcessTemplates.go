@@ -27,6 +27,7 @@ const sharedTemplateExtension = ".tpl"
 
 var nonTemplateExtensions = []string{
 	".dds",
+	".gr2",
 	".png",
 }
 

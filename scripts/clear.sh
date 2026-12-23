@@ -4,6 +4,7 @@ BG3_DATA=${BG3_DATA:-"C:/Program Files (x86)/Steam/steamapps/common/Baldurs Gate
 
 clear_mod() {
   rm -rf "$BG3_DATA/Generated/$1"
+  rm -rf "$BG3_DATA/Generated/Public/$1"
   rm -rf "$BG3_DATA/Mods/$1"
   rm -rf "$BG3_DATA/Public/$1"
 }
