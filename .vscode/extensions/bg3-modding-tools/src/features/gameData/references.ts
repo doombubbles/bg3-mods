@@ -1,8 +1,11 @@
 import { Buffer } from "node:buffer";
 import type * as vscode from "vscode";
+import { literalHandleKey, templateActions } from "../templateValues/templateRefs";
 import {
   createLineStarts,
+  entriesForUri,
   GameDataDeclarationIndex,
+  localizationModDirectory,
   positionForOffset
 } from "./declarationIndex";
 import { supportsDefinitionLinks } from "./navigation";
@@ -69,12 +72,11 @@ export function referenceLocationsInText(
   return locations;
 }
 
-export async function findReferences(
+export async function scanSourceLocations(
   vscodeApi: typeof vscode,
-  declarationIndex: GameDataDeclarationIndex,
   originDocument: vscode.TextDocument,
-  name: string,
-  includeDeclaration: boolean,
+  includes: (uri: vscode.Uri) => boolean,
+  locationsInText: (uri: vscode.Uri, text: string) => vscode.Location[],
   token: vscode.CancellationToken
 ): Promise<vscode.Location[]> {
   const uris = await vscodeApi.workspace.findFiles(
@@ -87,14 +89,14 @@ export async function findReferences(
 
   const openDocuments = new Map(
     vscodeApi.workspace.textDocuments
-      .filter((document) => supportsDefinitionLinks(document.uri))
+      .filter((document) => includes(document.uri))
       .map((document) => [document.uri.toString(), document])
   );
   openDocuments.set(originDocument.uri.toString(), originDocument);
 
   const urisByKey = new Map(
     uris
-      .filter((uri) => supportsDefinitionLinks(uri))
+      .filter(includes)
       .map((uri) => [uri.toString(), uri])
   );
   for (const document of openDocuments.values()) {
@@ -115,12 +117,7 @@ export async function findReferences(
             Buffer.from(
               await vscodeApi.workspace.fs.readFile(uri)
             ).toString("utf8");
-          return referenceLocationsInText(
-            vscodeApi,
-            uri,
-            text,
-            name
-          );
+          return locationsInText(uri, text);
         } catch {
           return [];
         }
@@ -128,18 +125,7 @@ export async function findReferences(
     )
   ).flat();
 
-  const definitionKeys = includeDeclaration
-    ? new Set<string>()
-    : new Set(
-        declarationIndex
-          .definitionsFor(name)
-          .map((location) => locationKey(location))
-      );
-  const references = locations.filter(
-    (location) => !definitionKeys.has(locationKey(location))
-  );
-
-  references.sort((left, right) => {
+  locations.sort((left, right) => {
     const pathComparison = left.uri
       .toString()
       .localeCompare(right.uri.toString());
@@ -149,5 +135,69 @@ export async function findReferences(
     );
   });
 
-  return references;
+  return locations;
+}
+
+export async function findReferences(
+  vscodeApi: typeof vscode,
+  declarationIndex: GameDataDeclarationIndex,
+  originDocument: vscode.TextDocument,
+  name: string,
+  includeDeclaration: boolean,
+  token: vscode.CancellationToken
+): Promise<vscode.Location[]> {
+  const locations = await scanSourceLocations(
+    vscodeApi,
+    originDocument,
+    supportsDefinitionLinks,
+    (uri, text) => referenceLocationsInText(vscodeApi, uri, text, name),
+    token
+  );
+  if (includeDeclaration) {
+    return locations;
+  }
+  const definitions = new Set(declarationIndex.definitionsFor(name).map(locationKey));
+  return locations.filter((location) => !definitions.has(locationKey(location)));
+}
+
+export function findTemplateHandleReferences(
+  vscodeApi: typeof vscode,
+  originDocument: vscode.TextDocument,
+  name: string,
+  includeDeclaration: boolean,
+  token: vscode.CancellationToken
+): Promise<vscode.Location[]> {
+  const directory = localizationModDirectory(originDocument.uri);
+  if (!directory) {
+    return Promise.resolve([]);
+  }
+  return scanSourceLocations(
+    vscodeApi,
+    originDocument,
+    (uri) => uri.path.startsWith(directory) && supportsDefinitionLinks(uri),
+    (uri, text) => {
+      const declarations = new Set<number>();
+      if (!includeDeclaration && uri.path.toLowerCase().endsWith(".loca.xml")) {
+        for (const entry of entriesForUri(uri, text)) {
+          if (entry.templateHandle) {
+            declarations.add(entry.nameStartOffset);
+          }
+        }
+      }
+      const lineStarts = createLineStarts(text);
+      return templateActions(text).flatMap((action) => {
+        const key = literalHandleKey(text, action);
+        if (key?.name !== name || declarations.has(key.nameStartOffset)) {
+          return [];
+        }
+        const start = positionForOffset(lineStarts, key.nameStartOffset);
+        const end = positionForOffset(lineStarts, key.nameEndOffset);
+        return [new vscodeApi.Location(uri, new vscodeApi.Range(
+          new vscodeApi.Position(start.line, start.character),
+          new vscodeApi.Position(end.line, end.character)
+        ))];
+      });
+    },
+    token
+  );
 }

@@ -29,6 +29,7 @@
   },
   "editor.tabSize": 2,
   "editor.indentSize": "tabSize",
+  "workbench.editor.revealIfOpen": true,
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {

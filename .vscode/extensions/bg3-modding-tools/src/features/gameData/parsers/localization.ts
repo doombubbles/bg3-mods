@@ -1,7 +1,11 @@
+import {
+  literalHandleKey,
+  templateActions
+} from "../../templateValues/templateRefs";
 import type { ParsedDeclaration } from "../types";
 
-const LOCALIZATION_ENTRY_PATTERN =
-  /<content\b[^>]*\bcontentuid="([^"\r\n]+)"[^>]*>[\s\S]*?<\/content>/g;
+const LOCALIZATION_ENTRY_START = /<content\b[^>]*?\scontentuid\s*=\s*(["'])/g;
+const LOCALIZATION_ENTRY_END = /[^<>]*>([\s\S]*?)<\/content>/y;
 
 export function decodeXmlEntities(text: string): string {
   return text
@@ -31,33 +35,44 @@ function localizationPreview(content: string): string {
 export function parseLocalizationEntries(
   text: string
 ): ParsedDeclaration[] {
-  return Array.from(
-    text.matchAll(LOCALIZATION_ENTRY_PATTERN),
-    (match) => {
-      const matchIndex = match.index;
-      const name = match[1];
-      const nameStartOffset =
-        matchIndex + match[0].indexOf(name);
-      const contentStartOffset =
-        matchIndex + match[0].indexOf(">") + 1;
-      const contentEndOffset =
-        matchIndex + match[0].lastIndexOf("</content>");
-      const hoverText = localizationText(
-        text.slice(contentStartOffset, contentEndOffset)
-      );
-      const displayName = localizationPreview(hoverText);
+  const entries: ParsedDeclaration[] = [];
+  const actions = new Map(templateActions(text).map((action) => [action.open, action]));
+  const startPattern = new RegExp(LOCALIZATION_ENTRY_START);
+  const endPattern = new RegExp(LOCALIZATION_ENTRY_END);
 
-      return {
-        name,
-        type: "LocalizedString",
-        detail: displayName,
-        displayName,
-        hoverText,
-        startOffset: matchIndex,
-        endOffset: matchIndex + match[0].length,
-        nameStartOffset,
-        nameEndOffset: nameStartOffset + name.length
-      };
+  for (let match = startPattern.exec(text); match; match = startPattern.exec(text)) {
+    const valueStart = startPattern.lastIndex;
+    const quote = match[1]!;
+    const action = actions.get(valueStart);
+    const valueEnd = action?.close ?? text.indexOf(quote, valueStart);
+    if (valueEnd <= valueStart || text[valueEnd] !== quote) {
+      continue;
     }
-  );
+    const value = text.slice(valueStart, valueEnd);
+    if (!action && /[\r\n<>]/.test(value)) {
+      continue;
+    }
+
+    endPattern.lastIndex = valueEnd + 1;
+    const content = endPattern.exec(text);
+    if (!content) {
+      continue;
+    }
+    startPattern.lastIndex = endPattern.lastIndex;
+
+    const key = action && literalHandleKey(text, action);
+    const hoverText = localizationText(content[1]!);
+    const displayName = localizationPreview(hoverText);
+    entries.push({
+      ...(key ?? { name: value, nameStartOffset: valueStart, nameEndOffset: valueEnd }),
+      ...(key && { templateHandle: true }),
+      type: "LocalizedString",
+      detail: displayName,
+      displayName,
+      hoverText,
+      startOffset: match.index,
+      endOffset: endPattern.lastIndex
+    });
+  }
+  return entries;
 }

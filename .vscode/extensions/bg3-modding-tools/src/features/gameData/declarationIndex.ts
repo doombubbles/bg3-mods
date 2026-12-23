@@ -54,6 +54,7 @@ interface IndexedIdentifier {
 interface IndexedDeclaration {
   name: string;
   type: string;
+  templateHandle?: true;
   detail: string;
   displayName: string;
   symbolDetail: string;
@@ -104,6 +105,12 @@ export function positionForOffset(
 
 function uriPath(uri: vscode.Uri): string {
   return uri.path || uri.fsPath || uri.toString();
+}
+
+export function localizationModDirectory(uri: vscode.Uri): string | undefined {
+  const path = uriPath(uri);
+  const localization = path.toLowerCase().lastIndexOf("/localization/");
+  return localization >= 0 ? path.slice(0, localization + 1) : undefined;
 }
 
 export function entriesForUri(
@@ -165,6 +172,8 @@ export class GameDataDeclarationIndex {
   >();
 
   private declarationsByName = new Map<string, vscode.Location[]>();
+
+  private templateHandlesByKey = new Map<string, vscode.Location[]>();
 
   private localizationByName = new Map<
     string,
@@ -242,6 +251,7 @@ export class GameDataDeclarationIndex {
       return {
         name: entry.name,
         type: entry.type,
+        templateHandle: entry.templateHandle,
         detail: entry.detail ?? "",
         displayName: entry.displayName ?? "",
         symbolDetail: entry.symbolDetail ?? "",
@@ -266,6 +276,7 @@ export class GameDataDeclarationIndex {
 
   private rebuildNameIndex(): void {
     const declarationsByName = new Map<string, vscode.Location[]>();
+    const templateHandlesByKey = new Map<string, vscode.Location[]>();
     const localizationByName = new Map<
       string,
       IndexedLocalization[]
@@ -273,6 +284,12 @@ export class GameDataDeclarationIndex {
 
     for (const declarations of this.declarationsByUri.values()) {
       for (const declaration of declarations) {
+        if (declaration.templateHandle) {
+          const matches = templateHandlesByKey.get(declaration.name) ?? [];
+          matches.push(declaration.location);
+          templateHandlesByKey.set(declaration.name, matches);
+          continue;
+        }
         for (const identifier of declaration.identifiers) {
           const matches =
             declarationsByName.get(identifier.name) ?? [];
@@ -292,7 +309,7 @@ export class GameDataDeclarationIndex {
       }
     }
 
-    for (const locations of declarationsByName.values()) {
+    for (const locations of [...declarationsByName.values(), ...templateHandlesByKey.values()]) {
       locations.sort((left, right) => {
         const pathComparison = left.uri
           .toString()
@@ -314,11 +331,21 @@ export class GameDataDeclarationIndex {
     }
 
     this.declarationsByName = declarationsByName;
+    this.templateHandlesByKey = templateHandlesByKey;
     this.localizationByName = localizationByName;
   }
 
   definitionsFor(name: string): readonly vscode.Location[] {
     return this.declarationsByName.get(name) ?? [];
+  }
+
+  templateHandleDefinitionsFor(key: string, source: vscode.Uri): vscode.Location[] {
+    const sourcePath = uriPath(source);
+    const candidates = this.templateHandlesByKey.get(key) ?? [];
+    return candidates.filter(({ uri }) => {
+      const directory = localizationModDirectory(uri);
+      return directory !== undefined && sourcePath.startsWith(directory);
+    });
   }
 
   hasDefinition(name: string): boolean {

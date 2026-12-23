@@ -1,9 +1,11 @@
 import type * as vscode from "vscode";
+import { definitionLinksFor } from "../gameData/navigation";
 import {
   provideTemplateValueCompletions,
   TEMPLATE_VALUE_SELECTOR
 } from "./completions";
 import { TemplateValueNavigator, YAML_SELECTOR } from "./navigation";
+import { findNamedTemplateLocations, namedTemplateAt } from "./namedTemplates";
 import {
   TemplateValueIndex,
   YAML_FILES_PATTERN
@@ -46,9 +48,23 @@ export function registerTemplateValueFeatures(
     vscodeApi.languages.registerDefinitionProvider(TEMPLATE_VALUE_SELECTOR, {
       async provideDefinition(document, position, token) {
         await index.ready;
-        return token.isCancellationRequested
-          ? undefined
-          : navigator.provideTemplateDefinition(document, position);
+        if (token.isCancellationRequested) {
+          return undefined;
+        }
+        const reference = namedTemplateAt(document, position);
+        if (!reference) {
+          return navigator.provideTemplateDefinition(document, position);
+        }
+        const range = new vscodeApi.Range(
+          document.positionAt(reference.start), document.positionAt(reference.end)
+        );
+        // A self-link uses the same Go to References fallback as YAML keys.
+        const locations = reference.declaration
+          ? [new vscodeApi.Location(document.uri, range)]
+          : await findNamedTemplateLocations(
+              vscodeApi, index, document, reference.name, (match) => match.declaration, token
+            );
+        return locations.length ? definitionLinksFor(range, locations) : undefined;
       }
     }),
     vscodeApi.languages.registerHoverProvider(TEMPLATE_VALUE_SELECTOR, {
@@ -62,6 +78,14 @@ export function registerTemplateValueFeatures(
     vscodeApi.languages.registerReferenceProvider(TEMPLATE_VALUE_SELECTOR, {
       async provideReferences(document, position, referenceContext, token) {
         await index.ready;
+        const reference = namedTemplateAt(document, position);
+        if (reference) {
+          return findNamedTemplateLocations(
+            vscodeApi, index, document, reference.name,
+            (match) => referenceContext.includeDeclaration || !match.declaration,
+            token
+          );
+        }
         return navigator.provideTemplateReferences(
           document,
           position,

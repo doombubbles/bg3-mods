@@ -42,8 +42,10 @@ interface Scope {
 }
 
 interface Action {
+  open: number;
   start: number;
   end: number;
+  close: number;
 }
 
 type ValuePath = string[] | undefined;
@@ -96,7 +98,7 @@ export function templateActions(text: string): Action[] {
     if (text[contentEnd - 1] === "-" && /\s/.test(text[contentEnd - 2] ?? "")) {
       contentEnd -= 1;
     }
-    actions.push({ start, end: contentEnd });
+    actions.push({ open: offset, start, end: contentEnd, close: end + 2 });
     offset = end + 2;
   }
 
@@ -167,6 +169,60 @@ function lexAction(text: string, start: number, end: number): Token[] {
   }
 
   return tokens;
+}
+
+export function literalHandleKey(text: string, action: Action) {
+  const [fn, key, extra] = lexAction(text, action.start, action.end);
+  if (fn?.text !== "handle" || key?.kind !== "string" || fn.end === key.start || extra) {
+    return undefined;
+  }
+  return {
+    name: key.value!,
+    nameStartOffset: key.start + 1,
+    nameEndOffset: key.end - 1
+  };
+}
+
+export interface NamedTemplateReference {
+  name: string;
+  start: number;
+  end: number;
+  declaration: boolean;
+}
+
+export function namedTemplateReferences(source: string): NamedTemplateReference[] {
+  // ProcessTemplates strips lines that start with // before parsing.
+  const text = source.replace(/^\/\/[^\r\n]*/gm, (line) => " ".repeat(line.length));
+  const references: NamedTemplateReference[] = [];
+
+  for (const action of templateActions(text)) {
+    if (text.slice(action.start, action.end).trimStart().startsWith("/*")) {
+      continue;
+    }
+    const tokens = lexAction(text, action.start, action.end);
+    for (const [index, token] of tokens.entries()) {
+      const name = tokens[index + 1];
+      if (token.kind !== "identifier" || name?.kind !== "string" || token.end === name.start) {
+        continue;
+      }
+      const previous = tokens[index - 1];
+      const declaration = index === 0 && (token.text === "define" || token.text === "block");
+      const include = token.text === "include" && (
+        !previous || previous.kind === "lparen" || previous.kind === "pipe" ||
+        previous.kind === "declare" || previous.kind === "assign" ||
+        (previous.kind === "identifier" && SCOPED_KEYWORDS.has(previous.text))
+      );
+      if (declaration || include || (index === 0 && token.text === "template")) {
+        references.push({
+          name: name.value!,
+          start: name.start + 1,
+          end: name.end - 1,
+          declaration
+        });
+      }
+    }
+  }
+  return references;
 }
 
 interface Operand {

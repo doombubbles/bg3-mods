@@ -213,7 +213,7 @@ test("analyzer scopes variables to blocks, ranges, and defines", () => {
   assert.equal(referenceAtOffset([], 0), undefined);
 });
 
-function projectMock(): MockVscodeApi {
+function projectMock(extraFiles: Record<string, string> = {}): MockVscodeApi {
   const mock = createVscodeMock({
     "Mod/Values.yaml": "Enabled: true\n",
     "Mod/Public/Spell.yaml": SPELL_YAML,
@@ -226,7 +226,8 @@ function projectMock(): MockVscodeApi {
     "Mod/Public/Notes.md": "{{ $.Values.Enabled }}",
     "Mod/Public/Data.yaml": "Ignored: true\n",
     "Other/Values.yaml": "Enabled: false\n",
-    "Other/Spell.txt": "{{ $.Spell.Selectors }}"
+    "Other/Spell.txt": "{{ $.Spell.Selectors }}",
+    ...extraFiles
   });
   mock.Hover = Hover;
   return mock;
@@ -393,7 +394,17 @@ test("completions resolve variables and wildcard range elements", async () => {
 });
 
 test("registration wires template and YAML navigation providers", async () => {
-  const mock = projectMock();
+  const definitionPath = "Mod/Public/Stats/Helpers.tpl";
+  const definitionText = '\n{{- define "EffectLoca" -}}Example{{- end -}}';
+  const otherUsagePath = "Mod/Public/Stats/Effects.txt";
+  const otherUsageText = '{{ $value := (include `EffectLoca` .) }}';
+  const mock = projectMock({
+    [definitionPath]: definitionText,
+    [otherUsagePath]: '// {{ include "EffectLoca" . }}',
+    "Mod/Example.md": '{{/* (include "EffectLoca" .) */}}\n{{ printf "include %s" "EffectLoca" }}',
+    "Other/Helpers.tpl": definitionText,
+    "Other/Spells.txt": otherUsageText
+  });
   const registered: Array<{ kind: string; pattern: string; provider: any }> = [];
   const register =
     (kind: string) =>
@@ -459,4 +470,37 @@ test("registration wires template and YAML navigation providers", async () => {
     (await provider("references", "**/*.yaml").provideReferences(yaml, yamlPosition, { includeDeclaration: true }, cancellationToken())).length,
     3
   );
+
+  const definition = createDocument(definitionPath, definitionText);
+  const declarationPosition = definition.positionAt(definitionText.indexOf("EffectLoca"));
+  const sourceText = '{{- with include "EffectLoca" `Webbed` | fromJson }}{{ end }}';
+  const source = createDocument("Mod/Localization/English/Test.loca.xml", sourceText);
+  const sourcePosition = source.positionAt(sourceText.indexOf("EffectLoca"));
+  const usage = createDocument(otherUsagePath, otherUsageText);
+  mock.workspace.textDocuments = [source, usage];
+
+  const links: vscode.LocationLink[] = await provider("definition", "**/*.loca.xml")
+    .provideDefinition(source, sourcePosition, cancellationToken());
+  assert.equal(links.length, 1);
+  assert.equal(links[0]!.targetUri.toString(), definition.uri.toString());
+  assert.deepEqual(links[0]!.targetSelectionRange?.start, declarationPosition);
+  assert.equal(source.getText(links[0]!.originSelectionRange), "EffectLoca");
+
+  const selfLinks: vscode.LocationLink[] = await provider("definition", "**/*.tpl")
+    .provideDefinition(definition, declarationPosition, cancellationToken());
+  assert.equal(selfLinks.length, 1);
+  assert.equal(selfLinks[0]!.targetUri.toString(), definition.uri.toString());
+  assert.deepEqual(selfLinks[0]!.targetSelectionRange?.start, declarationPosition);
+
+  const usages: vscode.Location[] = await provider("references", "**/*.tpl")
+    .provideReferences(definition, declarationPosition, { includeDeclaration: false }, cancellationToken());
+  assert.deepEqual(usages.map(({ uri }) => uri.toString()), [
+    source.uri.toString(), usage.uri.toString()
+  ]);
+  assert.equal(usage.getText(usages[1]!.range), "EffectLoca");
+
+  const references: vscode.Location[] = await provider("references", "**/*.loca.xml")
+    .provideReferences(source, sourcePosition, { includeDeclaration: true }, cancellationToken());
+  assert.equal(references.length, 3);
+  assert.ok(references.some(({ uri }) => uri.toString() === definition.uri.toString()));
 });

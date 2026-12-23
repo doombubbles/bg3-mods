@@ -1,7 +1,13 @@
 import type * as vscode from "vscode";
 import {
+  literalHandleKey,
+  templateActions
+} from "../templateValues/templateRefs";
+import {
+  entriesForUri,
   GameDataDeclarationIndex,
   isSourceFile,
+  localizationModDirectory,
   SOURCE_FILES_PATTERN
 } from "./declarationIndex";
 import {
@@ -12,7 +18,7 @@ import {
   IDENTIFIER_PATTERN,
   provideDocumentSymbols
 } from "./navigation";
-import { findReferences } from "./references";
+import { findReferences, findTemplateHandleReferences } from "./references";
 
 export function registerGameDataFeatures(
   vscodeApi: typeof vscode,
@@ -97,25 +103,49 @@ export function registerGameDataFeatures(
       DEFINITION_SELECTOR,
       {
         async provideDefinition(document, position, token) {
-          const wordRange = document.getWordRangeAtPosition(
-            position,
-            IDENTIFIER_PATTERN
+          if (token.isCancellationRequested) {
+            return undefined;
+          }
+          const text = document.getText();
+          const offset = document.offsetAt(position);
+          const action = templateActions(text).find(
+            ({ start, end }) => start <= offset && offset < end
           );
-          if (!wordRange || token.isCancellationRequested) {
+          const key = action && literalHandleKey(text, action);
+          const handle = key && key.nameStartOffset <= offset && offset < key.nameEndOffset
+            ? key : undefined;
+          const originRange = handle
+            ? new vscodeApi.Range(
+                document.positionAt(handle.nameStartOffset),
+                document.positionAt(handle.nameEndOffset)
+              )
+            : document.getWordRangeAtPosition(position, IDENTIFIER_PATTERN);
+          if (!originRange) {
             return undefined;
           }
 
           await declarationIndex.ready;
-          declarationIndex.setText(document.uri, document.getText());
+          declarationIndex.setText(document.uri, text);
 
           if (token.isCancellationRequested) {
             return undefined;
           }
 
-          const name = document.getText(wordRange);
-          const definitions = declarationIndex.definitionsFor(name);
+          const definitions = handle
+            ? declarationIndex.templateHandleDefinitionsFor(handle.name, document.uri)
+            : declarationIndex.definitionsFor(document.getText(originRange));
+          if (handle) {
+            // A self-link lets VS Code run Go to References from the declaration.
+            const declaration = definitions.find((location) =>
+              location.uri.toString() === document.uri.toString() &&
+              location.range.start.compareTo(originRange.start) === 0
+            );
+            if (declaration) {
+              return definitionLinksFor(originRange, [declaration]);
+            }
+          }
           return definitions.length > 0
-            ? definitionLinksFor(wordRange, definitions)
+            ? definitionLinksFor(originRange, definitions)
             : undefined;
         }
       }
@@ -129,6 +159,26 @@ export function registerGameDataFeatures(
           referenceContext,
           token
         ) {
+          if (token.isCancellationRequested) {
+            return undefined;
+          }
+          if (document.uri.path.toLowerCase().endsWith(".loca.xml") &&
+              localizationModDirectory(document.uri)) {
+            const offset = document.offsetAt(position);
+            const declaration = entriesForUri(document.uri, document.getText()).find(
+              (entry) => entry.templateHandle &&
+                entry.nameStartOffset <= offset && offset < entry.nameEndOffset
+            );
+            if (declaration) {
+              return findTemplateHandleReferences(
+                vscodeApi,
+                document,
+                declaration.name,
+                referenceContext.includeDeclaration,
+                token
+              );
+            }
+          }
           const wordRange = document.getWordRangeAtPosition(
             position,
             IDENTIFIER_PATTERN

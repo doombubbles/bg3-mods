@@ -38,13 +38,25 @@ interface RegisteredProviders {
 }
 
 test("feature registration wires providers and serves indexed results", async () => {
+  const statsPath = "Mod/Public/Mod/Stats/Generated/Data/Spells.txt";
+  const locaPath = "Mod/Localization/English/Mod.loca.xml";
   const files: Record<string, string> = {
-    "Mod/Public/Mod/Stats/Generated/Data/Spells.txt": [
+    [statsPath]: [
       'new entry "Target_TestSpell"',
-      'type "SpellData"'
+      'type "SpellData"',
+      'data "DisplayName" "{{ handle "Spell.Name" }};1"',
+      'data "Description" "{{ handle `Spell.Description` }};1"',
+      'data "ExtraDescription" "{{ handle "Spell" "Name" }};1"',
+      'data "ShortDescription" "{{ handle "Spell.Name" $suffix }};1"'
     ].join("\n"),
-    "Mod/Localization/English/Mod.loca.xml":
+    [locaPath]: [
       `<content contentuid="${HANDLE}" version="1">Localized Name</content>`,
+      '<content contentuid="{{ handle `Spell.Name` }}" version="0">Spell name</content>',
+      '<content contentuid="{{- handle "Spell.Description" -}}" version="0">Spell description</content>'
+    ].join("\n"),
+    "OtherMod/Localization/English/Other.loca.xml":
+      '<content contentuid="{{ handle `Spell.Name` }}" version="0">Other mod name</content>',
+    "OtherMod/Public/OtherMod/Spells.txt": '{{ handle "Spell.Name" }}',
     "Wiki/References.md": `The localized name is ${HANDLE}.`
   };
   const vscodeMock = createVscodeMock(files);
@@ -207,9 +219,55 @@ test("feature registration wires providers and serves indexed results", async ()
   assert.deepEqual(hover.contents, ["Localized Name"]);
 
   const localizationDocument = createDocument(
-    "Mod/Localization/English/Mod.loca.xml",
-    files["Mod/Localization/English/Mod.loca.xml"]!
+    locaPath,
+    files[locaPath]!
   );
+  const statsDocument = createDocument(statsPath, files[statsPath]!);
+  statsDocument.getWordRangeAtPosition = () => undefined;
+  const definitionProvider = providers.definitions;
+  for (const key of ["Spell.Name", "Spell.Description"]) {
+    const position = statsDocument.positionAt(files[statsPath]!.indexOf(key) + 5);
+    const links: vscode.Definition | vscode.LocationLink[] | undefined | null =
+      await definitionProvider.provideDefinition(statsDocument, position, token);
+    assert.ok(Array.isArray(links));
+    assert.equal(links.length, 1);
+    const [link] = links as vscode.LocationLink[];
+    assert.equal(link!.targetUri.toString(), localizationDocument.uri.toString());
+    assert.equal(localizationDocument.getText(link!.targetSelectionRange), key);
+    assert.equal(statsDocument.getText(link!.originSelectionRange), key);
+  }
+  for (const call of ['"Spell" "Name"', '"Spell.Name" $suffix']) {
+    const position = statsDocument.positionAt(files[statsPath]!.indexOf(call) + 2);
+    assert.equal(await definitionProvider.provideDefinition(statsDocument, position, token), undefined);
+  }
+
+  const keyRange = wordRangeFor(localizationDocument, "Spell.Name");
+  const declarationLinks = await definitionProvider.provideDefinition(
+    localizationDocument, keyRange.start, token
+  ) as vscode.LocationLink[];
+  assert.equal(declarationLinks.length, 1);
+  assert.equal(declarationLinks[0]!.targetUri.toString(), localizationDocument.uri.toString());
+  assert.equal(localizationDocument.getText(declarationLinks[0]!.targetSelectionRange), "Spell.Name");
+
+  const openUsage = createDocument("Mod/Public/Mod/Extra.lsx", '{{ handle `Spell.Name` }}');
+  vscodeMock.workspace.textDocuments = [openUsage];
+  const handleUsages = await providers.references.provideReferences(
+    localizationDocument, keyRange.start, { includeDeclaration: false }, token
+  );
+  assert.ok(Array.isArray(handleUsages));
+  assert.deepEqual(handleUsages.map(({ uri }) => uri.toString()), [
+    openUsage.uri.toString(), statsDocument.uri.toString()
+  ]);
+  assert.equal(openUsage.getText(handleUsages[0]!.range), "Spell.Name");
+  assert.equal(statsDocument.getText(handleUsages[1]!.range), "Spell.Name");
+
+  const usagesWithDeclaration = await providers.references.provideReferences(
+    localizationDocument, keyRange.start, { includeDeclaration: true }, token
+  );
+  assert.ok(Array.isArray(usagesWithDeclaration));
+  assert.equal(usagesWithDeclaration.length, 3);
+  assert.equal(usagesWithDeclaration[0]!.uri.toString(), localizationDocument.uri.toString());
+
   const symbols =
     await providers.documentSymbols.provideDocumentSymbols(
       localizationDocument,
