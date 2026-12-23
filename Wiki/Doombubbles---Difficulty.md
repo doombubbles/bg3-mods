@@ -27,6 +27,9 @@ Explanation: This is an experiment aimed at changing the incentives around "Poti
 ### ?[[Radiating Orb]]
 - Stacks capped at 5 instead of 10
 
+### ?[[Shadow Blade]]
+- Now uses d6s for damage instead of d8
+
 ### ?[[Slashing Flourish | Slashing Flourish (Ranged)]]
 
 <!-- - Slashing Flourish now deals half base weapon damage like most other cleave effects -->

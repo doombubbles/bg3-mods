@@ -1,0 +1,57 @@
+{{- if $.Values.NerfShadowBlade }}
+
+new entry "WPN_ShadowBlade"
+type "Weapon"
+using "WPN_ShadowBlade"
+data "Damage" "2d6"
+
+new entry "Shout_ShadowBlade"
+type "SpellData"
+data "SpellType" "Shout"
+using "Shout_ShadowBlade"
+data "DescriptionParams" "DealDamage(2d6,Psychic)"
+
+new entry "Shout_ShadowBlade_Class"
+type "SpellData"
+data "SpellType" "Shout"
+using "Shout_ShadowBlade_Class"
+data "DescriptionParams" "DealDamage(2d6,Psychic)"
+data "TooltipUpcastDescriptionParams" "DealDamage(1d6,Psychic);DealDamage(2d6,Psychic)"
+
+{{ range $level := list 3 4 5 6 }}
+new entry "Shout_ShadowBlade_Class_{{ $level }}"
+type "SpellData"
+data "SpellType" "Shout"
+using "Shout_ShadowBlade_Class_{{ $level }}"
+data "DescriptionParams" "DealDamage({{ ternary 3 4 (lt $level 5) }}d6,Psychic)"
+{{ end }}
+
+new entry "SHADOWBLADE_TECHNICAL_1"
+type "StatusData"
+data "StatusType" "BOOST"
+using "SHADOWBLADE_TECHNICAL_1"
+data "DescriptionParams" "DealDamage(1d6,Psychic)"
+data "Boosts" "WeaponDamageDieOverride(3d6)"
+
+new entry "SHADOWBLADE_TECHNICAL_2"
+type "StatusData"
+data "StatusType" "BOOST"
+using "SHADOWBLADE_TECHNICAL_2"
+data "DescriptionParams" "DealDamage(2d6,Psychic)"
+data "Boosts" "WeaponDamageDieOverride(4d6)"
+
+// DoombubblesTweaks' level 5 and 6 Shadow Blade Infusion is the only infusion tier that uses a d8.
+new entry "Shout_ShadowBlade_Buff_2"
+type "SpellData"
+data "SpellType" "Shout"
+using "Shout_ShadowBlade_Buff_2"
+data "DescriptionParams" "DealDamage(1d6,Psychic)"
+
+new entry "SHADOW_BLADE_BUFF_2"
+type "StatusData"
+data "StatusType" "BOOST"
+using "SHADOW_BLADE_BUFF_2"
+data "DescriptionParams" "DealDamage(1d6,Psychic)"
+data "Boosts" "WeaponDamage(1d6,Psychic)"
+
+{{- end }}

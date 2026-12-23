@@ -5,7 +5,7 @@
   <content contentuid="hadd4ded8g1957g49b0g9df8gbb11cff53839" version="1">For each level of &lt;LSTag Tooltip="SpellSlot"&gt;Spell Slot&lt;/LSTag&gt; you've unlocked, you also get 1 Scroll Spell Slot per day to cast a scroll of that level without expending a regular &lt;LSTag Tooltip="SpellSlot"&gt;spell slot&lt;/LSTag&gt;.</content>
 
   <content contentuid="h1cb5e0d9g38abg4d33gad91g71f47b2ef5fb" version="1">Potion Sickness</content>
-  <content contentuid="h43344bfcgce88g436cgbf40ge7b71689e9b4" version="1">Subsequent Potions of Healing will not heal you until you take a &lt;LSTag Tooltip="ShortRest"&gt;Short&lt;/LSTag&gt; or &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;.</content>
+  <content contentuid="h43344bfcgce88g436cgbf40ge7b71689e9b4" version="1">Subsequent Potions of Healing will not heal you while you have Potion Sickness. Player-controlled characters and their summons recover after a &lt;LSTag Tooltip="ShortRest"&gt;Short&lt;/LSTag&gt; or &lt;LSTag Tooltip="LongRest"&gt;Long Rest&lt;/LSTag&gt;. Other creatures recover after 10 turns.</content>
 
 
   <content contentuid="h847c647ag72cfg4a01g8f30g26b9900e6ee7" version="1">Prevented from &lt;LSTag Type="Status" Tooltip="BURNING"&gt;Burning&lt;/LSTag&gt;. &lt;LSTag Tooltip="Resistant"&gt;Resistant&lt;/LSTag&gt; to Fire damage but lost any &lt;LSTag Tooltip="Resistant"&gt;Resistance&lt;/LSTag&gt; to Lightning and Cold damage.</content>

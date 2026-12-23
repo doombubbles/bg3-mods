@@ -1,4 +1,4 @@
-Version: 1.0.0.5
+Version: 1.0.0.6
 Name: DoombubblesDifficulty
 Author: doombubbles
 Description: >-
@@ -12,6 +12,7 @@ PotionSickness: true
 
 NerfTavernBrawler: true
 NerfStackMaxes: true
+NerfShadowBlade: true
 NerfSlashingFlourish: false
 FixSlashingFlourish: true
 FixEarthMyrmidon: true

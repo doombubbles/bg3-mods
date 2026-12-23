@@ -38,12 +38,15 @@ data "StackId" "{{.status}}_SICKNESS"
 // data "OnApplyFunctors" "RegainHitPoints({{.sickness}})"
 
 {{- if $.Values.PotionSickness }}
+{{- $hasSickness := include "HasPotionSickness" $ }}
+{{- $missingSickness := printf "not HasStatus('%s_SICKNESS')" .status }}
+{{- $restBased := "(Player(context.Target) or Party(context.Target) or (IsSummon(context.Target) and (Player(GetSummoner(context.Target)) or Party(GetSummoner(context.Target)))))" }}
 
 new entry "{{.status}}"
 type "StatusData"
 data "StatusType" "BOOST"
 using "{{.status}}"
-data "OnApplyFunctors" "IF(not {{include "HasPotionSickness" $}}):RegainHitPoints({{.normal}});RemoveStatus(BURNING);IF({{include "HasPotionSickness" $}}):ApplyStatus({{.status}}_SICKNESS_TECHNICAL, 100, -1);IF(not HasStatus('{{.status}}_SICKNESS')):ApplyStatus({{.status}}_SICKNESS, 100, -1)"
+data "OnApplyFunctors" "IF(not {{ $hasSickness }}):RegainHitPoints({{.normal}});RemoveStatus(BURNING);IF({{ $hasSickness }} and {{ $restBased }}):ApplyStatus({{.status}}_SICKNESS_TECHNICAL,100,-1);IF({{ $hasSickness }} and not {{ $restBased }}):ApplyStatus({{.status}}_SICKNESS_TECHNICAL,100,10);IF({{ $missingSickness }} and {{ $restBased }}):ApplyStatus({{.status}}_SICKNESS,100,-1);IF({{ $missingSickness }} and not {{ $restBased }}):ApplyStatus({{.status}}_SICKNESS,100,10)"
 
 {{- end }}
 
