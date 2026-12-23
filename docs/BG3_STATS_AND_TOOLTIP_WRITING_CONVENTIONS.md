@@ -316,7 +316,7 @@ Contractions are normal (`can't`, `they'll`, `don't`). They often make status an
 
 ### Handles and XML encoding
 
-Localization entries look like this:
+Example from the base game:
 
 ```xml
 <content contentuid="h297f1716g8822g481fgb2bcg6c7a0f6f757c" version="2">Fireball</content>
@@ -329,6 +329,11 @@ Conventions:
 - The localization node has its own numeric `version` attribute.
 - Markup inside `.loca.xml` content must be XML-escaped: write `&lt;LSTag ...&gt;`, not a literal `<LSTag ...>`.
 - Ordinary XML characters must also be escaped (`&amp;`, `&lt;`, and so on).
+
+### Localization entry versions
+
+- Set `version="0"` on new `.loca.xml` entries whose content you write and structure yourself. When the user supplies the finished content directly, use the version they supply, if any.
+- Preserve the exact `version` value of every existing entry you edit. This project intentionally skips the base game's practice of incrementing versions when localized content changes.
 
 ### Implicit glossary tooltips
 
@@ -490,6 +495,7 @@ Before considering a tooltip complete:
 13. Avoid duplicating structured rows in prose unless a conditional interaction cannot be represented there.
 14. Test nested hovers in game; a syntactically valid `LSTag` can still point at the wrong technical object.
 15. Inspect processed stats lines approaching 4,000 characters and simplify them where practical.
+16. Verify that new agent-authored `.loca.xml` entries use `version="0"` and that edited entries retain their existing versions.
 
 ## 7. Recommended pattern for Colossus Smash
 

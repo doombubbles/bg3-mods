@@ -5,12 +5,7 @@
       "label": "Build Go (Windows)",
       "type": "process",
       "command": "go",
-      "args": [
-        "build",
-        "-o",
-        "../../bin/ProcessTemplates.exe",
-        "."
-      ],
+      "args": ["build", "-o", "../../bin/ProcessTemplates.exe", "."],
       "group": "build",
       "presentation": {
         "reveal": "silent",

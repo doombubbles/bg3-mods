@@ -2,6 +2,11 @@ temp
 build
 output
 node_modules/
+
+# PrepareToolkit .NET build outputs
+/scripts/PrepareToolkit/bin/
+/scripts/PrepareToolkit/obj/
+
 .*.yaml
 *.log
 *~
